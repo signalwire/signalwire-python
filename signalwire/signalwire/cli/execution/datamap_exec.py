@@ -488,7 +488,7 @@ class _Run:
             if lowered.startswith("response."):
                 note += (
                     " The platform reads a webhook's JSON response from the root: "
-                    "write ${<field>}, not ${response.<field>}."  # datamap-audit: warning
+                    "write ${<field>}, not ${response.<field>}."  # datamap-audit: warning response
                 )
             elif stage in _RESPONSE_STAGES and lowered.startswith("args."):
                 note += (

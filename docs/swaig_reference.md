@@ -936,7 +936,8 @@ DataMap processing supports template expansion with access to:
 
 - Nested object access via dot notation: `${user.name}`
 - Array access: `${items[0].value}`, and `${items[-1].value}` for the last element
-- Prefix helpers: `${enc:variable}` URL-encodes, `${lc:variable}` lowercases, and `${fmt_ph:variable}` formats a phone number. There's no `enc:url`: the platform reads `${enc:url:variable}` as the path `url:variable`, which expands to nothing <!-- datamap-audit: warning -->
+- Prefix helpers: `${enc:variable}` URL-encodes, `${lc:variable}` lowercases, and `${fmt_ph:variable}` formats a phone number.
+  There's no `enc:url`: the platform reads `${enc:url:variable}` as the path `url:variable`, which expands to nothing <!-- datamap-audit: warning enc-url -->
 - Built-in functions: `@{strftime_tz America/Chicago %Y-%m-%d}`, `@{expr 2+2}`
 
 A webhook's URL and params read the arguments as `${args.x}`. Its output reads the response's fields from the root, and the arguments as `${input.args.x}`. See the [DataMap Guide](datamap_guide.md#23-context-and-variable-scope).

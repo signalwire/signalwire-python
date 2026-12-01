@@ -1,22 +1,27 @@
 """
 Guard the DataMap template corrections.
 
-Scans docs/*.md, the examples and the package sources (not the tests) for
-templates that the platform doesn't expand as written:
+Scans docs/*.md, README.md, the package's READMEs, the examples and the
+package sources (not the tests) for templates that the platform doesn't expand
+as written. Template names match without regard to case, as the platform's
+lookups do, and after any helpers such as lc:.
 
 - ${response.x}: a webhook's output reads the response's fields from the root.
 - ${enc:url:x}: there is no enc:url helper.
 - @{strftime ...}: the function is strftime_tz.
-- ?q=${args.x}: an argument in a URL query string must be encoded.
+- ?q=${args.x}: an argument in a URL query string must be encoded, with enc:
+  among its helpers.
 - ${args.x} in a webhook's output, foreach or expressions: the arguments are
   ${input.args.x} there.
 - ${x} for a declared argument where the template reads the call data: the
   arguments are under args.
 
-Prose is scanned in the docs. A line that warns about one of these forms on
-purpose carries the warning marker, which Markdown doesn't render; a source
-line carries it as a comment. Docstrings and comments in the sources are not
-scanned.
+Prose is scanned in the docs. A line that warns about one of the first four
+forms on purpose carries a warning marker that names its rule, such as
+<!-- datamap-audit: warning response -->, which Markdown doesn't render; a
+source line carries it as a comment. Each marker excuses one match of its rule
+on that line, and a marker that excuses nothing fails. Docstrings and comments
+in the sources are not scanned.
 """
 
 import ast
@@ -31,19 +36,39 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 WARNING_MARKER = "datamap-audit: warning"
+# The marker and the rule name it excuses; no name gives ""
+MARKER = re.compile(r"datamap-audit: warning(?: ([a-z]+(?:-[a-z]+)*))?")
 
+# (name, rule, why)
 TEXT_RULES = [
-    (re.compile(r"[$%]\{response\."), "a webhook's output reads the response's fields from the root; there is no response. prefix"),
-    (re.compile(r"\$\{enc:url:"), "there is no enc:url helper; write ${enc:args.x}"),
-    (re.compile(r"@\{strftime "), "there is no strftime function; write @{strftime_tz <zone> <format>}"),
-    (re.compile(r"[?&][A-Za-z0-9_]+=[$%]\{args\."), "an argument in a URL query string must be encoded: ${enc:args.x}"),
+    ("response", re.compile(r"[$%]\{(?:[a-z_]+:)*response\.", re.I), "a webhook's output reads the response's fields from the root; there is no response. prefix"),
+    ("enc-url", re.compile(r"[$%]\{(?:[a-z_]+:)*enc:url:", re.I), "there is no enc:url helper; write ${enc:args.x}"),
+    ("strftime", re.compile(r"@\{strftime ", re.I), "there is no strftime function; write @{strftime_tz <zone> <format>}"),
+    # Encoded only with enc: among the helpers: lc: alone doesn't encode
+    ("query-encoding", re.compile(r"[?&][A-Za-z0-9_]+=[$%]\{(?!(?:[a-z_]+:)*enc:)(?:[a-z_]+:)*args\.", re.I), "an argument in a URL query string must be encoded: ${enc:args.x}"),
 ]
+RULE_NAMES = [name for name, _, _ in TEXT_RULES]
+MARKER_NAME_WHY = f"a warning marker names one rule: {', '.join(RULE_NAMES)}"
+MARKER_UNUSED_WHY = "a warning marker names a rule that the text doesn't break"
 
 # ${args.x}, with or without helpers such as enc:, but not ${input.args.x}
-WEBHOOK_ARGS = re.compile(r"[$%]\{(?:[a-z_]+:)*args\.")
+WEBHOOK_ARGS = re.compile(r"[$%]\{(?:[a-z_]+:)*args\.", re.I)
 WEBHOOK_ARGS_WHY = "${args.x} is empty in a webhook's output, foreach and expressions; write ${input.args.x}"
 
 Report = Callable[[str, str, str], None]  # (where, why, text)
+
+
+def check_text(text: str, marked: list[str], report: Callable[[str, str], None]) -> None:
+    """Apply TEXT_RULES to text. Each name in marked excuses one match of
+    that rule; a marker that excuses nothing, or names no rule, is reported."""
+    for name, rule, why in TEXT_RULES:
+        extra = len(rule.findall(text)) - marked.count(name)
+        if extra > 0:
+            report(why, text)
+        elif extra < 0:
+            report(MARKER_UNUSED_WHY, text)
+    if any(name not in RULE_NAMES for name in marked):
+        report(MARKER_NAME_WHY, text)
 
 
 def _bare_why(name: str) -> str:
@@ -67,10 +92,11 @@ def scan_markdown(path: Path, report: Report) -> None:
     in_fence, lang, start = False, "", 0
     block: list[str] = []
     for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), start=1):
-        if WARNING_MARKER not in line:
-            for rule, why in TEXT_RULES:
-                if rule.search(line):
-                    report(f"{path}:{number}", why, line)
+
+        def line_report(why: str, text: str, where: str = f"{path}:{number}") -> None:
+            report(where, why, text)
+
+        check_text(line, MARKER.findall(line), line_report)
         stripped = line.strip()
         if stripped.startswith("```"):
             if not in_fence:
@@ -85,7 +111,7 @@ def scan_markdown(path: Path, report: Report) -> None:
 
             with contextlib.suppress(ValueError):  # not JSON, or a JSON excerpt
                 walk_json(json.loads(body), [], json_report)
-            if lang == "python":
+            if lang in ("python", "py"):
                 scan_python_snippet(path, start, body, report)
             continue
         if in_fence:
@@ -277,16 +303,15 @@ def scan_python_file(path: Path, report: Report) -> None:
     tree = ast.parse(source, filename=str(path))
     docstrings = _docstrings(tree)
 
-    def marked(lineno: int) -> bool:
-        return WARNING_MARKER in lines[lineno - 1]
-
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docstrings:
-            if any(marked(n) for n in range(node.lineno, (node.end_lineno or node.lineno) + 1)):
-                continue
-            for rule, why in TEXT_RULES:
-                if rule.search(node.value):
-                    report(f"{path}:{node.lineno}", why, node.value)
+            span = range(node.lineno, (node.end_lineno or node.lineno) + 1)
+            marked = [name for n in span for name in MARKER.findall(lines[n - 1])]
+
+            def node_report(why: str, text: str, where: str = f"{path}:{node.lineno}") -> None:
+                report(where, why, text)
+
+            check_text(node.value, marked, node_report)
     check_python_ast(tree, lambda lineno, why, text: report(f"{path}:{lineno}", why, text))
 
 
@@ -312,15 +337,19 @@ def _source_files() -> Iterator[Path]:
         yield path
 
 
+def _markdown_files() -> list[Path]:
+    docs = sorted((ROOT / "docs").glob("*.md"))
+    assert docs, f"no docs found under {ROOT / 'docs'}"
+    return [*docs, ROOT / "README.md", *sorted((ROOT / "signalwire" / "signalwire").rglob("README.md"))]
+
+
 def test_datamap_templates() -> None:
     findings: list[str] = []
 
     def report(where: str, why: str, text: str) -> None:
         findings.append(f"{where}: {why}: {text.strip()!r}")
 
-    docs = sorted((ROOT / "docs").glob("*.md"))
-    assert docs, f"no docs found under {ROOT / 'docs'}"
-    for path in docs:
+    for path in _markdown_files():
         scan_markdown(path, report)
     for path in _source_files():
         scan_python_file(path, report)
@@ -331,7 +360,7 @@ def test_datamap_templates() -> None:
 def test_datamap_templates_finds_each_rule(tmp_path: Path) -> None:
     """Each rule reports its sample, and a marked warning line passes."""
     doc = "\n".join([
-        f"There's no `${{enc:url:x}}`. <!-- {WARNING_MARKER} -->",
+        f"There's no `${{enc:url:x}}`. <!-- {WARNING_MARKER} enc-url -->",
         "- Built-in functions: `@{strftime %Y-%m-%d}`",
         "```json",
         json.dumps({
@@ -363,10 +392,10 @@ def test_datamap_templates_finds_each_rule(tmp_path: Path) -> None:
     scan_markdown(path, lambda _, why, __: found.__setitem__(why, found.get(why, 0) + 1))
 
     expected = {
-        TEXT_RULES[0][1]: 1,  # ${response.total}
-        TEXT_RULES[1][1]: 1,  # ${enc:url:args.query} in the block; the marked line passes
-        TEXT_RULES[2][1]: 1,  # @{strftime
-        TEXT_RULES[3][1]: 1,  # ?q=${args.query}
+        TEXT_RULES[0][2]: 1,  # ${response.total}
+        TEXT_RULES[1][2]: 1,  # ${enc:url:args.query} in the block; the marked line passes
+        TEXT_RULES[2][2]: 1,  # @{strftime
+        TEXT_RULES[3][2]: 1,  # ?q=${args.query}
         WEBHOOK_ARGS_WHY: 3,  # the JSON output, and the two Python outputs
         _bare_why("query"): 1,
         _bare_why("city"): 1,
@@ -375,13 +404,63 @@ def test_datamap_templates_finds_each_rule(tmp_path: Path) -> None:
     assert found == expected
 
 
+RESPONSE_WHY, ENC_URL_WHY, _, QUERY_WHY = (why for _, _, why in TEXT_RULES)
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        # Names match without regard to case, and after helpers
+        ("${Response.x}", [RESPONSE_WHY]),
+        ("${lc:response.x}", [RESPONSE_WHY]),
+        ("%{enc:url:args.q}", [ENC_URL_WHY]),
+        ("${lc:enc:url:args.q}", [ENC_URL_WHY]),
+        # A query argument is encoded only with enc: among its helpers
+        ("https://x/?q=${lc:args.q}", [QUERY_WHY]),
+        ("https://x/?q=${lc:enc:args.q}&r=%{ENC:args.r}", []),
+        # A marker excuses one match of the rule it names, and nothing else
+        (f"${{response.x}} <!-- {WARNING_MARKER} response -->", []),
+        (f"${{response.x}} ${{response.y}} <!-- {WARNING_MARKER} response -->", [RESPONSE_WHY]),
+        (f"${{response.x}} <!-- {WARNING_MARKER} enc-url -->", [RESPONSE_WHY, MARKER_UNUSED_WHY]),
+        (f"${{response.x}} <!-- {WARNING_MARKER} -->", [RESPONSE_WHY, MARKER_NAME_WHY]),
+        (f"${{response.x}} <!-- {WARNING_MARKER} resp -->", [RESPONSE_WHY, MARKER_NAME_WHY]),
+    ],
+)
+def test_datamap_templates_markdown_lines(tmp_path: Path, line: str, expected: list[str]) -> None:
+    path = tmp_path / "sample.md"
+    path.write_text(line + "\n", encoding="utf-8")
+    found: list[str] = []
+    scan_markdown(path, lambda _, why, __: found.append(why))
+    assert found == expected
+
+
+def test_datamap_templates_reads_py_fences(tmp_path: Path) -> None:
+    """A ```py block gets the builder rules, as a ```python block does."""
+    path = tmp_path / "sample.md"
+    path.write_text(
+        '```py\ndm = DataMap("f").parameter("city", "string", "City").webhook("GET", "https://x/${city}")\n```\n',
+        encoding="utf-8",
+    )
+    found: list[str] = []
+    scan_markdown(path, lambda _, why, __: found.append(why))
+    assert found == [_bare_why("city")]
+
+
+def test_datamap_templates_scans_readmes() -> None:
+    files = _markdown_files()
+    assert ROOT / "README.md" in files
+    assert ROOT / "signalwire" / "signalwire" / "skills" / "README.md" in files
+    assert ROOT / "signalwire" / "signalwire" / "skills" / "api_ninjas_trivia" / "README.md" in files
+
+
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
         # A string the platform would see is scanned; a docstring isn't
-        ('"""Not ${response.x}."""\nURL = "https://x/?q=${args.q}"\n', [TEXT_RULES[3][1]]),
-        # A marked line passes
-        (f'HINT = "write ${{x}}, not ${{response.x}}"  # {WARNING_MARKER}\n', []),
+        ('"""Not ${response.x}."""\nURL = "https://x/?q=${args.q}"\n', [QUERY_WHY]),
+        # A marked line passes for the rule it names only
+        (f'HINT = "write ${{x}}, not ${{response.x}}"  # {WARNING_MARKER} response\n', []),
+        (f'HINT = "write ${{x}}, not ${{response.x}}"  # {WARNING_MARKER} enc-url\n', [RESPONSE_WHY, MARKER_UNUSED_WHY]),
         # A webhooks literal: the output is checked, but not inside a call
         (
             'T = {"webhooks": [{"output": {"response": "${args.q}"},'

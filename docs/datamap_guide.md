@@ -171,7 +171,7 @@ def search_knowledge(args, post_data):
       "method": "POST",
       "params": {"query": "${args.query}"},
       "output": {"response": "Found: ${array[0].text}"},
-      "error_keys": ["error"]
+      "error_keys": ["error", "http_code"]
     }],
     "output": {"response": "Search service unavailable"}
   }
@@ -790,7 +790,8 @@ https://api.weatherapi.com/v1/current.json?key=KEY&q=${lc:enc:args.location}
 
 `enc` encodes as FreeSWITCH's `switch_url_encode` function does. It encodes spaces, control characters, bytes outside ASCII, and `#`, `%`, `&`, `+`, `:`, `;`, `<`, `=`, `>`, `?`, `@`, `[`, `\`, `]`, `^`, `{`, `|`, `}`, `"` and the backtick. It leaves letters, digits and `/ , $ ! ' ( ) * - . _ ~` as they are, so an encoded value can still contain `/` and `,`. A `%` followed by two uppercase hex digits is left alone too, so an already-encoded value isn't encoded twice.
 
-SignalWire's template reference also writes the encoder as `${enc:url:args.query}`. The platform doesn't read `url:` as part of the helper: it reads the path `url:args.query`, which doesn't exist, so that template expands to an empty string. Write `${enc:args.query}`. <!-- datamap-audit: warning -->
+SignalWire's template reference also writes the encoder as `${enc:url:args.query}`. <!-- datamap-audit: warning enc-url -->
+The platform doesn't read `url:` as part of the helper: it reads the path `url:args.query`, which doesn't exist, so that template expands to an empty string. Write `${enc:args.query}`.
 
 **Nested templates** expand from the inside out. In `${meta_data.contacts.${lc:args.department}}`, the inner template turns "Sales" into `sales`, and the outer one then reads `meta_data.contacts.sales`. Nesting works one level deep, and the inner template's value always becomes part of the outer path: `${lc:${args.department}}` reads a field named after the department, not the department lowercased.
 
@@ -1325,7 +1326,9 @@ Read a secret from `os.environ` when you build the DataMap in Python, and write 
 
 `--verbose` traces the call data, the HTTP request and response, which webhook ran and why, and the output. See [Troubleshooting](cli_guide.md#troubleshooting) in the CLI guide, and the worked example in [9.1](#91-datamap-skills-vs-raw-configuration) for the configuration shape.
 
-The simulation follows the platform's processing order and template rules, as sections 2 to 8 describe: the two sets of template data, the `lc`, `enc` and `fmt_ph` helpers, nested templates, one webhook request per call, and failure detection. A template that doesn't resolve expands to an empty string, as on the platform, and `swaig-test` names it on stderr, with a hint when it's `${args.x}` in a webhook's output or `${response.x}`. It follows up to 15 redirects, from any 3xx response with a `Location`, and sends a POST again, with its body, after one, as the platform does for a request it doesn't sign. A failed request reports the last status it received as `http_code`. The simulation refuses a request or redirect to a private or internal address unless `SWML_ALLOW_PRIVATE_URLS` is set. The simulation leaves `@{...}` functions as they are, doesn't evaluate an expression's `expr`, and, unless the `phonenumbers` package is installed, formats only North American numbers with `fmt_ph`, noting any other value on stderr. Its call data holds the arguments, the function's name, and its `meta_data` merged over the global data, and under `swaig-test` the agent's global data. It doesn't model the store the platform shares between functions, so another function's `meta_data` keys aren't there; `execute_datamap_function()` in `signalwire.cli.execution.datamap_exec` also takes `call_data`, for the global data, prompt variables and call details the platform adds, and `swaig-test --custom-data` supplies it. <!-- datamap-audit: warning -->
+The simulation follows the platform's processing order and template rules, as sections 2 to 8 describe: the two sets of template data, the `lc`, `enc` and `fmt_ph` helpers, nested templates, one webhook request per call, and failure detection.
+A template that doesn't resolve expands to an empty string, as on the platform, and `swaig-test` names it on stderr, with a hint when it's `${args.x}` in a webhook's output or `${response.x}`. <!-- datamap-audit: warning response -->
+It follows up to 15 redirects, from any 3xx response with a `Location`, and sends a POST again, with its body, after one, as the platform does for a request it doesn't sign. A failed request reports the last status it received as `http_code`. The simulation refuses a request or redirect to a private or internal address unless `SWML_ALLOW_PRIVATE_URLS` is set. The simulation leaves `@{...}` functions as they are, doesn't evaluate an expression's `expr`, and, unless the `phonenumbers` package is installed, formats only North American numbers with `fmt_ph`, noting any other value on stderr. Its call data holds the arguments, the function's name, and its `meta_data` merged over the global data, and under `swaig-test` the agent's global data. It doesn't model the store the platform shares between functions, so another function's `meta_data` keys aren't there; `execute_datamap_function()` in `signalwire.cli.execution.datamap_exec` also takes `call_data`, for the global data, prompt variables and call details the platform adds, and `swaig-test --custom-data` supplies it.
 
 ## 12. Advanced Patterns and Techniques
 
@@ -1352,7 +1355,7 @@ weather = create_simple_api_tool(
         }
     },
     headers={'X-API-Key': 'your-api-key'},
-    error_keys=['error']
+    error_keys=['error', 'http_code']
 )
 ```
 

@@ -2919,7 +2919,7 @@ weather_tool = (DataMap('get_weather')
     .parameter('units', 'string', 'Temperature units', enum=['celsius', 'fahrenheit'])
     .webhook('GET', 'https://api.weather.com/v1/current?key=API_KEY&q=${enc:args.location}&units=${enc:args.units}')
     .output(FunctionResult('Weather in ${input.args.location}: ${current.condition.text}, ${current.temp_f}°F'))
-    .error_keys(['error'])
+    .error_keys(['error', 'http_code'])
 )
 
 # Register with agent
@@ -3095,7 +3095,7 @@ complete_tool = (DataMap('comprehensive_search')
     .parameter('category', 'string', 'Search category', enum=['all', 'docs', 'faq'])
     .webhook('GET', 'https://api.example.com/search?q=${enc:args.query}&cat=${enc:args.category}')
     .output(FunctionResult('Top result: ${title}'))
-    .error_keys(['error', 'message'])
+    .error_keys(['error', 'message', 'http_code'])
     .fallback_output(FunctionResult('Search is unavailable right now'))
 )
 ```
@@ -3663,7 +3663,7 @@ class ComprehensiveAgent(AgentBase):
             .webhook("GET", "https://api.company.com/customers/${args.customer_id}",
                     headers={"Authorization": "Bearer YOUR_TOKEN"})
             .output(FunctionResult("Customer: ${name}, Status: ${status}"))
-            .error_keys(["error"])
+            .error_keys(["error", "http_code"])
         )
         
         self.register_swaig_function(lookup_tool.to_swaig_function())
