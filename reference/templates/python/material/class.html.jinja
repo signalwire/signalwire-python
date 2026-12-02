@@ -8,7 +8,12 @@ other class renders exactly as before.
 
 - A TypedDict is a class with a `typing.TypedDict` or
   `typing_extensions.TypedDict` base, however it was imported, or a subclass
-  of one. A subclass's table lists its inherited fields first, as the type does.
+  of one. A subclass's table lists inherited fields first, in the order the
+  type has them (a redeclared field keeps its inherited position).
+- Every field is listed: the keys are the shape, so the `members`, `filters`,
+  `inherited_members` and `show_if_no_docstring` options don't apply to them.
+  Rows have no ids, so a field can't be the target of a link or a
+  cross-reference. An id per row cost 133 KB on the largest page.
 - A Description column appears only when a field has a description: the
   field's own docstring, or its entry in the class docstring's `Attributes:`
   section. That section is then not rendered as well, so a field never shows
@@ -18,8 +23,13 @@ other class renders exactly as before.
 - A type name in the Type column links to its heading. A public class or alias
   of the page's own module gets a plain fragment link: autorefs adds a
   full-path tooltip to every link, and across ~1,500 fields that tooltip alone
-  was hundreds of kilobytes. Any other name from the same package gets an
-  autorefs link (PostPrompt.post_data: SwaigRequest, from another module).
+  was hundreds of kilobytes. mkdocs doesn't validate a raw fragment, so it is
+  used only when the target is known to be on the page: the TypedDict is
+  rendered as a member of its own module, and the page's `members` option
+  doesn't leave the target out. Otherwise, and for any other name from the
+  same package (PostPrompt.post_data: SwaigRequest, from another module), the
+  link goes through autorefs, which drops it to plain text when the target has
+  no heading. A custom `filters` option isn't taken into account.
   Everything else (str, Any, Literal, ...) renders as text.
 -#}
 {% extends "_base/class.html.jinja" %}
@@ -45,9 +55,10 @@ back to the class that uses them (AuthMixin -> AgentBase -> AuthMixin). -#}
 {%- endmacro -%}
 
 {#- A field's type, linked where the target has a heading. `scope` is the
-class that declares the field; `page_module` is the TypedDict's module, whose page
-this is. -#}
-{%- macro field_type(expression, scope, page_module) -%}
+class that declares the field. `page_module` is the module whose page this is,
+or none when the module's members aren't known to be on the page; `listed` is
+the page's `members` list, or none when every member is rendered. -#}
+{%- macro field_type(expression, scope, page_module, listed) -%}
   {#- griffe gives a plain string for a constant annotation such as `None`. -#}
   {%- for element in ([expression] if expression is string else expression.iterate(flat=True)) -%}
     {%- if element is string -%}
@@ -55,15 +66,18 @@ this is. -#}
     {%- else -%}
       {%- set path = element.canonical_path -%}
       {#- griffe resolves a bare name that matches a field to the field itself
-      (`SWAIG: SWAIG`). Python resolves TypedDict annotations in module scope. -#}
+      (`SWAIG: SWAIG`, or `items: list[int]` beside a field named `list`).
+      Python resolves TypedDict annotations in module scope, then builtins. -#}
       {%- if path.startswith(scope.path ~ ".") -%}
-        {%- set path = scope.module.path ~ "." ~ element.name -%}
+        {%- set path = (scope.module.path ~ "." ~ element.name) if element.name in scope.module.members else element.name -%}
       {%- endif -%}
       {%- set parent_path, _, short = path.rpartition(".") -%}
-      {%- set local = page_module.members.get(short) if parent_path == page_module.path else none -%}
-      {%- if local and not local.is_alias and not short.startswith("_") -%}
+      {%- set local = page_module.members.get(short) if page_module and parent_path == page_module.path else none -%}
+      {%- if local and not local.is_alias and not short.startswith("_")
+            and (listed is none or short in listed)
+            and (config.show_if_no_docstring or local.has_docstrings) -%}
         <a href="#{{ path }}">{{ element.name }}</a>
-      {%- elif path.startswith(page_module.package.path ~ ".") -%}
+      {%- elif path.startswith(scope.package.path ~ ".") -%}
         <autoref identifier="{{ path }}" optional>{{ element.name }}</autoref>
       {%- else -%}
         {{ element.name }}
@@ -72,16 +86,35 @@ this is. -#}
   {%- endfor -%}
 {%- endmacro -%}
 
+{#- Adds the classes' own fields to `into` (name -> attribute). `classes` has
+ancestors first, so a redeclared field keeps its position and takes the
+subclass's declaration, as TypedDict does. -#}
+{%- macro collect_fields(classes, into) -%}
+  {%- for cls in classes -%}
+    {%- for member in cls.members.values() if member.is_attribute -%}
+      {%- set _ = into.update({member.name: member}) -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endmacro -%}
+
 {#- "required" or "optional", from the declaring class's `total` and any
-Required[...] / NotRequired[...] wrapper (also under ReadOnly[...]). -#}
+Required[...] / NotRequired[...] qualifier, looking through Annotated[...] and
+ReadOnly[...] at any depth. -#}
 {%- macro requiredness(field) -%}
-  {%- set ann = field.annotation -%}
-  {%- set wrapper = ann.left.canonical_path if ann.left is defined and ann.left.canonical_path is defined else "" -%}
-  {%- if wrapper.endswith(".ReadOnly") and ann.slice.left is defined and ann.slice.left.canonical_path is defined -%}
-    {%- set wrapper = ann.slice.left.canonical_path -%}
-  {%- endif -%}
-  {%- if wrapper.endswith(".NotRequired") -%}optional
-  {%- elif wrapper.endswith(".Required") -%}required
+  {%- set ns = namespace(ann=field.annotation, qualifier="", done=false) -%}
+  {%- for _ in range(8) if not ns.done -%}
+    {%- set head = ns.ann.left.canonical_path.rpartition(".")[2] if ns.ann.left is defined and ns.ann.left.canonical_path is defined else "" -%}
+    {%- if head == "Annotated" and ns.ann.slice.elements is defined -%}
+      {%- set ns.ann = ns.ann.slice.elements[0] -%}
+    {%- elif head == "ReadOnly" -%}
+      {%- set ns.ann = ns.ann.slice -%}
+    {%- else -%}
+      {%- set ns.qualifier = head -%}
+      {%- set ns.done = true -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if ns.qualifier == "NotRequired" -%}optional
+  {%- elif ns.qualifier == "Required" -%}required
   {%- elif (field.parent.keywords.get("total")|string) == "False" -%}optional
   {%- else -%}required
   {%- endif -%}
@@ -91,7 +124,7 @@ Required[...] / NotRequired[...] wrapper (also under ReadOnly[...]). -#}
   {%- set lineage = [] -%}{%- set _ = collect_classes(class, lineage, []) -%}
   {%- if typeddict_marker(lineage) -%}
     {#- Drop an `Attributes:` section whose names are all fields: the table shows them. -#}
-    {%- set names = class.all_members.values()|selectattr("is_attribute")|map(attribute="name")|list -%}
+    {%- set names = {} -%}{%- set _ = collect_fields(lineage, names) -%}
     {%- set sections = [] -%}
     {%- for section in (class.docstring.parsed if class.docstring else []) -%}
       {%- if section.kind.value != "attributes" or section.value|map(attribute="name")|reject("in", names)|list -%}
@@ -109,11 +142,12 @@ Required[...] / NotRequired[...] wrapper (also under ReadOnly[...]). -#}
 {% block children scoped %}
   {%- set lineage = [] -%}{%- set _ = collect_classes(class, lineage, []) -%}
   {%- if typeddict_marker(lineage) -%}
-    {#- Inherited fields come first in all_members, as in the TypedDict. -#}
-    {%- set fields = [] -%}
-    {%- for member in class.all_members.values() if member.is_attribute -%}
-      {%- set _ = fields.append(member.final_target if member.is_alias else member) -%}
-    {%- endfor -%}
+    {%- set by_name = {} -%}{%- set _ = collect_fields(lineage, by_name) -%}
+    {%- set fields = by_name.values()|list -%}
+    {#- Module members are on this page when the TypedDict is rendered as a
+    member of its own module, not as the block's root or through a re-export. -#}
+    {%- set page_module = class.module if (not root and not class.is_alias and class.parent.is_module) else none -%}
+    {%- set listed = config.members if (config.members is sequence and config.members is not string) else none -%}
     {%- if fields -%}
       {#- `Attributes:` descriptions, base-most class first so a subclass wins. -#}
       {%- set from_sections = {} -%}
@@ -135,21 +169,21 @@ Required[...] / NotRequired[...] wrapper (also under ReadOnly[...]). -#}
       {%- if kinds|length == 1 -%}
         <p>All fields are {{ kinds[0] }}.</p>
       {%- endif -%}
-      <table class="doc-typeddict-fields"><thead><tr><th>Field</th><th>Type</th>
+      <table><thead><tr><th>Field</th><th>Type</th>
       {%- if kinds|length > 1 %}<th>Required</th>{% endif -%}
       {%- if descriptions %}<th>Description</th>{% endif -%}
       </tr></thead><tbody>
       {%- for field in fields -%}
         <tr><td><code>{{ field.name }}</code></td><td>
         {%- if field.annotation -%}
-          <code>{{ field_type(field.annotation, field.parent, class.module) }}</code>
+          <code>{{ field_type(field.annotation, field.parent, page_module, listed) }}</code>
         {%- endif -%}
         </td>
         {%- if kinds|length > 1 -%}<td>{{ "yes" if required[field.name] == "required" else "no" }}</td>{%- endif -%}
         {%- if descriptions -%}
           <td>
           {%- if field.name in descriptions -%}
-            {{ descriptions[field.name]|convert_markdown(heading_level, field.path) }}
+            {{ descriptions[field.name]|convert_markdown(heading_level, class.path ~ "." ~ field.name) }}
           {%- endif -%}
           </td>
         {%- endif -%}

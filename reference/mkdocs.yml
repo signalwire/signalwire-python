@@ -9,6 +9,10 @@ docs_dir: _docs
 site_dir: _site
 use_directory_urls: false
 
+# `mkdocs serve` doesn't watch mkdocstrings' custom templates on its own.
+watch:
+  - templates
+
 # Served under the project-pages subpath (/signalwire-python/); links stay relative.
 theme:
   name: material
