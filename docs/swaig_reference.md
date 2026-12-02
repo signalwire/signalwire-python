@@ -623,7 +623,7 @@ result.set_semantic_gate_mark("read_back")
 ```
 
 #### `set_metadata(data)`
-Set metadata scoped to current function's meta_data_token.
+Set metadata scoped to current function's meta_data_token. Each key given replaces the stored one. An agent's tools share one `meta_data_token`, so they share `meta_data`, unless a tool sets its own with `meta_data_token=`. A function's own `meta_data` starts its token's.
 
 ```python
 result.set_metadata({"session_id": "abc123", "user_tier": "premium"})
@@ -642,7 +642,7 @@ result.remove_metadata(["cache_key", "temp_flag"])    # Multiple keys
 ### Function & Behavior Control
 
 #### `toggle_functions(function_toggles)`
-Enable/disable specific SWAIG functions dynamically.
+Enable/disable specific SWAIG functions dynamically, from the next request on. A toggle reaches only the functions that share the calling function's `meta_data_token`, which an agent's tools do unless one sets its own; it ignores any other name. `active` is `True`, `False`, or a number of calls the function stays on for.
 
 ```python
 result.toggle_functions([
@@ -895,7 +895,7 @@ These keys are only present for traditional webhook SWAIG functions:
 | `call_log` | array | Processed conversation history | `swaig_post_conversation` is true |
 | `raw_call_log` | array | Raw conversation history | `swaig_post_conversation` is true |
 
-**Metadata scoping**: Functions sharing the same `meta_data_token` share access to the same metadata. If no token is specified, scope defaults to function name/URL.
+**Metadata scoping**: Functions sharing the same `meta_data_token` share access to the same metadata, and a function's `toggle_functions` reaches only them. An agent's tools share one token, stable for the agent, unless a tool sets its own with `meta_data_token=`.
 
 **Conversation history**: `call_log` may shrink after conversation resets (consolidation), while `raw_call_log` preserves full history. Both include timing data (latency, utterance_latency, audio_latency).
 

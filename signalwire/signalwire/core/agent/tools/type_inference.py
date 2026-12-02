@@ -155,6 +155,28 @@ def _parse_docstring_args(docstring: str) -> tuple[str, dict[str, str]]:
     return summary, param_descriptions
 
 
+# The hints a classic (args, raw_data) handler may carry, as written: under
+# ``from __future__ import annotations`` they reach us as these strings.
+_PLAIN_HINT_TEXT = {
+    "dict",
+    "Dict",
+    "Any",
+    "typing.Any",
+    "dict[str, Any]",
+    "Dict[str, Any]",
+    "dict[str, typing.Any]",
+    "typing.Dict[str, typing.Any]",
+}
+
+
+def _plain_hint(annotation: Any) -> bool:
+    """Whether a parameter's hint is a plain dict or Any, as a classic
+    handler's are, whether it's a type or the text of one."""
+    if isinstance(annotation, str):
+        return "".join(annotation.split()).replace(",", ", ") in _PLAIN_HINT_TEXT
+    return annotation in (dict, Any, dict[str, Any])
+
+
 def infer_schema(
     func: Callable[..., Any],
 ) -> tuple[dict[str, dict[str, Any]], list[str], str | None, bool, bool]:
@@ -191,11 +213,8 @@ def infer_schema(
         # Check if any have type annotations that aren't basic dict/Any
         has_meaningful_hints = False
         for p in params:
-            if p.annotation is not inspect.Parameter.empty and p.annotation not in (
-                dict,
-                dict,
-                Any,
-                dict[str, Any],
+            if p.annotation is not inspect.Parameter.empty and not _plain_hint(
+                p.annotation
             ):
                 has_meaningful_hints = True
                 break

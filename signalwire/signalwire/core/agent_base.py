@@ -1577,6 +1577,13 @@ class AgentBase(  # type: ignore[misc]  # intentional diamond: WebMixin's serve/
 
             functions.append(function_entry)
 
+        # The agent's tools share one meta_data_token, so a tool's
+        # toggle_functions reaches the others and they share meta_data. The
+        # platform scopes both by the token, and without one derives it from
+        # each tool's URL, which differs per tool. A tool's own token wins.
+        for function_entry in functions:
+            function_entry.setdefault("meta_data_token", agent_to_use._meta_data_token)
+
         # Add functions array to SWAIG object if we have any
         if functions:
             swaig_obj["functions"] = functions
