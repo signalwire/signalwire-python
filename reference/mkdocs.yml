@@ -9,6 +9,10 @@ docs_dir: _docs
 site_dir: _site
 use_directory_urls: false
 
+# `mkdocs serve` doesn't watch mkdocstrings' custom templates on its own.
+watch:
+  - templates
+
 # Served under the project-pages subpath (/signalwire-python/); links stay relative.
 theme:
   name: material
@@ -45,6 +49,9 @@ extra_javascript:
 plugins:
   - search
   - mkdocstrings:
+      # Template overrides (templates/python/material/): a TypedDict renders its
+      # fields as one table instead of one heading per field.
+      custom_templates: templates
       handlers:
         python:
           paths: [../signalwire]   # the nested package: signalwire/signalwire
