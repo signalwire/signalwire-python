@@ -185,6 +185,20 @@ class CallSimulator:
         #: when each was set, so ``call_log[marks[name]:]`` is since it
         self.marks: dict[str, int] = {}
         self._toggled: dict[str, bool] = {}
+        # The platform keeps meta_data per meta_data_token, and a tool's
+        # toggle_functions reaches only the tools sharing its token: a tool
+        # without one gets a token from its URL
+        self._meta_data: dict[str, dict[str, Any]] = {}
+        self._default_url = str(swaig.get("defaults", {}).get("web_hook_url", ""))
+        self._calling_token = ""
+        # A toggle's number: how many more calls a tool stays on for
+        self._toggle_calls: dict[str, int] = {}
+        # A tool's own meta_data starts its token's, in the tools' order
+        for function_name, function in self.functions.items():
+            if isinstance(function.get("meta_data"), dict):
+                self._meta_data.setdefault(self._token(function_name), {}).update(
+                    copy.deepcopy(function["meta_data"])
+                )
         self._tool_calls = 0
         # What the model sees: each call_log entry's kind, and which are out
         # of its view (see model_view)
@@ -202,7 +216,7 @@ class CallSimulator:
         self._entered_at: int | None = 0
         # A post_process result's actions, waiting for the model's reply,
         # and where their call started
-        self._deferred: tuple[list[Any], int | None] | None = None
+        self._deferred: tuple[list[Any], int | None, str] | None = None
         # The current step's instruction entry and its text before expansion,
         # and each instruction's text as the model gets it now, when the
         # platform expanded it again
@@ -241,7 +255,7 @@ class CallSimulator:
         self._inject()
         self._log({"role": "assistant", "content": text}, "spoken")
         if self._deferred is not None:
-            actions, self._call_start = self._deferred
+            actions, self._call_start, self._calling_token = self._deferred
             self._deferred = None
             self._run(actions)
             self._call_start = None
@@ -259,6 +273,7 @@ class CallSimulator:
             name
             for name in self.functions
             if self._toggled.get(name, name in self._step_functions)
+            and self._toggle_calls.get(name, 1) > 0
         ]
         step = self._step()
         if step and step.get("valid_steps"):
@@ -295,6 +310,7 @@ class CallSimulator:
         args = dict(args or {})
         self._inject()
         self._call_start = len(self.call_log)
+        self._calling_token = self._token(name)
         self._log(
             {
                 "role": "assistant",
@@ -305,7 +321,12 @@ class CallSimulator:
             },
             "tool_call",
         )
-        if name not in self.offered():
+        offered = name in self.offered()
+        # A call to a tool toggled on for a number of calls spends one
+        spent = offered and name in self._toggle_calls
+        if spent:
+            self._toggle_calls[name] -= 1
+        if not offered:
             outcome = SimulatedCall(
                 name,
                 args,
@@ -322,6 +343,9 @@ class CallSimulator:
             # The platform adds a result's tool_prompt as a system note
             self._log({"role": "system", "content": outcome.tool_prompt}, "note")
         self.calls.append(outcome)
+        if spent and not outcome.ran:
+            # A call that didn't run (its gates refused it) gives it back
+            self._toggle_calls[name] = self._toggle_calls.get(name, 0) + 1
         self._call_start = None
         # A call whose result changed the step gets its follow-up request
         # right away, and the new step is injected before it
@@ -453,6 +477,15 @@ class CallSimulator:
             name, args, {"response": f"Moved to context {target}."}, ran=True
         )
 
+    def _token(self, name: str) -> str:
+        """A tool's meta_data_token: its own, or one from its URL."""
+        function = self.functions.get(name, {})
+        return str(
+            function.get("meta_data_token")
+            or function.get("web_hook_url")
+            or self._default_url
+        )
+
     def _request(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         self._tool_calls += 1
         request: dict[str, Any] = {
@@ -462,6 +495,8 @@ class CallSimulator:
             "call_id": self.call_id,
             "tool_call_id": f"{self.call_id}-tool-{self._tool_calls}",
             "global_data": copy.deepcopy(self.global_data),
+            "meta_data_token": self._token(name),
+            "meta_data": copy.deepcopy(self._meta_data.get(self._token(name), {})),
             "content_type": "text/swaig",
             "version": "2.0",
         }
@@ -474,7 +509,7 @@ class CallSimulator:
         actions = result.get("action", [])
         actions = actions if isinstance(actions, list) else [actions]
         if result.get("post_process") and actions:
-            self._deferred = (actions, self._call_start)
+            self._deferred = (actions, self._call_start, self._calling_token)
             return
         self._run(actions)
 
@@ -508,9 +543,24 @@ class CallSimulator:
         elif key == "toggle_functions" and isinstance(value, list):
             for toggle in value:
                 if isinstance(toggle, dict) and "function" in toggle:
-                    self._toggled[str(toggle["function"])] = bool(
-                        toggle.get("active", True)
-                    )
+                    name = str(toggle["function"])
+                    # Only the tools that share the calling tool's token
+                    if self._token(name) != self._calling_token:
+                        continue
+                    active = toggle.get("active", True)
+                    self._toggle_calls.pop(name, None)
+                    if isinstance(active, int) and not isinstance(active, bool):
+                        # On for that many more calls
+                        self._toggle_calls[name] = active
+                        active = active > 0
+                    self._toggled[name] = bool(active)
+        elif key == "set_meta_data" and isinstance(value, dict):
+            stored = self._meta_data.setdefault(self._calling_token, {})
+            stored.update(copy.deepcopy(value))
+        elif key == "unset_meta_data":
+            stored = self._meta_data.get(self._calling_token, {})
+            for name in [value] if isinstance(value, str) else list(value or []):
+                stored.pop(str(name), None)
         elif key == "back_to_back_functions":
             self.chaining = value
         elif key == "semantic_gate_mark":

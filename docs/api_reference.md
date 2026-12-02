@@ -2009,7 +2009,7 @@ result.set_semantic_state({"order": {"item": "large pepperoni", "confirmed": Tru
 ```
 
 ##### `set_metadata(data: Dict[str, Any]) -> FunctionResult`
-Set metadata for the conversation.
+Set metadata scoped to the function's `meta_data_token`; each key given replaces the stored one. An agent's tools share one `meta_data_token`, so they share `meta_data`, unless a tool sets its own with `meta_data_token=`.
 
 **Parameters:**
 - `data` (Dict[str, Any]): Metadata to set
@@ -2093,7 +2093,7 @@ result.wait_for_user(enabled=False)
 ```
 
 ##### `toggle_functions(function_toggles: List[Dict[str, Any]]) -> FunctionResult`
-Enable or disable specific functions.
+Enable or disable specific functions, from the next request on. A toggle reaches only the functions that share the calling function's `meta_data_token`, which an agent's tools do unless one sets its own. `active` is `True`, `False`, or a number of calls the function stays on for.
 
 **Parameters:**
 - `function_toggles` (List[Dict[str, Any]]): List of function toggle configurations

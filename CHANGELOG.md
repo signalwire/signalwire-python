@@ -1,5 +1,26 @@
 # Changelog
 
+## [3.18.0] - 2026-12-01
+
+### Fixed
+- `toggle_functions()` and `set_metadata()` reached no other tool of the
+  agent. The platform scopes both by each tool's `meta_data_token`, and a
+  tool without one gets a token from its URL, which carries a token of its
+  own for each SDK tool. An agent's tools, DataMap tools included, now share
+  one `meta_data_token`, stable for the agent, so a tool's toggle turns its
+  other tools on and off and they share metadata. A tool's own
+  `meta_data_token=` still wins.
+- A classic `(args, raw_data)` tool handler with `dict[str, Any]` hints, in a
+  module with `from __future__ import annotations`, was taken for a typed
+  tool whose parameters are `args` and `raw_data`, and failed when called.
+
+### Changed
+- `CallSimulator` scopes toggles and metadata as the platform does: a toggle
+  reaches only the tools that share the calling tool's `meta_data_token`;
+  each tool request carries its token's `meta_data` and the token; a tool's
+  own `meta_data` starts its token's; and a toggle's `active` may be a number
+  of calls, which a call that runs spends.
+
 ## [3.17.1] - 2026-11-27
 
 ### Fixed

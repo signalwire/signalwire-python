@@ -899,7 +899,9 @@ class FunctionResult:
 
     def set_metadata(self, data: dict[str, Any]) -> "FunctionResult":
         """
-        Set metadata scoped to current function's meta_data_token.
+        Set metadata scoped to current function's meta_data_token: each key
+        given replaces the stored one. An agent's tools share one token, so
+        they share metadata, unless a tool sets its own meta_data_token.
 
         Args:
             data: Dictionary of key-value pairs for metadata
@@ -949,10 +951,16 @@ class FunctionResult:
         self, function_toggles: list[dict[str, Any]]
     ) -> "FunctionResult":
         """
-        Enable/disable specific SWAIG functions.
+        Enable/disable specific SWAIG functions, from the next request on.
+
+        A toggle reaches only the functions that share the calling function's
+        meta_data_token, which an agent's tools do unless one sets its own;
+        the platform ignores any other name.
 
         Args:
-            function_toggles: List of dicts with 'function' and 'active' keys
+            function_toggles: List of dicts with 'function' and 'active' keys;
+                'active' is True, False, or a number of calls the function
+                stays on for
 
         Returns:
             self for method chaining

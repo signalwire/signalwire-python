@@ -7,6 +7,7 @@ Licensed under the MIT License.
 See LICENSE file in the project root for full license information.
 """
 
+import hashlib
 from typing import cast
 
 from signalwire.core.mixins._mixin_host import _HostTyped
@@ -16,6 +17,16 @@ class StateMixin(_HostTyped):  # type: ignore[misc]  # _HostTyped is object at r
     """
     Mixin class containing all state and session management methods for AgentBase
     """
+
+    @property
+    def _meta_data_token(self) -> str:
+        """The meta_data_token every tool of this agent shares, unless a tool
+        sets its own: toggle_functions reaches the tools that share the
+        calling tool's token, and meta_data is kept per token. Stable for the
+        agent (its name and route), and not a secret: the platform posts it
+        back with each tool request."""
+        identity = f"{getattr(self, 'name', '')}\n{getattr(self, 'route', '')}"
+        return "sw-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()[:32]
 
     def _create_tool_token(self, tool_name: str, call_id: str) -> str:
         """
