@@ -171,6 +171,12 @@ the status:
 `end` on a conversation that's already gone answers `{"status": "ended"}`.
 A `chat` turn's own failure stays in the relayed body under `200`, as above.
 
+The gateway logs each of these with the conversation id (never the handle)
+and how long the service took, and warns when the service hasn't started
+answering after 5 seconds (`SLOW_UPSTREAM_SECONDS`). The service starts its
+response within a second or two, so a page that times out with no such line
+in the log never reached the gateway.
+
 ## Telling the agent about the page
 
 `start` and `chat` accept one optional field the gateway forwards rather than

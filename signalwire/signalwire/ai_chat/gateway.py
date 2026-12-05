@@ -116,6 +116,10 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 # A handle outlives a page refresh but not a session left open overnight.
 DEFAULT_HANDLE_TTL = 24 * 60 * 60
 
+# The chat service commits its response within a second or two, padding a
+# slow turn; past this, the gateway logs that it hasn't started answering.
+SLOW_UPSTREAM_SECONDS = 5.0
+
 # The chat service's own Config.DEFAULT_CONVERSATION_TIMEOUT. Mirrored so the
 # gateway can report a real number when it has not been given one; the service
 # still owns the behaviour, this is only what we tell the browser to expect.
@@ -756,19 +760,44 @@ class ChatGateway:
                     {"error": "bad request"}, status_code=400, headers=cors
                 )
 
+            # So a server log tells a chat service that didn't answer from a
+            # request that never reached the gateway, which the browser can't
+            conversation = str(params.get("id", ""))
+            started = time.monotonic()
+            slow = asyncio.get_running_loop().call_later(
+                SLOW_UPSTREAM_SECONDS, _log_slow, method, conversation, started
+            )
             try:
                 return await self._relay(method, params, minted, cors)
             except (AIChatError, aiohttp.ClientError, asyncio.TimeoutError) as err:
-                return _upstream_failure(err, cors)
+                return _upstream_failure(
+                    err, cors, method, conversation, time.monotonic() - started
+                )
+            finally:
+                slow.cancel()
 
         return router
 
 
-def _upstream_failure(err: BaseException, headers: dict[str, str]) -> "Response":
+def _log_slow(method: str, conversation: str, started: float) -> None:
+    """Note a chat service that hasn't started answering yet."""
+    logger.warning(
+        f"chat service hasn't started answering {method} for conversation "
+        f"{conversation} after {time.monotonic() - started:.1f}s"
+    )
+
+
+def _upstream_failure(
+    err: BaseException,
+    headers: dict[str, str],
+    method: str = "",
+    conversation: str = "",
+    elapsed: float = 0.0,
+) -> "Response":
     """The browser's answer when the chat service refuses a request or can't
     be reached: a conversation that's gone is a 404, so the page can start a
     new one; a rate limit a 429; a turn still running a 409; anything else
-    a 502."""
+    a 502. Each is logged with the conversation and how long it took."""
     from fastapi.responses import JSONResponse
 
     if isinstance(err, ConversationNotFoundError):
@@ -778,13 +807,18 @@ def _upstream_failure(err: BaseException, headers: dict[str, str]) -> "Response"
     elif isinstance(err, ChatInProgressError):
         status, reason = 409, "chat in progress"
     elif isinstance(err, AIChatError):
-        logger.warning(
-            f"chat service refused a request: {type(err).__name__} {err.code}"
-        )
         status, reason = 502, "chat service error"
     else:
-        logger.warning(f"chat service unreachable: {type(err).__name__}")
         status, reason = 502, "chat service unavailable"
+    detail = type(err).__name__
+    if isinstance(err, AIChatError):
+        detail += f" {err.code}"
+    # A gone conversation or a busy turn is routine; a 502 is the gateway's problem
+    log = logger.warning if status == 502 else logger.info
+    log(
+        f"chat service answered {method} for conversation {conversation} with "
+        f"{detail} after {elapsed:.1f}s; the browser gets {status}"
+    )
     return JSONResponse({"error": reason}, status_code=status, headers=headers)
 
 

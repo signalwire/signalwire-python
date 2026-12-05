@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.18.2] - 2026-12-04
+
+### Changed
+- The AI chat gateway logs each answer it gives for a chat service that
+  refused or couldn't be reached, with the conversation id (never the
+  handle), the method and how long the service took, and warns when the
+  service hasn't started answering after 5 seconds
+  (`SLOW_UPSTREAM_SECONDS`). A page that times out with no such line in the
+  log never reached the gateway.
+
 ## [3.18.1] - 2026-12-04
 
 ### Fixed

@@ -6,6 +6,7 @@ the gateway overwrites, and what the caps bound — against an in-process stub
 chat service.
 """
 
+import asyncio
 import json
 from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
@@ -37,11 +38,15 @@ async def service() -> AsyncIterator[Any]:
     seen: list[dict[str, Any]] = []
     # JSON-RPC error codes to answer a method with, as the service does
     failures: dict[str, int] = {}
+    # Seconds to wait before answering a method
+    delays: dict[str, float] = {}
 
     async def handler(request: web.Request) -> web.Response:
         body = await request.json()
         seen.append(body)
         method = body["method"]
+        if method in delays:
+            await asyncio.sleep(delays[method])
         if method in failures:
             error = {"code": failures[method], "message": "refused"}
             return web.json_response({"jsonrpc": "2.0", "error": error, "id": body["id"]})
@@ -65,7 +70,7 @@ async def service() -> AsyncIterator[Any]:
     app.router.add_post("/", handler)
     server = TestServer(app)
     await server.start_server()
-    yield type("Svc", (), {"seen": seen, "failures": failures, "url": str(server.make_url("/"))})
+    yield type("Svc", (), {"seen": seen, "failures": failures, "delays": delays, "url": str(server.make_url("/"))})
     await server.close()
 
 
@@ -990,3 +995,39 @@ async def test_a_service_that_cant_be_reached_is_a_502() -> None:
                 assert r.status_code == 502 and r.json() == {"error": "chat service unavailable"}
     finally:
         await client.close()
+
+
+async def test_a_slow_service_is_logged_with_the_conversation(
+    gateway: ChatGateway, service: Any
+) -> None:
+    from unittest.mock import patch
+
+    from signalwire.ai_chat import gateway as gateway_module
+
+    async with asgi(gateway) as http:
+        handle = await _started(http)
+        conversation = gateway.read_handle(handle)
+        service.delays["chat_log"] = 0.3
+        with patch.object(gateway_module, "SLOW_UPSTREAM_SECONDS", 0.05), \
+             patch.object(gateway_module.logger, "warning") as warning:
+            r = await http.post("/chat/", json={"method": "log", "handle": handle}, headers=HEADERS)
+        assert r.status_code == 200
+        (message,), _ = warning.call_args
+        assert "hasn't started answering chat_log" in message and conversation in message
+
+
+async def test_a_failure_is_logged_with_the_conversation_and_time(
+    gateway: ChatGateway, service: Any
+) -> None:
+    from unittest.mock import patch
+
+    from signalwire.ai_chat import gateway as gateway_module
+
+    async with asgi(gateway) as http:
+        handle = await _started(http)
+        service.failures["chat_log"] = -32603
+        with patch.object(gateway_module.logger, "warning") as warning:
+            await http.post("/chat/", json={"method": "log", "handle": handle}, headers=HEADERS)
+        (message,), _ = warning.call_args
+        assert gateway.read_handle(handle) in message and "s; the browser gets 502" in message
+        assert handle not in message  # the handle is a credential
