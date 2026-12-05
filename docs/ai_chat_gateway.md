@@ -156,6 +156,21 @@ in the far future and the conversation never appears to age.
 `start`, `chat`, `log` and `end` are the whole surface. Anything else is a
 `400`.
 
+**When the service refuses:** `start`, `log` and `end` answer with the
+gateway's own JSON when the chat service refuses them, so the page can act on
+the status:
+
+| status | body | when |
+|---|---|---|
+| `404` | `{"error": "conversation not found"}` | the handle's conversation expired or was removed: drop the stored handle and start a new conversation |
+| `429` | `{"error": "rate limited"}` | the project or conversation hit a rate limit |
+| `409` | `{"error": "chat in progress"}` | another message is still being answered |
+| `502` | `{"error": "chat service error"}` | any other refusal |
+| `502` | `{"error": "chat service unavailable"}` | the gateway can't reach the service, for `chat` too |
+
+`end` on a conversation that's already gone answers `{"status": "ended"}`.
+A `chat` turn's own failure stays in the relayed body under `200`, as above.
+
 ## Telling the agent about the page
 
 `start` and `chat` accept one optional field the gateway forwards rather than

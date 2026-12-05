@@ -83,7 +83,9 @@ is minted or a turn charged) and ``user_meta_data``
 same body and message limits to its routes.
 """
 
+import asyncio
 import base64
+import contextlib
 import hashlib
 import hmac
 import json
@@ -93,10 +95,23 @@ import time
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
-from .client import AIChatClient
+import aiohttp
+
+from signalwire.core.logging_config import get_logger
+
+from .client import (
+    AIChatClient,
+    AIChatError,
+    ChatInProgressError,
+    ConversationNotFoundError,
+    RateLimitError,
+)
+
+logger = get_logger(__name__)
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from fastapi import APIRouter, Request
+    from starlette.responses import Response
 
 # A handle outlives a page refresh but not a session left open overnight.
 DEFAULT_HANDLE_TTL = 24 * 60 * 60
@@ -592,6 +607,90 @@ class ChatGateway:
 
     # ── FastAPI surface ──────────────────────────────────────────────
 
+    async def _relay(
+        self,
+        method: str,
+        params: dict[str, Any],
+        minted: str | None,
+        cors: dict[str, str],
+    ) -> "Response":
+        """Send a prepared request to the chat service and answer the browser."""
+        from fastapi.responses import JSONResponse, StreamingResponse
+        from starlette.background import BackgroundTask
+
+        if method == "end_conversation":
+            # One that's already gone is what ending it asks for
+            with contextlib.suppress(ConversationNotFoundError):
+                await self._client.end(params["id"])
+            return JSONResponse({"status": "ended"}, headers=cors)
+
+        if method == "create_conversation":
+            # prepare() decides whether a timeout applies; dropping it here
+            # would report one number to the browser below while the
+            # service quietly keeps its own default.
+            info = await self._client.create_conversation(
+                params["id"],
+                config_url=params["config_url"],
+                timeout=params.get("conversation_timeout"),
+                user_metadata=params.get("user_meta_data"),
+            )
+            if minted:
+                cors["X-Chat-Handle"] = minted
+            return JSONResponse(
+                {
+                    "greeting": info.initial_message,
+                    "status": info.status,
+                    # So the page can say "your next message starts a new
+                    # conversation" without being told the number twice.
+                    "timeout": self.effective_timeout,
+                },
+                headers=cors,
+            )
+
+        if method == "chat_log":
+            log = await self._client.log(params["id"])
+            return JSONResponse(
+                {
+                    "messages": self.visible_messages(log.messages),
+                    "timeout": self.effective_timeout,
+                    # Computed BEFORE visible_messages strips timestamps —
+                    # it is the only place they still exist.
+                    "last_activity": self.last_activity(log.messages),
+                },
+                headers=cors,
+            )
+
+        headers = dict(cors)
+        if minted:
+            headers["X-Chat-Handle"] = minted
+
+        # Open the service's response before answering, so a service that
+        # can't be reached is a 502 rather than a 200 whose body breaks off.
+        # Its status is 200 either way: the turn's outcome is in its body.
+        upstream = contextlib.AsyncExitStack()
+        try:
+            resp = await upstream.enter_async_context(
+                self._client.raw_post(method, params)
+            )
+        except BaseException:
+            await upstream.aclose()
+            raise
+
+        async def stream() -> Any:
+            try:
+                async for chunk in resp.content.iter_any():
+                    yield chunk
+            finally:
+                await upstream.aclose()
+
+        return StreamingResponse(
+            stream(),
+            media_type="application/json",
+            headers=headers,
+            # Closes the service's response if the browser left before the end
+            background=BackgroundTask(upstream.aclose),
+        )
+
     def router(self) -> "APIRouter":
         """An ``APIRouter`` exposing this gateway.
 
@@ -609,7 +708,7 @@ class ChatGateway:
         413 without being parsed.
         """
         from fastapi import APIRouter, Request
-        from fastapi.responses import JSONResponse, Response, StreamingResponse
+        from fastapi.responses import JSONResponse, Response
 
         router = APIRouter()
 
@@ -657,60 +756,36 @@ class ChatGateway:
                     {"error": "bad request"}, status_code=400, headers=cors
                 )
 
-            if method == "end_conversation":
-                await self._client.end(params["id"])
-                return JSONResponse({"status": "ended"}, headers=cors)
-
-            if method == "create_conversation":
-                # prepare() decides whether a timeout applies; dropping it here
-                # would report one number to the browser below while the
-                # service quietly keeps its own default.
-                info = await self._client.create_conversation(
-                    params["id"],
-                    config_url=params["config_url"],
-                    timeout=params.get("conversation_timeout"),
-                    user_metadata=params.get("user_meta_data"),
-                )
-                if minted:
-                    cors["X-Chat-Handle"] = minted
-                return JSONResponse(
-                    {
-                        "greeting": info.initial_message,
-                        "status": info.status,
-                        # So the page can say "your next message starts a new
-                        # conversation" without being told the number twice.
-                        "timeout": self.effective_timeout,
-                    },
-                    headers=cors,
-                )
-
-            if method == "chat_log":
-                log = await self._client.log(params["id"])
-                return JSONResponse(
-                    {
-                        "messages": self.visible_messages(log.messages),
-                        "timeout": self.effective_timeout,
-                        # Computed BEFORE visible_messages strips timestamps —
-                        # it is the only place they still exist.
-                        "last_activity": self.last_activity(log.messages),
-                    },
-                    headers=cors,
-                )
-
-            headers = dict(cors)
-            if minted:
-                headers["X-Chat-Handle"] = minted
-
-            async def stream() -> Any:
-                async with self._client.raw_post(method, params) as resp:
-                    async for chunk in resp.content.iter_any():
-                        yield chunk
-
-            return StreamingResponse(
-                stream(), media_type="application/json", headers=headers
-            )
+            try:
+                return await self._relay(method, params, minted, cors)
+            except (AIChatError, aiohttp.ClientError, asyncio.TimeoutError) as err:
+                return _upstream_failure(err, cors)
 
         return router
+
+
+def _upstream_failure(err: BaseException, headers: dict[str, str]) -> "Response":
+    """The browser's answer when the chat service refuses a request or can't
+    be reached: a conversation that's gone is a 404, so the page can start a
+    new one; a rate limit a 429; a turn still running a 409; anything else
+    a 502."""
+    from fastapi.responses import JSONResponse
+
+    if isinstance(err, ConversationNotFoundError):
+        status, reason = 404, "conversation not found"
+    elif isinstance(err, RateLimitError):
+        status, reason = 429, "rate limited"
+    elif isinstance(err, ChatInProgressError):
+        status, reason = 409, "chat in progress"
+    elif isinstance(err, AIChatError):
+        logger.warning(
+            f"chat service refused a request: {type(err).__name__} {err.code}"
+        )
+        status, reason = 502, "chat service error"
+    else:
+        logger.warning(f"chat service unreachable: {type(err).__name__}")
+        status, reason = 502, "chat service unavailable"
+    return JSONResponse({"error": reason}, status_code=status, headers=headers)
 
 
 def _utf8_len(text: str) -> int:
