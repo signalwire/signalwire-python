@@ -35,11 +35,16 @@ Prepared = tuple[str, dict[str, Any], str | None]
 async def service() -> AsyncIterator[Any]:
     """Records what the gateway forwarded upstream."""
     seen: list[dict[str, Any]] = []
+    # JSON-RPC error codes to answer a method with, as the service does
+    failures: dict[str, int] = {}
 
     async def handler(request: web.Request) -> web.Response:
         body = await request.json()
         seen.append(body)
         method = body["method"]
+        if method in failures:
+            error = {"code": failures[method], "message": "refused"}
+            return web.json_response({"jsonrpc": "2.0", "error": error, "id": body["id"]})
         result = {
             "chat": {"response": "hi there"},
             "create_conversation": {
@@ -60,7 +65,7 @@ async def service() -> AsyncIterator[Any]:
     app.router.add_post("/", handler)
     server = TestServer(app)
     await server.start_server()
-    yield type("Svc", (), {"seen": seen, "url": str(server.make_url("/"))})
+    yield type("Svc", (), {"seen": seen, "failures": failures, "url": str(server.make_url("/"))})
     await server.close()
 
 
@@ -910,3 +915,78 @@ async def test_http_accepts_a_body_under_the_limit(
         )
     assert r.status_code == 200
     assert service.seen[-1]["params"]["message"] == "x" * MAX_MESSAGE_BYTES
+
+
+# ── When the chat service refuses or can't be reached ────────────────
+
+
+async def _started(http: Any) -> str:
+    r = await http.post("/chat/", json={"method": "start"}, headers=HEADERS)
+    assert r.status_code == 200
+    return str(r.headers["x-chat-handle"])
+
+
+async def test_a_conversation_that_is_gone_is_a_404(gateway: ChatGateway, service: Any) -> None:
+    """A page reopening a stored handle whose conversation expired gets a
+    404 it can act on (start a new conversation), not a 500"""
+    async with asgi(gateway) as http:
+        handle = await _started(http)
+        service.failures["chat_log"] = -32001
+        r = await http.post("/chat/", json={"method": "log", "handle": handle}, headers=HEADERS)
+        assert r.status_code == 404 and r.json() == {"error": "conversation not found"}
+        assert r.headers["access-control-allow-origin"] == HEADERS["Origin"]
+
+
+async def test_ending_a_conversation_that_is_gone_ends_it(gateway: ChatGateway, service: Any) -> None:
+    async with asgi(gateway) as http:
+        handle = await _started(http)
+        service.failures["end_conversation"] = -32001
+        r = await http.post("/chat/", json={"method": "end", "handle": handle}, headers=HEADERS)
+        assert r.status_code == 200 and r.json() == {"status": "ended"}
+
+
+@pytest.mark.parametrize(
+    ("code", "status", "reason"),
+    [
+        (-32005, 429, "rate limited"),
+        (-32007, 409, "chat in progress"),
+        (-32009, 502, "chat service error"),
+        (-32603, 502, "chat service error"),
+    ],
+)
+async def test_the_services_refusals_map_to_statuses(
+    gateway: ChatGateway, service: Any, code: int, status: int, reason: str
+) -> None:
+    async with asgi(gateway) as http:
+        service.failures["create_conversation"] = code
+        r = await http.post("/chat/", json={"method": "start"}, headers=HEADERS)
+        assert r.status_code == status and r.json() == {"error": reason}
+
+
+async def test_a_chat_turns_error_is_still_relayed_under_200(gateway: ChatGateway, service: Any) -> None:
+    """The service commits 200 before a turn's outcome is known, so a failed
+    turn's error stays in the relayed body"""
+    async with asgi(gateway) as http:
+        service.failures["chat"] = -32001
+        r = await http.post("/chat/", json={"message": "hello"}, headers=HEADERS)
+        assert r.status_code == 200 and json.loads(r.text)["error"]["code"] == -32001
+
+
+async def test_a_service_that_cant_be_reached_is_a_502() -> None:
+    import socket
+
+    with socket.socket() as probe:  # a port nothing listens on
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    client = AIChatClient(project="p", token="t", url=f"http://127.0.0.1:{port}/")
+    gw = ChatGateway(
+        config_url=CONFIG_URL, key=KEY, allowed_origins=["https://shop.example.com"],
+        client=client, secret=b"s",
+    )
+    try:
+        async with asgi(gw) as http:
+            for body in ({"message": "hello"}, {"method": "start"}):
+                r = await http.post("/chat/", json=body, headers=HEADERS)
+                assert r.status_code == 502 and r.json() == {"error": "chat service unavailable"}
+    finally:
+        await client.close()

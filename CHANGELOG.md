@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.18.1] - 2026-12-04
+
+### Fixed
+- The AI chat gateway answered a `log`, `start` or `end` the chat service
+  refused with a 500. A page reopening a stored handle whose conversation had
+  expired got one. It now answers `404 {"error": "conversation not found"}`
+  for a conversation that's gone, so the page can start a new one; `429` for
+  a rate limit; `409` for a turn still running; and `502` for any other
+  refusal. `end` on a conversation that's already gone answers
+  `{"status": "ended"}`.
+- A chat service the gateway can't reach is a `502`
+  `{"error": "chat service unavailable"}`, `chat` included: the gateway opens
+  the service's response before it answers, where a `chat` used to answer 200
+  and break off.
+
 ## [3.18.0] - 2026-12-01
 
 ### Fixed
