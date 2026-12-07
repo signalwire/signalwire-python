@@ -10,6 +10,7 @@ _Build AI voice agents, control live calls over WebSocket, and manage every Sign
 
 <p align="center">
   <a href="https://signalwire.com/docs/server-sdks" target="_blank">Documentation</a> &middot;
+  <a href="https://signalwire.github.io/signalwire-python/" target="_blank">API Reference</a> &middot;
   <a href="https://github.com/signalwire/signalwire-docs/issues/new/choose" target="_blank">Report an Issue</a> &middot;
   <a href="https://pypi.org/project/signalwire-sdk/" target="_blank">PyPI</a>
 </p>
@@ -204,7 +205,9 @@ pip install "signalwire-sdk[search-all]"          # All search features (~700MB)
 
 ## Documentation
 
-Full reference documentation is available at **[signalwire.com/docs/server-sdks](https://signalwire.com/docs/server-sdks)**.
+Guides and tutorials are at **[signalwire.com/docs/server-sdks](https://signalwire.com/docs/server-sdks)**.
+
+The API reference for every public module, class and function is at **[signalwire.github.io/signalwire-python](https://signalwire.github.io/signalwire-python/)**. It is generated from the docstrings of the latest release.
 
 Guides are also available in the [`docs/`](docs/) directory. They're installed with the package, with the examples and tutorials: `sw-pydocs path` prints where.
 

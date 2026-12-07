@@ -308,6 +308,13 @@ with open(os.path.join(docs_root, "index.md"), "w") as fh:
     fh.write("# SignalWire Python SDK — API Reference\n\n")
     fh.write("Auto-generated technical reference for the SignalWire Python SDK "
              "(`signalwire-sdk`), built from source docstrings.\n\n")
+    fh.write("For guides and tutorials, see the "
+             "[Server SDK docs](https://signalwire.com/docs/server-sdks). "
+             "The command-line tools (`swaig-test`, `sw-search`, `sw-agent-init`, "
+             "`sw-agent-dokku`, `sw-pydocs`) and the MCP gateway are documented there, "
+             "not in this reference: see "
+             "[CLI tools](https://signalwire.com/docs/server-sdks/reference/python/agents/cli) "
+             "and [MCP gateway](https://signalwire.com/docs/server-sdks/guides/mcp-gateway).\n\n")
     fh.write("## Packages\n\n")
     fh.write("- [signalwire](api/index.md) — top-level exports\n")
     for name in sorted(pkg.modules):
