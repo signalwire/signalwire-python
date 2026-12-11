@@ -3730,7 +3730,8 @@ class AiSidecarConfig(TypedDict, total=False):
         prompt: Operator prompt — POM object, plain string, or {file: path}.
         lang: BCP-47 conversation language. Required.
         model: LLM model for sidecar tick + close-time summaries.
-        direction: Both legs are required for sidecar mode.
+        direction: The legs the sidecar hears: either one alone, or both (the default).
+            On one leg, every final transcript from it starts a turn.
         customer_role: Which leg is the customer (turn-end trigger source).
         url: Webhook URL for transcribe events AND sidecar events.
         SWAIG: SWAIG functions and MCP servers.

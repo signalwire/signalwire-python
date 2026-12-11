@@ -21,6 +21,7 @@ from collections.abc import Coroutine
 from typing import Any, TypeVar
 from unittest.mock import MagicMock
 
+import pytest
 from fastapi import Response
 
 from signalwire.core.swml_service import SWMLService
@@ -306,3 +307,36 @@ class TestSidecarPatternViaSWMLService:
         assert isinstance(result, dict)
         assert "ACME" in result.get("response", "")
         assert "$79" in result.get("response", "")
+
+
+class TestAiSidecarLegs:
+    """A sidecar hears one leg, or both."""
+
+    def _sidecar(self, direction: list[str]) -> Any:
+        from signalwire import SWMLService
+
+        service = SWMLService(name="sidecar", route="/sidecar")
+        service.ai_sidecar(
+            {
+                "prompt": {"text": "Coach the agent."},
+                "lang": "en-US",
+                "direction": direction,
+                "customer_role": "remote-caller",
+            }
+        )
+        return service
+
+    @pytest.mark.parametrize(
+        "direction", [["local-caller"], ["remote-caller"], ["remote-caller", "local-caller"]]
+    )
+    def test_one_leg_or_both(self, direction: list[str]) -> None:
+        verbs = self._sidecar(direction).get_document()["sections"]["main"]
+        sidecar = next(v["ai_sidecar"] for v in verbs if "ai_sidecar" in v)
+        assert sidecar["direction"] == direction
+
+    @pytest.mark.parametrize("direction", [[], ["local-caller", "local-caller"]])
+    def test_no_leg_or_a_repeated_one_is_refused(self, direction: list[str]) -> None:
+        from signalwire.utils.schema_utils import SchemaValidationError
+
+        with pytest.raises(SchemaValidationError):
+            self._sidecar(direction)

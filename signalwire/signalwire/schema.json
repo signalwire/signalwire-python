@@ -12551,9 +12551,9 @@
                   "local-caller"
                 ]
               },
-              "minItems": 2,
+              "minItems": 1,
               "uniqueItems": true,
-              "description": "Both legs are required for sidecar mode."
+              "description": "The legs the sidecar hears: either one alone, or both (the default). On one leg, every final transcript from it starts a turn."
             },
             "customer_role": {
               "type": "string",

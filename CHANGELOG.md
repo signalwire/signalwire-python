@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.18.3] - 2026-12-11
+
+### Fixed
+- `ai_sidecar` takes one leg as well as both: `direction` may be
+  `["remote-caller"]`, `["local-caller"]` or both, the default. On one leg,
+  the sidecar hears only that side, and every final transcript from it starts
+  a turn, so a sidecar can listen to the agent alone. The SDK's schema
+  refused one leg with a `SchemaValidationError`; it still refuses an empty
+  list or a repeated leg.
+
 ## [3.18.2] - 2026-12-04
 
 ### Changed
