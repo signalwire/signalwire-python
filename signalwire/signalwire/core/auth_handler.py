@@ -13,7 +13,7 @@ from collections.abc import Callable
 from functools import wraps
 
 if TYPE_CHECKING:
-    from fastapi import HTTPException, Depends
+    from fastapi import HTTPException, Depends, Header
     from fastapi.security import (
         HTTPBasic,
         HTTPBasicCredentials,
@@ -25,7 +25,7 @@ else:
     # fallbacks let the module import; auth handlers guard on availability at
     # call time.
     try:
-        from fastapi import HTTPException, Depends
+        from fastapi import HTTPException, Depends, Header
         from fastapi.security import (
             HTTPBasic,
             HTTPBasicCredentials,
@@ -33,7 +33,7 @@ else:
             HTTPAuthorizationCredentials,
         )
     except ImportError:
-        HTTPException = Depends = None
+        HTTPException = Depends = Header = None
         HTTPBasic = HTTPBasicCredentials = None
         HTTPBearer = HTTPAuthorizationCredentials = None
 
@@ -136,10 +136,19 @@ class AuthHandler:
             optional: If True, authentication is optional
 
         Returns:
-            FastAPI dependency function
+            FastAPI dependency function, or None when FastAPI is absent. The
+            API key is read from the header named by the configuration's
+            ``api_key_header``, as the Flask decorator reads it.
         """
         if Depends is None:
             return None
+
+        # The API key rides in the header the configuration names, so the name
+        # is resolved once here and the parameter below is annotated with it.
+        api_key_header = self.auth_methods.get("api_key", {}).get("header", "X-API-Key")
+        api_key_param = (
+            Header(default=None, alias=api_key_header) if Header is not None else None
+        )
 
         async def auth_dependency(
             basic_credentials: HTTPBasicCredentials | None = Depends(self.basic_auth)  # noqa: B008  # FastAPI DI: Depends() in default is the intended idiom (Depends is lazy-imported so the config-level extend-immutable-calls can't resolve it)
@@ -150,7 +159,7 @@ class AuthHandler:
             )
             if self.bearer_auth
             else None,
-            api_key: str | None = None,  # Get from header in request
+            api_key: str | None = api_key_param,
         ) -> dict[str, Any]:
             # Try each auth method
             authenticated = False
@@ -161,13 +170,15 @@ class AuthHandler:
                 authenticated = True
                 auth_method = "bearer"
 
+            # Try the API key, from the header the configuration names
+            elif api_key and self.verify_api_key(api_key):
+                authenticated = True
+                auth_method = "api_key"
+
             # Try basic auth
             elif basic_credentials and self.verify_basic_auth(basic_credentials):
                 authenticated = True
                 auth_method = "basic"
-
-            # Try API key (would need to be extracted from request headers)
-            # This is a simplified version - in practice, you'd get it from request
 
             if not authenticated and not optional:
                 raise HTTPException(
