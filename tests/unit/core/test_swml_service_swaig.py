@@ -316,7 +316,7 @@ class TestAiSidecarLegs:
         from signalwire import SWMLService
 
         service = SWMLService(name="sidecar", route="/sidecar")
-        return service.ai_sidecar(
+        service.ai_sidecar(
             {
                 "prompt": {"text": "Coach the agent."},
                 "lang": "en-US",
@@ -324,12 +324,15 @@ class TestAiSidecarLegs:
                 "customer_role": "remote-caller",
             }
         )
+        return service
 
     @pytest.mark.parametrize(
         "direction", [["local-caller"], ["remote-caller"], ["remote-caller", "local-caller"]]
     )
     def test_one_leg_or_both(self, direction: list[str]) -> None:
-        self._sidecar(direction)
+        verbs = self._sidecar(direction).get_document()["sections"]["main"]
+        sidecar = next(v["ai_sidecar"] for v in verbs if "ai_sidecar" in v)
+        assert sidecar["direction"] == direction
 
     @pytest.mark.parametrize("direction", [[], ["local-caller", "local-caller"]])
     def test_no_leg_or_a_repeated_one_is_refused(self, direction: list[str]) -> None:
