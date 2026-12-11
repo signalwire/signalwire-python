@@ -55,6 +55,8 @@ class SalesSidecar(SWMLService):
                     "and surface competitor pricing comparisons when relevant."
                 ),
                 "lang": "en-US",
+                # The legs the sidecar hears: both, or one alone, such as
+                # ["local-caller"] to hear only the agent
                 "direction": ["remote-caller", "local-caller"],
                 # Where the sidecar POSTs lifecycle/transcription events.
                 # Optional — skip if you don't need an event sink.
