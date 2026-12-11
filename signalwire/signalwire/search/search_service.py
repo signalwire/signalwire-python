@@ -160,8 +160,14 @@ class SearchService:
         self.security = SecurityConfig(config_file=config_file, service_name="search")
         self.security.log_config("SearchService")
 
-        # Set up authentication
-        self._basic_auth = basic_auth or self.security.get_basic_auth()
+        # Set up authentication. An empty password isn't a password, as in
+        # WebService: storing it would let a caller authenticate by sending
+        # "user:", so a provided pair without one falls through to the
+        # security configuration's generated password instead.
+        if basic_auth and basic_auth[1]:
+            self._basic_auth = basic_auth
+        else:
+            self._basic_auth = self.security.get_basic_auth()
 
         self.app: FastAPI | None = None
         if FastAPI is not None:
