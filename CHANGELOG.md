@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.18.4] - 2026-12-13
+
+### Fixed
+- A pgvector search could miss a close match: an HNSW index search explored
+  at least 200 candidates, and at that, on a 25,000-row collection, the best
+  match fell out of the top 30 for about 2% of queries. It explores at least
+  600, for a few milliseconds more, and `SIGNALWIRE_SEARCH_HNSW_EF_SEARCH`
+  sets that floor for a deployment.
+- A pgvector search of more than about 55 results failed: it asked for more
+  HNSW candidates than pgvector accepts. It now asks for at most 1000.
+
 ## [3.18.3] - 2026-12-11
 
 ### Fixed

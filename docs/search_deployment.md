@@ -630,6 +630,8 @@ sw-search search docs_collection "configuration" \
   --json
 ```
 
+An HNSW index search explores at least 600 candidates, and more for a larger request (six for each candidate it gathers, three per result asked for), up to pgvector's limit of 1000. Fewer lose close matches: at 200, on a 25,000-row collection, the best match fell out of the top 30 for about 2% of queries. The best floor depends on the collection's size and how its index was built, so `SIGNALWIRE_SEARCH_HNSW_EF_SEARCH` sets it for a deployment. Past about 700, PostgreSQL may scan the whole table instead, which is exact but slower.
+
 ### Agent Integration (Direct vs Remote Service)
 
 **Direct connection mode** has the agent connect directly to PostgreSQL:
@@ -977,6 +979,7 @@ The variable names `PGVECTOR_CONNECTION`, `PGVECTOR_DB_USER`, and similar names 
 | `SWML_ALLOWED_HOSTS` | Comma-separated allowed hostnames | `*` |
 | `SIGNALWIRE_LOG_LEVEL` | Log level (`debug`, `info`, `warning`, `error`, `critical`) | `info` |
 | `SIGNALWIRE_LOG_FORMAT` | Log format (`console` or `json`) | `console` |
+| `SIGNALWIRE_SEARCH_HNSW_EF_SEARCH` | The fewest candidates a pgvector HNSW search explores (see [Searching with pgvector](#searching-with-pgvector)) | `600` |
 
 The result cache holds up to 100 queries with first-in-first-out eviction. It has no expiration and no environment variable controls its size.
 

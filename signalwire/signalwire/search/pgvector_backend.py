@@ -8,6 +8,7 @@ See LICENSE file in the project root for full license information.
 """
 
 import json
+import os
 import re
 import warnings
 from typing import Any, TYPE_CHECKING
@@ -42,6 +43,32 @@ else:
         np = None
 
 logger = get_logger(__name__)
+
+# The fewest candidates an HNSW search explores (hnsw.ef_search). At 200, on
+# a 25k-row 384-dimension index, the exact best match fell out of the top 30
+# for 7 of 402 queries; at 600 for none, for about 3 ms more. A larger search
+# explores six per candidate it gathers. SIGNALWIRE_SEARCH_HNSW_EF_SEARCH sets
+# the floor for a deployment, since the best value depends on the table's size
+# and how its index was built.
+HNSW_EF_SEARCH_FLOOR = 600
+# The most pgvector accepts: setting more refuses the search
+HNSW_EF_SEARCH_MAX = 1000
+
+
+def _hnsw_ef_search(count: int) -> int:
+    """hnsw.ef_search for a search of ``count`` candidates: six per candidate,
+    at least the floor, and within what pgvector accepts."""
+    floor = HNSW_EF_SEARCH_FLOOR
+    raw = os.environ.get("SIGNALWIRE_SEARCH_HNSW_EF_SEARCH", "").strip()
+    if raw:
+        try:
+            floor = int(raw)
+        except ValueError:
+            logger.warning(
+                f"SIGNALWIRE_SEARCH_HNSW_EF_SEARCH={raw!r} isn't a whole number; "
+                f"using {HNSW_EF_SEARCH_FLOOR}"
+            )
+    return max(1, min(max(count * 6, floor), HNSW_EF_SEARCH_MAX))
 
 
 class PgVectorBackend:
@@ -680,7 +707,7 @@ class PgVectorSearchBackend:
             # would silently fall back to probes=1 if only ef_search were set.
             # Each GUC is inert against the other index type.
             cursor.execute("SET ivfflat.probes = %s", (max(count, 10),))
-            cursor.execute("SET hnsw.ef_search = %s", (max(count * 6, 200),))
+            cursor.execute("SET hnsw.ef_search = %s", (_hnsw_ef_search(count),))
             # Build query parts
             tbl = psycopg2_sql.Identifier(self.table_name)
             parts = [

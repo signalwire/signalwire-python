@@ -1059,6 +1059,27 @@ class TestPgVectorSearchBackendVectorSearch:
         first_call = mock_cursor.execute.call_args_list[0]
         assert "ivfflat.probes" in str(first_call[0][0])
 
+    def _ef_search(self, count: int) -> Any:
+        sb, _, mock_cursor = self._make_search_backend()
+        mock_cursor.fetchall.return_value = []
+        sb._vector_search([0.1], count=count)
+        sets = [c for c in mock_cursor.execute.call_args_list if "hnsw.ef_search" in str(c[0][0])]
+        return sets[0][0][1][0]
+
+    def test_ef_search_floor_keeps_close_matches(self) -> None:
+        assert self._ef_search(30) == 600  # the smallest pool explores 600
+        assert self._ef_search(120) == 720  # six per candidate past it
+
+    def test_ef_search_stays_within_what_pgvector_accepts(self) -> None:
+        assert self._ef_search(300) == 1000
+
+    @pytest.mark.parametrize(("value", "expected"), [("300", 300), ("0", 180), ("5000", 1000), ("abc", 600)])
+    def test_ef_search_floor_from_the_environment(
+        self, monkeypatch: pytest.MonkeyPatch, value: str, expected: int
+    ) -> None:
+        monkeypatch.setenv("SIGNALWIRE_SEARCH_HNSW_EF_SEARCH", value)
+        assert self._ef_search(30) == expected
+
     def test_vector_search_tags_not_list(self) -> None:
         """Test _vector_search handles non-list tags in results"""
         sb, _, mock_cursor = self._make_search_backend()
