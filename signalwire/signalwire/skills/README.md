@@ -202,7 +202,7 @@ def register_tools(self) -> None:
         .webhook("GET", "https://api.example.com/endpoint/${args.param1}", 
                  headers={"Authorization": f"Bearer {self.api_key}"})
         .output(SwaigFunctionResult("Result: ${data}"))
-        .error_keys(["error", "message"])
+        .error_keys(["error", "message", "http_code"])
     )
     
     self.agent.register_swaig_function(tool.to_swaig_function())
