@@ -302,6 +302,13 @@ class TestSearchServiceInit:
         svc = SearchService()
         assert svc._basic_auth == ("user", "pass")
 
+    def test_an_empty_password_is_not_a_password(self) -> None:
+        """A provided pair without a password falls back to the configured
+        credentials, as it does in WebService: storing the empty string would
+        let a caller authenticate by sending "admin:"."""
+        svc = SearchService(basic_auth=("admin", ""))
+        assert svc._basic_auth[1] != ""
+
     def test_pgvector_backend(self) -> None:
         svc = SearchService(backend="pgvector", connection_string="postgresql://localhost/db")
         assert svc.backend == "pgvector"
@@ -846,6 +853,18 @@ class TestGetCurrentUsername:
         creds = MagicMock()
         creds.username = "admin"
         creds.password = "wrong"
+
+        with pytest.raises(Exception):
+            svc._get_current_username(credentials=creds)
+
+    def test_an_empty_password_does_not_authenticate(self) -> None:
+        """The username alone is not a credential: an empty password is
+        refused, so the pair above cannot be used to log in."""
+        svc = SearchService(basic_auth=("admin", ""))
+
+        creds = MagicMock()
+        creds.username = svc._basic_auth[0]
+        creds.password = ""
 
         with pytest.raises(Exception):
             svc._get_current_username(credentials=creds)
