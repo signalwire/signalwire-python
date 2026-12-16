@@ -1530,13 +1530,14 @@ class WebMixin(_HostTyped):  # type: ignore[misc]  # _HostTyped is object at run
 
             try:
                 await self._read_body_with_limit(request)
-                body = await request.json()
             except ValueError:
                 return Response(
                     content=json.dumps({"error": "Request body too large"}),
                     status_code=413,
                     media_type="application/json",
                 )
+            try:
+                body = await request.json()
             except Exception as e:
                 req_log.error("error_parsing_request_body", error=str(e))
                 return {"status": "error", "message": "invalid JSON"}
@@ -1607,13 +1608,14 @@ class WebMixin(_HostTyped):  # type: ignore[misc]  # _HostTyped is object at run
                 )
             try:
                 await self._read_body_with_limit(request)
-                event = await request.json()
             except ValueError:
                 return Response(
                     content=json.dumps({"error": "Request body too large"}),
                     status_code=413,
                     media_type="application/json",
                 )
+            try:
+                event = await request.json()
             except Exception as e:
                 req_log.error("error_parsing_request_body", error=str(e))
                 return {"status": "error", "message": "invalid JSON"}
