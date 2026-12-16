@@ -1168,3 +1168,57 @@ class TestEdgeCases:
             assert handler.bearer_auth is None
         finally:
             auth_handler.HTTPBearer = original  # type: ignore[attr-defined]  # conditionally-defined module attr
+
+
+# ===========================================================================
+# get_fastapi_dependency  --  the API key rides in the configured header
+# ===========================================================================
+
+def _api_key_app(**kwargs: Any) -> Any:
+    """A FastAPI app whose one route sits behind AuthHandler's dependency."""
+    from fastapi import Depends, FastAPI
+
+    from signalwire.core.auth_handler import AuthHandler
+
+    handler = AuthHandler(_make_security_config(**kwargs))
+    dependency = handler.get_fastapi_dependency()
+    assert dependency is not None
+    app = FastAPI()
+
+    @app.get("/secret", response_model=None)
+    def secret(auth: dict[str, Any] = Depends(dependency)) -> dict[str, Any]:
+        return {"method": auth["method"]}
+
+    return app
+
+
+class TestFastApiDependencyApiKey:
+    """The FastAPI half accepts the API key the same class advertises for Flask."""
+
+    def test_the_configured_header_authenticates(self) -> None:
+        """X-API-Key with the configured key is accepted; a wrong key is refused."""
+        from fastapi.testclient import TestClient
+
+        client = TestClient(
+            _api_key_app(api_key="ak_secret", api_key_header="X-API-Key")
+        )
+        accepted = client.get("/secret", headers={"X-API-Key": "ak_secret"})
+        assert accepted.status_code == 200
+        assert accepted.json() == {"method": "api_key"}
+        refused = client.get("/secret", headers={"X-API-Key": "wrong"})
+        assert refused.status_code == 401
+        assert refused.json()["detail"] == "Invalid authentication credentials"
+
+    def test_the_header_name_comes_from_the_configuration(self) -> None:
+        """A renamed api_key_header is the only header that authenticates."""
+        from fastapi.testclient import TestClient
+
+        client = TestClient(
+            _api_key_app(api_key="ak_secret", api_key_header="X-Api-Token")
+        )
+        accepted = client.get("/secret", headers={"X-Api-Token": "ak_secret"})
+        assert accepted.status_code == 200
+        assert accepted.json() == {"method": "api_key"}
+        # The default header is not the one this configuration names
+        elsewhere = client.get("/secret", headers={"X-API-Key": "ak_secret"})
+        assert elsewhere.status_code == 401
