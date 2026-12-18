@@ -37,11 +37,21 @@ jobs:
       changed: ${{ steps.check.outputs.changed }}
       cache_key: ${{ steps.fp.outputs.cache_key }}
     steps:
+      - name: CI read App token
+        id: ci_read
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: Iv23liMXBU0JKr2Yxqcj
+          private-key: ${{ secrets.CI_READ_APP_KEY }}
+          owner: signalwire
+          repositories: porting-sdk
+
       - name: Fingerprint input HEAD SHAs (port + porting-sdk + python)
         id: fp
         env:
           GH_TOKEN: ${{ github.token }}
-          PSDK_TOKEN: ${{ secrets.PORTING_SDK_TOKEN }}
+          PSDK_TOKEN: ${{ steps.ci_read.outputs.token }}
         run: |
           set -euo pipefail
           port_sha='${{ github.sha }}'
@@ -85,6 +95,16 @@ jobs:
         with:
           path: signalwire-python
 
+      - name: CI read App token
+        id: ci_read
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: Iv23liMXBU0JKr2Yxqcj
+          private-key: ${{ secrets.CI_READ_APP_KEY }}
+          owner: signalwire
+          repositories: porting-sdk
+
       - name: Checkout porting-sdk (mock_relay + mock_signalwire test harnesses + audit scripts)
         uses: actions/checkout@v7
         with:
@@ -94,7 +114,7 @@ jobs:
           # (see porting-sdk/COORDINATED_PASS.md). No revert commit.
           ref: ${{ vars.PORTING_SDK_REF || 'main' }}
           path: porting-sdk
-          token: ${{ secrets.PORTING_SDK_TOKEN }}
+          token: ${{ steps.ci_read.outputs.token }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
