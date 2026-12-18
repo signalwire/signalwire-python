@@ -1,15 +1,25 @@
 # AUTO-GENERATED from porting-sdk/rest-apis/fabric/openapi.yaml — DO NOT EDIT.
 # Regenerate: python3 porting-sdk/scripts/generate_python_rest_types.py
-#
-# One TypedDict per components/schemas entry + per-operation Request/Response
-# aliases. TypedDicts are STATIC-ONLY: at runtime each is a plain dict, so a
-# differently-shaped server response is returned unchanged and never raises.
+"""Typed ``fabric`` REST API shapes, generated from the OpenAPI spec.
+
+One ``TypedDict`` per spec schema plus per-operation ``*Request`` / ``*Response``
+aliases. Every shape is static-only: at runtime each is a plain ``dict``, so a
+differently-shaped server response is returned unchanged and never raises.
+"""
+
 from __future__ import annotations
 from typing import Any, Literal, TypeAlias, TypedDict
 
 
 class AIAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -20,8 +30,61 @@ class AIAddressPaginationResponse(TypedDict, total=False):
 class AIAgent(TypedDict, total=False):
     """An AI Agent configuration that extends the SWML AI object with additional API-specific properties.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        global_data: A key-value object for storing data that persists throughout the AI
+            session. Can be set initially in the SWML script or modified during the
+            conversation using the set_global_data action. The global_data object is
+            accessible everywhere in the AI session: prompts, AI parameters, and SWML
+            returned from SWAIG functions. Access properties using template strings
+            (e.g. ${global_data.property_name}).
+        hints: Hints help the AI agent understand certain words or phrases better. Words
+            that can commonly be misinterpreted can be added to the hints to help the AI
+            speak more accurately.
+
+            See [`ai.hints` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aihints).
+        languages: An array of JSON objects defining supported languages in the
+            conversation. Mutually exclusive with `multilingual`: if both are set,
+            `multilingual` is used and this array is ignored.
+
+            See [`ai.languages` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#ailanguages).
+        params: A JSON object containing parameters as key-value pairs.
+
+            See [`ai.params` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aiparams).
+        post_prompt: The final set of instructions and configuration settings to send to
+            the agent.
+
+            See [`ai.post_prompt` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aipost_prompt).
+        post_prompt_url: The URL to which to send status callbacks and reports.
+            Authentication can also be set in the url in the format of
+            `username:password@url`.
+        pronounce: An array of JSON objects to clarify the AI's pronunciation of words
+            or expressions.
+
+            See [`ai.pronounce` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aipronounce).
+        prompt: Defines the AI agent's personality, goals, behaviors, and instructions
+            for handling conversations. The prompt establishes how the agent should
+            interact with callers, what information it should gather, and how it should
+            respond to various scenarios. It is recommended to write prompts using
+            markdown formatting.
+
+            See [`ai.prompt` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aiprompt).
+        SWAIG: An array of JSON objects to create user-defined functions/endpoints that
+            can be executed during the dialogue.
+
+            See [`ai.SWAIG` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aiswaig).
+        agent_id: Unique ID of an AI Agent.
+        name: Name of the AI Agent.
+        multilingual: Multilingual configuration for the agent.
     """
 
     global_data: dict[str, Any]
@@ -41,8 +104,13 @@ class AIAgent(TypedDict, total=False):
 class AIAgentLanguage(TypedDict, total=False):
     """Without one of `code` / `listen_language`, `name` and `voice`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        id: Identifier of the language entry, assigned by the server when omitted.
+        provider: TTS provider of `voice`. Stored as sent, or inferred from `voice` when
+            omitted.
     """
 
     auto_emotion: bool | str
@@ -79,8 +147,13 @@ class AIAgentSWAIG(TypedDict, total=False):
 class AIAgentSWAIGInclude(TypedDict, total=False):
     """Without `functions` and `url`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        id: Identifier of the include entry.
+        functions: Names of the remote functions to include.
+        url: URL where the remote functions are defined.
     """
 
     id: str
@@ -89,14 +162,28 @@ class AIAgentSWAIGInclude(TypedDict, total=False):
 
 
 class AIAgentAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects containing the address data
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressApp]
     links: AIAddressPaginationResponse
 
 
 class AIAgentVoice(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Identifier of the voice.
+        provider: TTS provider of the voice.
+        language: Language name.
+        language_code: Language code.
+        voice: Voice string to use in an AI Agent language entry.
+        premium: Premium tier of the voice (0 for standard).
+    """
 
     id: str
     provider: str
@@ -114,7 +201,15 @@ class AIAgentConversationLogListResponse(TypedDict, total=False):
 
 
 class AIAgentConversationLog(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the conversation.
+        caller_id_number: Number of the caller.
+        duration_in_seconds: Length of the AI session in seconds.
+        messages: The conversation log; empty once the conversation is redacted.
+        redacted_at: When the conversation was redacted.
+    """
 
     id: str
     caller_id_number: str | None
@@ -124,7 +219,63 @@ class AIAgentConversationLog(TypedDict, total=False):
 
 
 class AIAgentCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        global_data: A key-value object for storing data that persists throughout the AI
+            session. Can be set initially in the SWML script or modified during the
+            conversation using the set_global_data action. The global_data object is
+            accessible everywhere in the AI session: prompts, AI parameters, and SWML
+            returned from SWAIG functions. Access properties using template strings
+            (e.g. ${global_data.property_name}).
+        hints: Hints help the AI agent understand certain words or phrases better. Words
+            that can commonly be misinterpreted can be added to the hints to help the AI
+            speak more accurately.
+
+            See [`ai.hints` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aihints).
+        languages: An array of JSON objects defining supported languages in the
+            conversation. Mutually exclusive with `multilingual`: if both are set,
+            `multilingual` is used and this array is ignored.
+
+            See [`ai.languages` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#ailanguages).
+        params: A JSON object containing parameters as key-value pairs.
+
+            See [`ai.params` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aiparams).
+        post_prompt: The final set of instructions and configuration settings to send to
+            the agent.
+
+            See [`ai.post_prompt` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aipost_prompt).
+        post_prompt_url: The URL to which to send status callbacks and reports.
+            Authentication can also be set in the url in the format of
+            `username:password@url`.
+        pronounce: An array of JSON objects to clarify the AI's pronunciation of words
+            or expressions.
+
+            See [`ai.pronounce` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aipronounce).
+        prompt: Defines the AI agent's personality, goals, behaviors, and instructions
+            for handling conversations. The prompt establishes how the agent should
+            interact with callers, what information it should gather, and how it should
+            respond to various scenarios. It is recommended to write prompts using
+            markdown formatting.
+
+            See [`ai.prompt` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aiprompt).
+        SWAIG: An array of JSON objects to create user-defined functions/endpoints that
+            can be executed during the dialogue.
+
+            See [`ai.SWAIG` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aiswaig).
+        name: Name of the AI Agent.
+        post_prompt_auth_user: The username for authenticating to the post-prompt URL.
+        post_prompt_auth_password: The password for authenticating to the post-prompt
+            URL.
+        multilingual: Multilingual configuration for the agent.
+    """
 
     global_data: dict[str, Any]
     hints: list[str]
@@ -142,24 +293,41 @@ class AIAgentCreateRequest(TypedDict, total=False):
 
 
 class AIAgentCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class AIAgentListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects containing the list of AI Agent data.
+        links: Object containing pagination links
+    """
 
     data: list[AIAgentResponse]
     links: AIAgentPaginationResponse
 
 
 class AIAgentPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -168,7 +336,17 @@ class AIAgentPaginationResponse(TypedDict, total=False):
 
 
 class AIAgentResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the AIAgent.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the AIAgent Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        ai_agent: AIAgent data.
+    """
 
     id: uuid
     project_id: uuid
@@ -180,7 +358,63 @@ class AIAgentResponse(TypedDict, total=False):
 
 
 class AIAgentUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        global_data: A key-value object for storing data that persists throughout the AI
+            session. Can be set initially in the SWML script or modified during the
+            conversation using the set_global_data action. The global_data object is
+            accessible everywhere in the AI session: prompts, AI parameters, and SWML
+            returned from SWAIG functions. Access properties using template strings
+            (e.g. ${global_data.property_name}).
+        hints: Hints help the AI agent understand certain words or phrases better. Words
+            that can commonly be misinterpreted can be added to the hints to help the AI
+            speak more accurately.
+
+            See [`ai.hints` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aihints).
+        languages: An array of JSON objects defining supported languages in the
+            conversation. Mutually exclusive with `multilingual`: if both are set,
+            `multilingual` is used and this array is ignored.
+
+            See [`ai.languages` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#ailanguages).
+        params: A JSON object containing parameters as key-value pairs.
+
+            See [`ai.params` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aiparams).
+        post_prompt: The final set of instructions and configuration settings to send to
+            the agent.
+
+            See [`ai.post_prompt` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aipost_prompt).
+        post_prompt_url: The URL to which to send status callbacks and reports.
+            Authentication can also be set in the url in the format of
+            `username:password@url`.
+        pronounce: An array of JSON objects to clarify the AI's pronunciation of words
+            or expressions.
+
+            See [`ai.pronounce` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aipronounce).
+        prompt: Defines the AI agent's personality, goals, behaviors, and instructions
+            for handling conversations. The prompt establishes how the agent should
+            interact with callers, what information it should gather, and how it should
+            respond to various scenarios. It is recommended to write prompts using
+            markdown formatting.
+
+            See [`ai.prompt` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aiprompt).
+        SWAIG: An array of JSON objects to create user-defined functions/endpoints that
+            can be executed during the dialogue.
+
+            See [`ai.SWAIG` in the SWML
+            reference](https://signalwire.com/docs/swml/reference/calling/ai#aiswaig).
+        name: Name of the AI Agent.
+        post_prompt_auth_user: The username for authenticating to the post-prompt URL.
+        post_prompt_auth_password: The password for authenticating to the post-prompt
+            URL.
+        multilingual: Multilingual configuration for the agent.
+    """
 
     global_data: dict[str, Any]
     hints: list[str]
@@ -198,20 +432,32 @@ class AIAgentUpdateRequest(TypedDict, total=False):
 
 
 class AIAgentUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class AIParams(TypedDict, total=False):
-    """An object of any necessary parameters for the API call. The key is the parameter name and the value is the parameter value.
+    """An object of any necessary parameters for the API call.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The key is the parameter name and the value is the parameter value.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        inner_dialog_prompt: The default applies only when `enable_inner_dialog` /
+            `inner_dialog_scorecard` enables it; otherwise the value stays unset.
+        languages_enabled: Deprecated.
     """
 
     acknowledge_interruptions: int | str | bool
@@ -440,13 +686,29 @@ AttentionTimeout: TypeAlias = "int"
 
 
 class AudioChannel(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        audio: Audio Channel of Fabric Address
+    """
 
     audio: str
 
 
 class CXMLScript(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of a cXML Script.
+        contents: The cXML script contents
+        request_count: The amout of times the cXML script has been requested
+        last_accessed_at: The date and time when the cXML script was last accessed
+        request_url: The URL where the cXML script can be accessed
+        script_type: The script type the cXML Script is used for
+        name: Display name of the cXML Script Fabric Resource
+        status_callback_url: The url that will send status updates for the cXML Script
+        status_callback_method: HTTP method for status callback URL
+    """
 
     id: uuid
     contents: str
@@ -460,14 +722,26 @@ class CXMLScript(TypedDict, total=False):
 
 
 class CXMLScriptAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of cXML Script Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressApp]
     links: CXMLScriptAddressPaginationResponse
 
 
 class CXMLScriptAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -476,7 +750,15 @@ class CXMLScriptAddressPaginationResponse(TypedDict, total=False):
 
 
 class CXMLScriptCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        contents: The cXML script contents
+        status_callback_url: URL to send status callbacks to
+        status_callback_method: HTTP method to use for status callbacks
+        name: The name of the cXML script.
+        script_type: What the cXML script is used for.
+    """
 
     contents: str
     status_callback_url: str
@@ -486,24 +768,44 @@ class CXMLScriptCreateRequest(TypedDict, total=False):
 
 
 class CXMLScriptCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class CXMLScriptListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects containing a list of cXML Script data
+        links: Object containing pagination links
+    """
 
     data: list[CXMLScriptResponse]
     links: CXMLScriptAddressPaginationResponse
 
 
 class CXMLScriptResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the cXML Script.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the cXML Script Fabric Resource.
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        cxml_script: cXML Script data.
+    """
 
     id: uuid
     project_id: uuid
@@ -515,7 +817,15 @@ class CXMLScriptResponse(TypedDict, total=False):
 
 
 class CXMLScriptUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        contents: The cXML script contents
+        status_callback_url: URL to send status callbacks to
+        status_callback_method: HTTP method to use for status callbacks
+        name: The name of the cXML script.
+        script_type: What the cXML script is used for.
+    """
 
     contents: str
     status_callback_url: str
@@ -525,17 +835,34 @@ class CXMLScriptUpdateRequest(TypedDict, total=False):
 
 
 class CXMLScriptUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class CXMLWebhook(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the CXML Webhook.
+        name: Name of the CXML Webhook.
+        used_for: Used for of the CXML Webhook.
+        primary_request_url: Primary request url of the CXML Webhook.
+        primary_request_method: Primary request method of the CXML Webhook.
+        fallback_request_url: Fallback request url of the CXML Webhook.
+        fallback_request_method: Fallback request method of the CXML Webhook.
+        status_callback_url: Status callback url of the CXML Webhook.
+        status_callback_method: Status callback method of the CXML Webhook.
+    """
 
     id: uuid
     name: str
@@ -556,7 +883,14 @@ class CXMLWebhookAddressListResponse(TypedDict, total=False):
 
 
 class CXMLWebhookAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -565,7 +899,18 @@ class CXMLWebhookAddressPaginationResponse(TypedDict, total=False):
 
 
 class CXMLWebhookCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Name of the CXML Webhook.
+        used_for: Used for of the CXML Webhook.
+        primary_request_url: Primary request url of the CXML Webhook.
+        primary_request_method: Primary request method of the CXML Webhook.
+        fallback_request_url: Fallback request url of the CXML Webhook.
+        fallback_request_method: Fallback request method of the CXML Webhook.
+        status_callback_url: Status callback url of the CXML Webhook.
+        status_callback_method: Status callback method of the CXML Webhook.
+    """
 
     name: str
     used_for: CxmlWebhookUsedForType
@@ -578,24 +923,41 @@ class CXMLWebhookCreateRequest(TypedDict, total=False):
 
 
 class CXMLWebhookCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class CXMLWebhookListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects containing a list of cXML Webhook data
+        links: Object containing pagination links
+    """
 
     data: list[CXMLWebhookResponse]
     links: CXMLWebhookPaginationResponse
 
 
 class CXMLWebhookPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -604,7 +966,17 @@ class CXMLWebhookPaginationResponse(TypedDict, total=False):
 
 
 class CXMLWebhookResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the CXMLWebhook.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the CXMLWebhook Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        cxml_webhook: CXMLWebhook data.
+    """
 
     id: uuid
     project_id: uuid
@@ -616,7 +988,18 @@ class CXMLWebhookResponse(TypedDict, total=False):
 
 
 class CXMLWebhookUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Name of the CXML Webhook.
+        used_for: Used for of the CXML Webhook.
+        primary_request_url: Primary request url of the CXML Webhook.
+        primary_request_method: Primary request method of the CXML Webhook.
+        fallback_request_url: Fallback request url of the CXML Webhook.
+        fallback_request_method: Fallback request method of the CXML Webhook.
+        status_callback_url: Status callback url of the CXML Webhook.
+        status_callback_method: Status callback method of the CXML Webhook.
+    """
 
     name: str
     used_for: CxmlWebhookUsedForType
@@ -629,17 +1012,32 @@ class CXMLWebhookUpdateRequest(TypedDict, total=False):
 
 
 class CXMLWebhookUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class CallFlow(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of a Call Flow.
+        title: The name of the Call Flow
+        flow_data: Call flow data as JSON string
+        relayml: A SWML document. For more information on SWML, please go to the [SWML
+            docs](https://signalwire.com/docs/swml)
+        document_version: The current revision of the call flow. Every update must
+            increase this number.
+    """
 
     id: uuid
     title: str
@@ -649,14 +1047,26 @@ class CallFlow(TypedDict, total=False):
 
 
 class CallFlowAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects containing a list of Call Flow Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressApp]
     links: CallFlowAddressPaginationResponse
 
 
 class CallFlowAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -665,7 +1075,13 @@ class CallFlowAddressPaginationResponse(TypedDict, total=False):
 
 
 class CallFlowCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        title: The name of the Call Flow
+        flow_data: The call flow's flow data, as a JSON object or a JSON string.
+        relayml: The call flow's SWML document, as a JSON object or a JSON string.
+    """
 
     title: str
     flow_data: dict[str, Any] | str
@@ -673,24 +1089,44 @@ class CallFlowCreateRequest(TypedDict, total=False):
 
 
 class CallFlowCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class CallFlowListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        links: Object containing pagination links
+        data: An array of objects containing the CallFlow listing response
+    """
 
     links: CallFlowAddressPaginationResponse
     data: list[CallFlowResponse]
 
 
 class CallFlowResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Call Flow.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Call Flow Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        call_flow: Call Flow data.
+    """
 
     id: uuid
     project_id: uuid
@@ -702,7 +1138,15 @@ class CallFlowResponse(TypedDict, total=False):
 
 
 class CallFlowUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        title: The name of the Call Flow
+        document_version: The current revision of the call flow. Every update must
+            increase this number.
+        flow_data: The call flow's flow data, as a JSON object or a JSON string.
+        relayml: The call flow's SWML document, as a JSON object or a JSON string.
+    """
 
     title: str
     document_version: int
@@ -711,17 +1155,32 @@ class CallFlowUpdateRequest(TypedDict, total=False):
 
 
 class CallFlowUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class CallFlowVersion(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifier of the version.
+        document_version: The document version this snapshot was taken at.
+        created_at: The creation timestamp.
+        updated_at: The last update timestamp.
+        flow_data: Call Flow data structure
+        relayml: The calling SWML document this version snapshots. Uses [calling SWML
+            methods](https://signalwire.com/docs/swml/reference/calling).
+    """
 
     id: uuid
     document_version: int
@@ -732,13 +1191,21 @@ class CallFlowVersion(TypedDict, total=False):
 
 
 class CallFlowVersionDeployByDocumentVersion(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        document_version: The current revision of the call flow.
+    """
 
     document_version: int
 
 
 class CallFlowVersionDeployByVersionId(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        call_flow_version_id: Any call flow version ID for this call flow.
+    """
 
     call_flow_version_id: uuid
 
@@ -749,7 +1216,17 @@ CallFlowVersionDeployRequest: TypeAlias = (
 
 
 class CallFlowVersionDeployResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifier of the deployed Call Flow Version.
+        created_at: The creation timestamp.
+        updated_at: The last update timestamp.
+        document_version: The document version.
+        flow_data: Call Flow data structure
+        relayml: The calling SWML document deployed by this version. Uses [calling SWML
+            methods](https://signalwire.com/docs/swml/reference/calling).
+    """
 
     id: uuid
     created_at: str
@@ -760,14 +1237,25 @@ class CallFlowVersionDeployResponse(TypedDict, total=False):
 
 
 class CallFlowVersionListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: List of Call Flow Versions
+    """
 
     data: list[CallFlowVersion]
     links: CallFlowVersionsPaginationResponse
 
 
 class CallFlowVersionsPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -785,7 +1273,38 @@ Codecs: TypeAlias = "Literal['PCMU', 'PCMA', 'G722', 'G729', 'OPUS', 'VP8', 'H26
 
 
 class ConferenceRoom(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique id of the Conference Room
+        name: The name of the Conference Room
+        description: The descrption of the Conference Room
+        display_name: Display name of the Conference Room
+        max_members: Maximum number of members allowed in the conference room
+        quality: The viudeo quality of the Conference Room.
+        fps: The frames-per-second (fps) of the participants videos in the conference.
+        join_from: The time users are allowed to start joining the conference. Joining
+            before this time will result in failure to join the conference.
+        join_until: The time users are allowed to until the conference is locked.
+            Attempting to join the conference after the set time will result in failure
+            to join the conference.
+        remove_at: The time to remove all participants from the conference.
+        remove_after_seconds_elapsed: The amount of time in seconds to remove a
+            particpant from a conference after they join.
+        layout: The video layout of the conference.
+        record_on_start: Starts recording when the conference starts.
+        tone_on_entry_and_exit: Plays a tone when a participant joins or leaves the
+            conference.
+        room_join_video_off: Turns the conference video off when the participant joins
+            the room if `true`.
+        user_join_video_off: Turns the participants video off when the participant joins
+            the room if `true`.
+        enable_room_previews: Enables live video room previews for the conference.
+        sync_audio_video: Syncs the participants audio and video.
+        meta: Metadata of the conference.
+        prioritize_handraise: Indicator if the Conference Room will prioritize showing
+            participants utilizing the hand raised feature.
+    """
 
     id: uuid
     name: str
@@ -810,14 +1329,26 @@ class ConferenceRoom(TypedDict, total=False):
 
 
 class ConferenceRoomAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects containing list of Conference Room Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressRoom]
     links: ConferenceRoomAddressPaginationResponse
 
 
 class ConferenceRoomAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -826,7 +1357,34 @@ class ConferenceRoomAddressPaginationResponse(TypedDict, total=False):
 
 
 class ConferenceRoomCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: The name of the Conference Room
+        display_name: Display name of the Conference Room
+        description: The descrption of the Conference Room
+        join_from: The time users are allowed to start joining the conference. Joining
+            before this time will result in failure to join the conference.
+        join_until: The time users are allowed to until the conference is locked.
+            Attempting to join the conference after the set time will result in failure
+            to join the conference.
+        max_members: Maximum number of members allowed in the conference room
+        quality: The viudeo quality of the Conference Room.
+        remove_at: The time to remove all participants from the conference.
+        remove_after_seconds_elapsed: The amount of time in seconds to remove a
+            particpant from a conference after they join.
+        layout: The video layout of the conference.
+        record_on_start: Starts recording when the conference starts.
+        enable_room_previews: Enables live video room previews for the conference.
+        meta: Metadata of the conference.
+        sync_audio_video: Syncs the participants audio and video.
+        tone_on_entry_and_exit: Plays a tone when a participant joins or leaves the
+            conference.
+        room_join_video_off: Turns the conference video off when the participant joins
+            the room if `true`.
+        user_join_video_off: Turns the participants video off when the participant joins
+            the room if `true`.
+    """
 
     name: str
     display_name: str
@@ -848,24 +1406,44 @@ class ConferenceRoomCreateRequest(TypedDict, total=False):
 
 
 class ConferenceRoomCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class ConferenceRoomListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        links: Object containing pagination links
+        data: An array of objects containing the Conference Room data
+    """
 
     links: ConferenceRoomAddressPaginationResponse
     data: list[ConferenceRoomResponse]
 
 
 class ConferenceRoomResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Conference Room.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Conference Room Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        conference_room: Conference Room data.
+    """
 
     id: uuid
     project_id: uuid
@@ -877,7 +1455,26 @@ class ConferenceRoomResponse(TypedDict, total=False):
 
 
 class ConferenceRoomUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        display_name: Display name of the Conference Room
+        join_from: The time users are allowed to start joining the conference. Joining
+            before this time will result in failure to join the conference.
+        join_until: The time users are allowed to until the conference is locked.
+            Attempting to join the conference after the set time will result in failure
+            to join the conference.
+        max_members: Maximum number of members allowed in the conference room
+        quality: The viudeo quality of the Conference Room.
+        remove_at: The time to remove all participants from the conference.
+        remove_after_seconds_elapsed: The amount of time in seconds to remove a
+            particpant from a conference after they join.
+        layout: The video layout of the conference.
+        record_on_start: Starts recording when the conference starts.
+        enable_room_previews: Enables live video room previews for the conference.
+        meta: Metadata of the conference.
+        sync_audio_video: Syncs the participants audio and video.
+    """
 
     display_name: str
     join_from: str
@@ -894,10 +1491,15 @@ class ConferenceRoomUpdateRequest(TypedDict, total=False):
 
 
 class ConferenceRoomUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -917,7 +1519,29 @@ ConversationRole: TypeAlias = "str"
 
 
 class CxmlApplication(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the cXML Application.
+        project_id: Project ID for the cXML Application
+        friendly_name: Display name of the cXML Application
+        voice_url: URL to handle incoming calls
+        voice_method: HTTP method for voice URL
+        voice_fallback_url: Fallback URL for voice errors
+        voice_fallback_method: HTTP method for voice fallback URL
+        status_callback: URL to receive status callbacks
+        status_callback_method: HTTP method for status callbacks
+        sms_url: URL to handle incoming messages
+        sms_method: HTTP method for SMS URL
+        sms_fallback_url: Fallback URL for SMS errors
+        sms_fallback_method: HTTP method for SMS fallback URL
+        sms_status_callback: URL to receive SMS status callbacks
+        sms_status_callback_method: HTTP method for SMS status callbacks
+        message_status_callback: The message status callback URL (the same value as
+            sms_status_callback).
+        api_version: The cXML API version.
+        uri: The cXML application's LaML API path.
+    """
 
     id: uuid
     project_id: uuid
@@ -940,14 +1564,26 @@ class CxmlApplication(TypedDict, total=False):
 
 
 class CxmlApplicationAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of Cxml Application Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddress]
     links: CxmlApplicationAddressPaginationResponse
 
 
 class CxmlApplicationAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Self link for the current page
+        first: Link to the first page of results
+        next: Link to the next page of results
+        prev: Link to the previous page of results
+    """
 
     self: str
     first: str
@@ -956,14 +1592,26 @@ class CxmlApplicationAddressPaginationResponse(TypedDict, total=False):
 
 
 class CxmlApplicationListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects containing the list of cXML Application(s) data.
+        links: Object containing pagination links
+    """
 
     data: list[CxmlApplicationResponse]
     links: CxmlApplicationPaginationResponse
 
 
 class CxmlApplicationPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Linmk to the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -972,7 +1620,17 @@ class CxmlApplicationPaginationResponse(TypedDict, total=False):
 
 
 class CxmlApplicationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the cXML Application.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the cXML Application Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        cxml_application: cXML Application data.
+    """
 
     id: uuid
     project_id: uuid
@@ -984,7 +1642,23 @@ class CxmlApplicationResponse(TypedDict, total=False):
 
 
 class CxmlApplicationUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: The name of the cXML application.
+        call_request_url: The request URL for calls.
+        call_request_method: The HTTP method for the call request URL.
+        call_fallback_url: The fallback URL for calls.
+        call_fallback_method: The HTTP method for the call fallback URL.
+        call_status_url: The status callback URL for calls.
+        call_status_method: The HTTP method for the call status callback URL.
+        message_request_url: The request URL for messages.
+        message_request_method: The HTTP method for the message request URL.
+        message_fallback_url: The fallback URL for messages.
+        message_fallback_method: The HTTP method for the message fallback URL.
+        message_status_url: The status callback URL for messages.
+        message_status_method: The HTTP method for the message status callback URL.
+    """
 
     name: str
     call_request_url: str
@@ -1002,10 +1676,15 @@ class CxmlApplicationUpdateRequest(TypedDict, total=False):
 
 
 class CxmlApplicationUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -1014,14 +1693,21 @@ class CxmlApplicationUpdateStatusCode422(TypedDict, total=False):
 class DataMap(TypedDict, total=False):
     """Open shape: extra server keys permitted; not validated at runtime."""
 
-    contexts: list[Any] | bool | None | float | dict[str, Any] | str
+    contexts: list[Any] | bool | float | dict[str, Any] | str | None
     expressions: list[Expression] | Expression
     output: Output
     webhooks: list[Webhook] | Webhook
 
 
 class DialogFlowPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link to the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -1030,7 +1716,17 @@ class DialogFlowPaginationResponse(TypedDict, total=False):
 
 
 class DialogflowAgent(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of a Dialogflow Agent.
+        say_enabled: Whether to enable the 'say' feature
+        say: Default message to say
+        voice: Voice to use for speech
+        display_name: Display name of the Dialogflow Agent
+        dialogflow_reference_id: Dialogflow reference ID
+        dialogflow_reference_name: Dialogflow reference name
+    """
 
     id: uuid
     say_enabled: bool
@@ -1042,14 +1738,26 @@ class DialogflowAgent(TypedDict, total=False):
 
 
 class DialogflowAgentAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of Dialogflow Agent Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressApp]
     links: DialogflowAgentAddressPaginationResponse
 
 
 class DialogflowAgentAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -1058,14 +1766,29 @@ class DialogflowAgentAddressPaginationResponse(TypedDict, total=False):
 
 
 class DialogflowAgentListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of Dialogflow Agent data
+        links: Object containing pagination links
+    """
 
     data: list[DialogflowAgentResponse]
     links: DialogFlowPaginationResponse
 
 
 class DialogflowAgentResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Dialogflow Agent.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Dialogflow Agent Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        dialogflow_agent: Dialogflow Agent data.
+    """
 
     id: uuid
     project_id: uuid
@@ -1077,7 +1800,14 @@ class DialogflowAgentResponse(TypedDict, total=False):
 
 
 class DialogflowAgentUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Name of the Dialogflow Agent
+        say_enabled: Whether to enable the 'say' feature
+        say: Default message to say
+        voice: Voice to use for speech
+    """
 
     name: str
     say_enabled: bool
@@ -1279,10 +2009,15 @@ class DialogflowAgentUpdateRequest(TypedDict, total=False):
 
 
 class DialogflowAgentUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -1294,16 +2029,26 @@ DisplayTypes: TypeAlias = "Literal['app', 'room', 'call', 'subscriber']"
 
 
 class DomainApplicationAssignRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        domain_application_id: The id of the domain application you wish to assign a
+            resource to.
+    """
 
     domain_application_id: uuid
 
 
 class DomainApplicationCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -1312,8 +2057,20 @@ class DomainApplicationCreateStatusCode422(TypedDict, total=False):
 class DomainApplicationResponse(TypedDict, total=False):
     """Response containing a single domain application.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        id: Unique ID of the Fabric Address.
+        name: Name of the Fabric Address.
+        display_name: Display name of the Fabric Address.
+        cover_url: Cover url of the Fabric Address.
+        preview_url: Preview url of the Fabric Address.
+        locked: Locks the Fabric Address. This is used to prevent the Fabric Address
+            from accepting calls.
+        channels: Channels of the Fabric Address.
+        type: The display type of the fabric address.
+        resource_id: The ID of the resource the address was assigned to.
     """
 
     id: uuid
@@ -1328,23 +2085,36 @@ class DomainApplicationResponse(TypedDict, total=False):
 
 
 class EmbedTokenCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class EmbedsTokensRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        token: Click to Call Token
+    """
 
     token: str
 
 
 class EmbedsTokensResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        token: Encrypted guest token.
+    """
 
     token: str
 
@@ -1366,13 +2136,29 @@ Expression = TypedDict(
 )
 Expression.__doc__ = """Without one of `expr` / `string` and `output`, a Expression has no effect: it is accepted and ignored, not rejected.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``nomatch-output`` (``Output``)
 """
 
 
 class FabricAddress(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Fabric Address.
+        name: Name of the Fabric Address.
+        display_name: Display name of the Fabric Address.
+        cover_url: Cover url of the Fabric Address.
+        preview_url: Preview url of the Fabric Address.
+        locked: Locks the Fabric Address. This is used to prevent the Fabric Address
+            from accepting calls.
+        channels: Channels of the Fabric Address.
+        resource_id: The ID of the resource the address was assigned to.
+    """
 
     id: uuid
     name: str
@@ -1386,7 +2172,19 @@ class FabricAddress(TypedDict, total=False):
 
 
 class FabricAddressApp(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Fabric Address.
+        name: Name of the Fabric Address.
+        display_name: Display name of the Fabric Address.
+        cover_url: Cover url of the Fabric Address.
+        preview_url: Preview url of the Fabric Address.
+        locked: Locks the Fabric Address. This is used to prevent the Fabric Address
+            from accepting calls.
+        channels: Channels of the Fabric Address.
+        resource_id: The ID of the resource the address was assigned to.
+    """
 
     id: uuid
     name: str
@@ -1400,7 +2198,19 @@ class FabricAddressApp(TypedDict, total=False):
 
 
 class FabricAddressCall(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Fabric Address.
+        name: Name of the Fabric Address.
+        display_name: Display name of the Fabric Address.
+        cover_url: Cover url of the Fabric Address.
+        preview_url: Preview url of the Fabric Address.
+        locked: Locks the Fabric Address. This is used to prevent the Fabric Address
+            from accepting calls.
+        channels: Channels of the Fabric Address.
+        resource_id: The ID of the resource the address was assigned to.
+    """
 
     id: uuid
     name: str
@@ -1416,8 +2226,14 @@ class FabricAddressCall(TypedDict, total=False):
 class FabricAddressPaginationResponse(TypedDict, total=False):
     """Pagination links for the response.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
     """
 
     self: str
@@ -1427,7 +2243,19 @@ class FabricAddressPaginationResponse(TypedDict, total=False):
 
 
 class FabricAddressRoom(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Fabric Address.
+        name: Name of the Fabric Address.
+        display_name: Display name of the Fabric Address.
+        cover_url: Cover url of the Fabric Address.
+        preview_url: Preview url of the Fabric Address.
+        locked: Locks the Fabric Address. This is used to prevent the Fabric Address
+            from accepting calls.
+        channels: Channels of the Fabric Address.
+        resource_id: The ID of the resource the address was assigned to.
+    """
 
     id: uuid
     name: str
@@ -1441,7 +2269,21 @@ class FabricAddressRoom(TypedDict, total=False):
 
 
 class FabricAddressSubscriber(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Fabric Address.
+        name: Name of the Fabric Address.
+        display_name: Display name of the Fabric Address.
+        cover_url: Cover url of the Fabric Address.
+        preview_url: Preview url of the Fabric Address.
+        locked: Locks the Fabric Address. This is used to prevent the Fabric Address
+            from accepting calls.
+        channels: Channels of the Fabric Address.
+        type: The display type of a fabric address pointing to a
+            [Subscriber](https://signalwire.com/docs/platform/subscribers).
+        resource_id: The ID of the resource the address was assigned to.
+    """
 
     id: uuid
     name: str
@@ -1460,8 +2302,12 @@ FabricAddressItem: TypeAlias = "AliasAddress | SipAddress | PhoneNumberAddress"
 class FabricAddressListResponse(TypedDict, total=False):
     """A page of Fabric Addresses.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        data: The addresses on this page.
+        items_count: The number of addresses on this page.
     """
 
     data: list[FabricAddressItem]
@@ -1470,7 +2316,14 @@ class FabricAddressListResponse(TypedDict, total=False):
 
 
 class FreeswitchConectorPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: The link of the current page
+        first: The link of the first page
+        next: The link of the next page
+        prev: The link of the previous page
+    """
 
     self: str
     first: str
@@ -1479,7 +2332,14 @@ class FreeswitchConectorPaginationResponse(TypedDict, total=False):
 
 
 class FreeswitchConnector(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of a FreeSWITCH Connector.
+        name: Name of the FreeSWITCH Connector
+        caller_id: Caller ID for the connector
+        send_as: Send as identifier
+    """
 
     id: uuid
     name: str
@@ -1488,14 +2348,26 @@ class FreeswitchConnector(TypedDict, total=False):
 
 
 class FreeswitchConnectorAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects containing a list of FreeSWITCH Connector Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressCall]
     links: FreeswitchConnectorAddressPaginationResponse
 
 
 class FreeswitchConnectorAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link to the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -1504,31 +2376,56 @@ class FreeswitchConnectorAddressPaginationResponse(TypedDict, total=False):
 
 
 class FreeswitchConnectorCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Name of the FreeSWITCH Connector
+        token: FreeSWITCH token
+    """
 
     name: str
     token: uuid
 
 
 class FreeswitchConnectorCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class FreeswitchConnectorListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        links: Object containing pagination links
+        data: An array of objects containing a list of FreeSWITCH connector data
+    """
 
     links: FreeswitchConectorPaginationResponse
     data: list[FreeswitchConnectorResponse]
 
 
 class FreeswitchConnectorResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the FreeSWITCH Connector.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the FreeSWITCH Connector Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        freeswitch_connector: FreeSWITCH Connector data.
+    """
 
     id: uuid
     project_id: uuid
@@ -1540,7 +2437,13 @@ class FreeswitchConnectorResponse(TypedDict, total=False):
 
 
 class FreeswitchConnectorUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Name of the FreeSWITCH Connector
+        caller_id: Caller ID for the connector
+        send_as: Send as identifier
+    """
 
     name: str
     caller_id: str
@@ -1548,10 +2451,15 @@ class FreeswitchConnectorUpdateRequest(TypedDict, total=False):
 
 
 class FreeswitchConnectorUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -1618,18 +2526,31 @@ FunctionParameters = TypedDict(
     },
     total=False,
 )
-FunctionParameters.__doc__ = """A JSON Schema (draft 2020-12) that may also carry `example`, `nullable`, `propertyOrdering`: the value is forwarded verbatim to whichever model API the session resolves to, and those receivers do not accept one vocabulary, so a schema here must be able to express their UNION (vocabulary_union). The engine does not inspect it.
+FunctionParameters.__doc__ = """A JSON Schema (draft 2020-12) that may also carry `example`, `nullable`, `propertyOrdering`: the value is forwarded verbatim to whichever model API the session resolves to, and those receivers do not accept one vocabulary, so a schema here must be able to express their UNION (vocabulary_union).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+The engine does not inspect it.
+
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``not`` (``FunctionParameters | bool``)
+- ``else`` (``FunctionParameters | bool``)
+- ``if`` (``FunctionParameters | bool``)
 """
 
 
 class GuestTokenCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -1653,7 +2574,11 @@ Layout: TypeAlias = "Literal['grid-responsive', 'grid-responsive-mobile', 'highl
 
 
 class MessagingChannel(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        messaging: Messaging Channel of Fabric Address
+    """
 
     messaging: str
 
@@ -1669,8 +2594,8 @@ class Output(TypedDict, total=False):
 class POM(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -1682,24 +2607,48 @@ class POM(TypedDict, total=False):
 
 
 class PhoneRouteAssignRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        phone_route_id: The id of the phone route.
+        handler: Indicates if the resource should be assigned to a `calling` or
+            `messaging` handler.
+    """
 
     phone_route_id: uuid
     handler: UsedForType
 
 
 class PhoneRouteCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class PhoneRouteResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Fabric Address.
+        name: Name of the Fabric Address.
+        display_name: Display name of the Fabric Address.
+        cover_url: Cover url of the Fabric Address.
+        preview_url: Preview url of the Fabric Address.
+        locked: Locks the Fabric Address. This is used to prevent the Fabric Address
+            from accepting calls.
+        channels: Channels of the Fabric Address.
+        type: The display type of the fabric address.
+        resource_id: The ID of the resource the address was assigned to.
+    """
 
     id: uuid
     name: str
@@ -1713,17 +2662,29 @@ class PhoneRouteResponse(TypedDict, total=False):
 
 
 class RefreshTokenStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class RelayApplication(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of a Relay Application.
+        name: Name of the Relay Application
+        topic: Topic of the Relay Application
+        call_status_callback_url: Call status callback URL
+    """
 
     id: uuid
     name: str
@@ -1732,14 +2693,26 @@ class RelayApplication(TypedDict, total=False):
 
 
 class RelayApplicationAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of Relay Application Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressApp]
     links: RelayApplicationAddressPaginationResponse
 
 
 class RelayApplicationAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Self link for the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -1748,7 +2721,13 @@ class RelayApplicationAddressPaginationResponse(TypedDict, total=False):
 
 
 class RelayApplicationCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Name of the Relay Application
+        topic: Topic of the Relay Application
+        call_status_callback_url: Call status callback URL
+    """
 
     name: str
     topic: str
@@ -1756,24 +2735,44 @@ class RelayApplicationCreateRequest(TypedDict, total=False):
 
 
 class RelayApplicationCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class RelayApplicationListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of Relay Application data
+        links: Object containing pagination links
+    """
 
     data: list[RelayApplicationResponse]
     links: RelayApplicationAddressPaginationResponse
 
 
 class RelayApplicationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Relay Application.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Relay Application Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        relay_application: Relay Application data.
+    """
 
     id: uuid
     project_id: uuid
@@ -1785,7 +2784,13 @@ class RelayApplicationResponse(TypedDict, total=False):
 
 
 class RelayApplicationUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Name of the Relay Application
+        topic: Topic of the Relay Application
+        call_status_callback_url: Call status callback URL
+    """
 
     name: str
     topic: str
@@ -1793,24 +2798,41 @@ class RelayApplicationUpdateRequest(TypedDict, total=False):
 
 
 class RelayApplicationUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class ResourceAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array opf objects that contain a list of Resource Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddress]
     links: ResourceAddressPaginationResponse
 
 
 class ResourceAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link to the current page of results
+        first: Link to the first page of results
+        next: Link to the next page of results
+        prev: Link to the previous page of results
+    """
 
     self: str
     first: str
@@ -1819,14 +2841,26 @@ class ResourceAddressPaginationResponse(TypedDict, total=False):
 
 
 class ResourceListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of Resource data
+        links: Object containing pagination links
+    """
 
     data: list[ResourceResponse]
     links: ResourcePaginationResponse
 
 
 class ResourcePaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: The link to the current page
+        first: The link to the first page
+        next: The link to the next page
+        prev: The link to the previous page
+    """
 
     self: str
     first: str
@@ -1838,7 +2872,17 @@ ResourceResponse: TypeAlias = "ResourceResponseAI | ResourceResponseCallFlow | R
 
 
 class ResourceResponseAI(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        ai_agent: An object containing the response data of the AI Agent
+    """
 
     id: uuid
     project_id: uuid
@@ -1850,7 +2894,17 @@ class ResourceResponseAI(TypedDict, total=False):
 
 
 class ResourceResponseCXMLApplication(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        cxml_application: An object containing the response data of the cXML Application
+    """
 
     id: uuid
     project_id: uuid
@@ -1862,7 +2916,17 @@ class ResourceResponseCXMLApplication(TypedDict, total=False):
 
 
 class ResourceResponseCXMLScript(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        cxml_script: An object containing the response data of the cXML Script
+    """
 
     id: uuid
     project_id: uuid
@@ -1874,7 +2938,17 @@ class ResourceResponseCXMLScript(TypedDict, total=False):
 
 
 class ResourceResponseCXMLWebhook(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        cxml_webhook: An object containing the response data of the cXML Webhook
+    """
 
     id: uuid
     project_id: uuid
@@ -1886,7 +2960,17 @@ class ResourceResponseCXMLWebhook(TypedDict, total=False):
 
 
 class ResourceResponseCallFlow(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        call_flow: An object containing the response data of the Call Flow
+    """
 
     id: uuid
     project_id: uuid
@@ -1898,7 +2982,17 @@ class ResourceResponseCallFlow(TypedDict, total=False):
 
 
 class ResourceResponseConferenceRoom(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        conference_room: An object containing the response data of the Conference Room
+    """
 
     id: uuid
     project_id: uuid
@@ -1910,7 +3004,17 @@ class ResourceResponseConferenceRoom(TypedDict, total=False):
 
 
 class ResourceResponseDialogFlowAgent(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        dialogflow_agent: An object containing the response data of the Dialogflow Agent
+    """
 
     id: uuid
     project_id: uuid
@@ -1922,7 +3026,18 @@ class ResourceResponseDialogFlowAgent(TypedDict, total=False):
 
 
 class ResourceResponseFSConnector(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        freeswitch_connector: An object containing the response data of the FreeSWITCH
+            Connector
+    """
 
     id: uuid
     project_id: uuid
@@ -1934,7 +3049,18 @@ class ResourceResponseFSConnector(TypedDict, total=False):
 
 
 class ResourceResponseRelayApp(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        relay_application: An object containing the response data of the Relay
+            Application
+    """
 
     id: uuid
     project_id: uuid
@@ -1946,7 +3072,17 @@ class ResourceResponseRelayApp(TypedDict, total=False):
 
 
 class ResourceResponseSWMLScript(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        swml_script: An object containing the response data of the SWML Script
+    """
 
     id: uuid
     project_id: uuid
@@ -1958,7 +3094,17 @@ class ResourceResponseSWMLScript(TypedDict, total=False):
 
 
 class ResourceResponseSWMLWebhook(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        swml_webhook: An object containing the response data of the SWML Webhook
+    """
 
     id: uuid
     project_id: uuid
@@ -1970,7 +3116,17 @@ class ResourceResponseSWMLWebhook(TypedDict, total=False):
 
 
 class ResourceResponseSipEndpoint(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        sip_endpoint: An object containing the response data of the SIP Endpoint
+    """
 
     id: uuid
     project_id: uuid
@@ -1982,7 +3138,17 @@ class ResourceResponseSipEndpoint(TypedDict, total=False):
 
 
 class ResourceResponseSipGateway(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        sip_gateway: An object containing the response data of the SIP Gateway
+    """
 
     id: uuid
     project_id: uuid
@@ -1994,7 +3160,18 @@ class ResourceResponseSipGateway(TypedDict, total=False):
 
 
 class ResourceResponseSubscriber(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Resource.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        type: The type of Resource
+        subscriber: An object containing the response data of the
+            [Subscriber](https://signalwire.com/docs/platform/subscribers).
+    """
 
     id: uuid
     project_id: uuid
@@ -2006,36 +3183,55 @@ class ResourceResponseSubscriber(TypedDict, total=False):
 
 
 class ResourceSipEndpointAssignRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        sip_endpoint_id: The unique identifier of the SIP endpoint.
+    """
 
     sip_endpoint_id: uuid
 
 
 class ResourceSipEndpointCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class ResourceSipEndpointUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class ResourceSubSipEndpointCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -2070,14 +3266,26 @@ SWAIGNativeFunction: TypeAlias = "str"
 
 
 class SWMLScriptAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of SWML Script Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressApp]
     links: SWMLScriptAddressPaginationResponse
 
 
 class SWMLScriptAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link of the first page
+        next: Link of the next page
+        prev: Link of the previous page
+    """
 
     self: str
     first: str
@@ -2086,7 +3294,31 @@ class SWMLScriptAddressPaginationResponse(TypedDict, total=False):
 
 
 class SWMLWebhook(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the SWML Webhook.
+        name: Name of the SWML Webhook.
+        used_for: Indicates whether this SWML Webhook handles inbound calls or inbound
+            messages. Determines the payload SignalWire POSTs to `primary_request_url`.
+        primary_request_url: Primary URL SignalWire fetches the SWML document from when
+            the webhook fires. The webhook payload depends on `used_for`: for `calling`,
+            see the [SWML inbound call
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-call-webhook);
+            for `messaging`, see the [SWML inbound message
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-message-webhook).
+        primary_request_method: Primary request method of the SWML Webhook.
+        fallback_request_url: Fallback URL SignalWire fetches the SWML document from if
+            the primary URL fails. Receives the same payload as `primary_request_url` —
+            see the [SWML inbound call
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-call-webhook)
+            or [SWML inbound message
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-message-webhook)
+            depending on `used_for`.
+        fallback_request_method: Fallback request method of the SWML Webhook.
+        status_callback_url: Status callback url of the SWML Webhook.
+        status_callback_method: Status callback method of the SWML Webhook.
+    """
 
     id: uuid
     name: str
@@ -2100,14 +3332,26 @@ class SWMLWebhook(TypedDict, total=False):
 
 
 class SWMLWebhookAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of SWML Webhook Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressApp]
     links: SWMLWebhookAddressPaginationResponse
 
 
 class SWMLWebhookAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current paghe
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -2116,7 +3360,30 @@ class SWMLWebhookAddressPaginationResponse(TypedDict, total=False):
 
 
 class SWMLWebhookCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Name of the SWML Webhook.
+        used_for: Indicates whether this SWML Webhook handles inbound calls or inbound
+            messages. Determines the payload SignalWire POSTs to `primary_request_url`.
+        primary_request_url: Primary URL SignalWire fetches the SWML document from when
+            the webhook fires. The webhook payload depends on `used_for`: for `calling`,
+            see the [SWML inbound call
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-call-webhook);
+            for `messaging`, see the [SWML inbound message
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-message-webhook).
+        primary_request_method: Primary request method of the SWML Webhook.
+        fallback_request_url: Fallback URL SignalWire fetches the SWML document from if
+            the primary URL fails. Receives the same payload as `primary_request_url` —
+            see the [SWML inbound call
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-call-webhook)
+            or [SWML inbound message
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-message-webhook)
+            depending on `used_for`.
+        fallback_request_method: Fallback request method of the SWML Webhook.
+        status_callback_url: Status callback url of the SWML Webhook.
+        status_callback_method: Status callback method of the SWML Webhook.
+    """
 
     name: str
     used_for: Literal["calling", "messaging"]
@@ -2129,14 +3396,26 @@ class SWMLWebhookCreateRequest(TypedDict, total=False):
 
 
 class SWMLWebhookListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of SWML Webhook data
+        links: Object containing pagination links
+    """
 
     data: list[SWMLWebhookResponse]
     links: SWMLWebhookPaginationResponse
 
 
 class SWMLWebhookPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -2145,7 +3424,17 @@ class SWMLWebhookPaginationResponse(TypedDict, total=False):
 
 
 class SWMLWebhookResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the SWML Webhook.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the SWML Webhook Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        swml_webhook: SWML Webhook data.
+    """
 
     id: uuid
     project_id: uuid
@@ -2157,7 +3446,30 @@ class SWMLWebhookResponse(TypedDict, total=False):
 
 
 class SWMLWebhookUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Name of the SWML Webhook.
+        used_for: Indicates whether this SWML Webhook handles inbound calls or inbound
+            messages. Determines the payload SignalWire POSTs to `primary_request_url`.
+        primary_request_url: Primary URL SignalWire fetches the SWML document from when
+            the webhook fires. The webhook payload depends on `used_for`: for `calling`,
+            see the [SWML inbound call
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-call-webhook);
+            for `messaging`, see the [SWML inbound message
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-message-webhook).
+        primary_request_method: Primary request method of the SWML Webhook.
+        fallback_request_url: Fallback URL SignalWire fetches the SWML document from if
+            the primary URL fails. Receives the same payload as `primary_request_url` —
+            see the [SWML inbound call
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-call-webhook)
+            or [SWML inbound message
+            webhook](https://signalwire.com/docs/apis/rest/webhooks/inbound-message-webhook)
+            depending on `used_for`.
+        fallback_request_method: Fallback request method of the SWML Webhook.
+        status_callback_url: Status callback url of the SWML Webhook.
+        status_callback_method: Status callback method of the SWML Webhook.
+    """
 
     name: str
     used_for: Literal["calling", "messaging"]
@@ -2172,8 +3484,38 @@ class SWMLWebhookUpdateRequest(TypedDict, total=False):
 class SipEndpoint(TypedDict, total=False):
     """SIP endpoint model.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        id: The id of the Sip Endpoint
+        username: The username of the Sip Endpoint
+        caller_id: The caller ID that will showup when dialing from this Sip Endpoint
+        send_as: The Sip username that will show up on the calle's side. Overrides the
+            username.
+        ciphers: Ciphers that can be enabled for calls on this Sip Endpoint.
+        codecs: Codecs that can be enabled for calls on this Sip Endpoint.
+        encryption: The set encryption type on the Sip Endpoint.
+        call_handler: Specify how the SIP endpoint will handle outbound calls.
+            - **default**: The SIP endpoint will pull the outbound policy setting from
+              the [SIP Profile
+              Settings](https://my.signalwire.com?page=sip_profile/edit). This allows
+              centralized management of outbound call behavior across multiple endpoints
+              from a single configuration.
+            - **passthrough**: The SIP endpoint will be allowed to dial PSTN numbers.
+              This permits outbound calling to traditional phone numbers without
+              restrictions.
+            - **block-pstn**: The SIP endpoint will be blocked from dialing PSTN
+              numbers. Use this to restrict the endpoint from initiating calls to the
+              public telephone network.
+            - **resource**: Outbound calls from this SIP endpoint will dial the
+              specified resource and execute its instructions. Requires setting
+              `calling_handler_resource_id` to a valid resource. This enables custom
+              call handling workflows for outbound calls. See the [Fabric REST
+              API](https://signalwire.com/docs/rest/signalwire-rest/endpoints/fabric)
+              for valid resource types.
+        calling_handler_resource_id: If `call_handler` is set to `resource`, this field
+            expects the id of the set resouce. Will be `null` otherwise.
     """
 
     id: uuid
@@ -2203,14 +3545,26 @@ class SipEndpoint(TypedDict, total=False):
 
 
 class SipEndpointAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of SIP Endpoint Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressCall]
     links: SipEndpointAddressPaginationResponse
 
 
 class SipEndpointAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -2219,7 +3573,38 @@ class SipEndpointAddressPaginationResponse(TypedDict, total=False):
 
 
 class SipEndpointCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        username: The username of the Sip Endpoint
+        caller_id: The caller ID that will showup when dialing from this Sip Endpoint
+        send_as: The Sip username that will show up on the calle's side. Overrides the
+            username.
+        ciphers: Ciphers that can be enabled for calls on this Sip Endpoint.
+        codecs: Codecs that can be enabled for calls on this Sip Endpoint.
+        encryption: The set encryption type on the Sip Endpoint.
+        call_handler: Specify how the SIP endpoint will handle outbound calls.
+            - **default**: The SIP endpoint will pull the outbound policy setting from
+              the [SIP Profile
+              Settings](https://my.signalwire.com?page=sip_profile/edit). This allows
+              centralized management of outbound call behavior across multiple endpoints
+              from a single configuration.
+            - **passthrough**: The SIP endpoint will be allowed to dial PSTN numbers.
+              This permits outbound calling to traditional phone numbers without
+              restrictions.
+            - **block-pstn**: The SIP endpoint will be blocked from dialing PSTN
+              numbers. Use this to restrict the endpoint from initiating calls to the
+              public telephone network.
+            - **resource**: Outbound calls from this SIP endpoint will dial the
+              specified resource and execute its instructions. Requires setting
+              `calling_handler_resource_id` to a valid resource. This enables custom
+              call handling workflows for outbound calls. See the [Fabric REST
+              API](https://signalwire.com/docs/rest/signalwire-rest/endpoints/fabric)
+              for valid resource types.
+        calling_handler_resource_id: If `call_handler` is set to `resource`, this field
+            expects the id of the set resouce. Will be `null` otherwise.
+        password: The SIP endpoint's password.
+    """
 
     username: str
     caller_id: str
@@ -2233,10 +3618,15 @@ class SipEndpointCreateRequest(TypedDict, total=False):
 
 
 class SipEndpointCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -2245,8 +3635,12 @@ class SipEndpointCreateStatusCode422(TypedDict, total=False):
 class SipEndpointListResponse(TypedDict, total=False):
     """Response containing a list of SIP endpoints.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        data: An array of objects that contain a list of SIP Endpoint data
+        links: Object containing pagination links
     """
 
     data: list[SipEndpointResponse]
@@ -2254,7 +3648,14 @@ class SipEndpointListResponse(TypedDict, total=False):
 
 
 class SipEndpointPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link to the current page.
+        first: Link to the first page.
+        next: Link to the next page. Only present when there are more results.
+        prev: Link to the previous page. Only present when not on the first page.
+    """
 
     self: str
     first: str
@@ -2263,7 +3664,17 @@ class SipEndpointPaginationResponse(TypedDict, total=False):
 
 
 class SipEndpointResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifier of the SIP endpoint.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the SIP Endpoint Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        sip_endpoint: SIP Endpoint data.
+    """
 
     id: uuid
     project_id: uuid
@@ -2275,7 +3686,38 @@ class SipEndpointResponse(TypedDict, total=False):
 
 
 class SipEndpointUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        username: The username of the Sip Endpoint
+        caller_id: The caller ID that will showup when dialing from this Sip Endpoint
+        send_as: The Sip username that will show up on the calle's side. Overrides the
+            username.
+        ciphers: Ciphers that can be enabled for calls on this Sip Endpoint.
+        codecs: Codecs that can be enabled for calls on this Sip Endpoint.
+        encryption: The set encryption type on the Sip Endpoint.
+        call_handler: Specify how the SIP endpoint will handle outbound calls.
+            - **default**: The SIP endpoint will pull the outbound policy setting from
+              the [SIP Profile
+              Settings](https://my.signalwire.com?page=sip_profile/edit). This allows
+              centralized management of outbound call behavior across multiple endpoints
+              from a single configuration.
+            - **passthrough**: The SIP endpoint will be allowed to dial PSTN numbers.
+              This permits outbound calling to traditional phone numbers without
+              restrictions.
+            - **block-pstn**: The SIP endpoint will be blocked from dialing PSTN
+              numbers. Use this to restrict the endpoint from initiating calls to the
+              public telephone network.
+            - **resource**: Outbound calls from this SIP endpoint will dial the
+              specified resource and execute its instructions. Requires setting
+              `calling_handler_resource_id` to a valid resource. This enables custom
+              call handling workflows for outbound calls. See the [Fabric REST
+              API](https://signalwire.com/docs/rest/signalwire-rest/endpoints/fabric)
+              for valid resource types.
+        calling_handler_resource_id: If `call_handler` is set to `resource`, this field
+            will contain the id of the set resouce. Will be `null` otherwise.
+        password: The SIP endpoint's password.
+    """
 
     username: str
     caller_id: str
@@ -2289,17 +3731,31 @@ class SipEndpointUpdateRequest(TypedDict, total=False):
 
 
 class SipEndpointUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class SipGateway(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the SIP Gateway.
+        uri: The URI for the SIP Gateway.
+        name: Display name of the SIP Gateway.
+        ciphers: List of supported SIP ciphers.
+        codecs: List of supported codecs.
+        encryption: Specifies the encryption requirement.
+    """
 
     id: str
     uri: str
@@ -2310,14 +3766,26 @@ class SipGateway(TypedDict, total=False):
 
 
 class SipGatewayAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects containing a list of SIP Gateway Addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressCall]
     links: SipGatewayAddressPaginationResponse
 
 
 class SipGatewayAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -2326,24 +3794,41 @@ class SipGatewayAddressPaginationResponse(TypedDict, total=False):
 
 
 class SipGatewayCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class SipGatewayListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of SIP Gateway data
+        links: Pagination links for the response.
+    """
 
     data: list[SipGatewayResponse]
     links: SipGatewayPaginationResponse
 
 
 class SipGatewayPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link to the current page of results
+        first: Link to the first page of results
+        next: Link to the next page of results
+        prev: Link to the previous page of results
+    """
 
     self: str
     first: str
@@ -2352,7 +3837,15 @@ class SipGatewayPaginationResponse(TypedDict, total=False):
 
 
 class SipGatewayRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Display name for the SIP Gateway.
+        uri: External SIP URI.
+        encryption: Specifies the encryption requirement for the SIP connection.
+        ciphers: List of supported SIP ciphers.
+        codecs: List of supported codecs for media transmission.
+    """
 
     name: str
     uri: str
@@ -2362,7 +3855,15 @@ class SipGatewayRequest(TypedDict, total=False):
 
 
 class SipGatewayRequestUpdate(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: Display name for the SIP Gateway.
+        uri: External SIP URI.
+        encryption: Specifies the encryption requirement for the SIP connection.
+        ciphers: List of supported SIP ciphers.
+        codecs: List of supported codecs for media transmission.
+    """
 
     name: str
     uri: str
@@ -2372,7 +3873,17 @@ class SipGatewayRequestUpdate(TypedDict, total=False):
 
 
 class SipGatewayResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the resource.
+        project_id: Project ID associated with the resource.
+        display_name: Display name of the SIP Gateway.
+        type: Type of the resource.
+        created_at: Timestamp when the resource was created.
+        updated_at: Timestamp when the resource was last updated.
+        sip_gateway: SIP Gateway configuration details.
+    """
 
     id: str
     project_id: str
@@ -2384,7 +3895,19 @@ class SipGatewayResponse(TypedDict, total=False):
 
 
 class Subscriber(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Subscriber.
+        email: Email of the Subscriber.
+        first_name: First name of the Subscriber.
+        last_name: Last name of the Subscriber.
+        display_name: Display name of the Subscriber.
+        job_title: Job title of the Subscriber.
+        country: Country of the Subscriber.
+        company_name: Company name of the Subscriber.
+        time_zone: The subscriber's time zone.
+    """
 
     id: uuid
     email: str
@@ -2398,7 +3921,14 @@ class Subscriber(TypedDict, total=False):
 
 
 class SubscriberAddressPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link of the previous page
+    """
 
     self: str
     first: str
@@ -2407,24 +3937,51 @@ class SubscriberAddressPaginationResponse(TypedDict, total=False):
 
 
 class SubscriberAddressesResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of Subscriber addresses
+        links: Object containing pagination links
+    """
 
     data: list[FabricAddressSubscriber]
     links: SubscriberAddressPaginationResponse
 
 
 class SubscriberCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class SubscriberGuestTokenCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        allowed_addresses: List of up to 10 UUIDs representing the allowed Fabric
+            addresses.
+        expire_at: A unixtime (the number of seconds since 1970-01-01 00:00:00) at which
+            the token should no longer be valid. Defaults to 'two hours from now'
+        ch: The channel for the guest token.
+        region: The region for the guest token.
+        email: The guest's email address.
+        first_name: The guest's first name.
+        last_name: The guest's last name.
+        display_name: The guest's display name.
+        job_title: The guest's job title.
+        time_zone: The guest's time zone. Defaults to GMT.
+        country: The guest's country.
+        company_name: The guest's company name.
+    """
 
     allowed_addresses: list[uuid]
     expire_at: int
@@ -2441,7 +3998,16 @@ class SubscriberGuestTokenCreateRequest(TypedDict, total=False):
 
 
 class SubscriberGuestTokenCreateResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        token: Guest Token
+        refresh_token: Refresh Token
+        address_uri: URI of the guest's Fabric Address.
+        expires_at: When the guest token expires.
+        expires_in: Seconds until the guest token expires.
+        issued_at: When the guest token was issued.
+    """
 
     token: jwt
     refresh_token: jwt
@@ -2452,14 +4018,26 @@ class SubscriberGuestTokenCreateResponse(TypedDict, total=False):
 
 
 class SubscriberListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of Subscriber data
+        links: Object containing pagination links
+    """
 
     data: list[SubscriberResponse]
     links: SubscriberPaginationResponse
 
 
 class SubscriberPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -2468,20 +4046,43 @@ class SubscriberPaginationResponse(TypedDict, total=False):
 
 
 class SubscriberRefreshTokenRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        refresh_token: The refresh token previously issued alongside a subscriber access
+            token. This token is used to request a new access token.
+    """
 
     refresh_token: jwt
 
 
 class SubscriberRefreshTokenResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        token: A newly generated subscriber access token, valid for 2 hours.
+        refresh_token: A new refresh token, valid for 2 hours and 5 minutes.
+    """
 
     token: jwt
     refresh_token: jwt
 
 
 class SubscriberRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        password: Password of the Subscriber. Defaults to a secure random password if
+            not provided.
+        email: Email of the Subscriber.
+        first_name: First name of the Subscriber.
+        last_name: Last name of the Subscriber.
+        display_name: Display name of the Subscriber.
+        job_title: Job title of the Subscriber.
+        country: Country of the Subscriber.
+        company_name: Company name of the Subscriber.
+        time_zone: The subscriber's time zone. Defaults to GMT on create.
+    """
 
     password: str
     email: str
@@ -2495,7 +4096,20 @@ class SubscriberRequest(TypedDict, total=False):
 
 
 class SubscriberUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        password: Password of the Subscriber. Defaults to a secure random password if
+            not provided.
+        email: Email of the Subscriber.
+        first_name: First name of the Subscriber.
+        last_name: Last name of the Subscriber.
+        display_name: Display name of the Subscriber.
+        job_title: Job title of the Subscriber.
+        country: Country of the Subscriber.
+        company_name: Company name of the Subscriber.
+        time_zone: The subscriber's time zone. Defaults to GMT on create.
+    """
 
     password: str
     email: str
@@ -2509,7 +4123,17 @@ class SubscriberUpdateRequest(TypedDict, total=False):
 
 
 class SubscriberResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the request.
+        project_id: Unique ID of the project.
+        display_name: Display name of the Subscriber.
+        type: Type of the resource.
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        subscriber: Subscriber data.
+    """
 
     id: str
     project_id: str
@@ -2521,7 +4145,17 @@ class SubscriberResponse(TypedDict, total=False):
 
 
 class SubscriberSIPEndpoint(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the Sip Endpoint.
+        username: Username of the Sip Endpoint.
+        caller_id: Caller ID of the Sip Endpoint.
+        send_as: Purchased or verified number
+        ciphers: Ciphers of the Sip Endpoint.
+        codecs: Codecs of the Sip Endpoint.
+        encryption: Encryption requirement of the Sip Endpoint.
+    """
 
     id: uuid
     username: str
@@ -2540,7 +4174,14 @@ class SubscriberSipEndpointListResponse(TypedDict, total=False):
 
 
 class SubscriberSipEndpointPaginationResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link of the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: The link to the previous page
+    """
 
     self: str
     first: str
@@ -2549,7 +4190,17 @@ class SubscriberSipEndpointPaginationResponse(TypedDict, total=False):
 
 
 class SubscriberSipEndpointRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        username: Username of the Sip Endpoint.
+        password: Password of the Sip Endpoint.
+        caller_id: Caller ID of the Sip Endpoint.
+        send_as: The Number to send as.
+        ciphers: Ciphers of the Sip Endpoint.
+        codecs: Codecs of the Sip Endpoint.
+        encryption: Encryption requirement of the Sip Endpoint.
+    """
 
     username: str
     password: str
@@ -2561,7 +4212,17 @@ class SubscriberSipEndpointRequest(TypedDict, total=False):
 
 
 class SubscriberSipEndpointRequestUpdate(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        username: Username of the Sip Endpoint.
+        password: Password of the Sip Endpoint.
+        caller_id: Caller ID of the Sip Endpoint.
+        send_as: The Number to send as.
+        ciphers: Ciphers of the Sip Endpoint.
+        codecs: Codecs of the Sip Endpoint.
+        encryption: Encryption requirement of the Sip Endpoint.
+    """
 
     username: str
     password: str
@@ -2573,7 +4234,32 @@ class SubscriberSipEndpointRequestUpdate(TypedDict, total=False):
 
 
 class SubscriberTokenRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        ch: Connection host written into the token's `ch` header. Defaults to the
+            project's regional host.
+        reference: A string that uniquely identifies the subscriber. Often it's an
+            email, but can be any other string.
+        expire_at: A unixtime (the number of seconds since 1970-01-01 00:00:00) at which
+            the token should no longer be valid. Defaults to 'two hours from now'
+        application_id: The ID of the application that the token is associated with.
+        password: Set or update the subscriber's password. Omit this field or pass an
+            empty string if you don't want to update the password.
+        first_name: Set or update the first name of the subscriber.
+        last_name: Set or update the last name of the subscriber.
+        display_name: Set or update the display name of the subscriber.
+        job_title: Set or update the job title of the subscriber.
+        time_zone: Set or update the time zone of the subscriber.
+        country: Set or update the country of the subscriber.
+        region: Set or update the region of the subscriber.
+        company_name: Set or update the company name of the subscriber.
+        scope: Space-separated token scopes. The only accepted scope is `sat:refresh`,
+            which lets the client refresh its own token; without a `fingerprint` such a
+            token is capped at 60 seconds.
+        fingerprint: A 43-character base64url key thumbprint that binds the token to one
+            client (the token's `cnf.jkt` claim).
+    """
 
     ch: str
     reference: str
@@ -2593,7 +4279,13 @@ class SubscriberTokenRequest(TypedDict, total=False):
 
 
 class SubscriberTokenResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        subscriber_id: The ID of the subscriber that the token is associated with.
+        token: The token that is associated with the subscriber.
+        refresh_token: Refresh token.
+    """
 
     subscriber_id: uuid
     token: jwt
@@ -2601,30 +4293,52 @@ class SubscriberTokenResponse(TypedDict, total=False):
 
 
 class SubscriberTokenStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class SubscriberUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class SwmlScript(TypedDict, total=False):
-    """A SWML Script — either a [Calling Script](#schema/CallingSwmlScript) for inbound or
+    """A SWML Script — either a [Calling Script](#schema/CallingSwmlScript) for inbound or outbound calls, or a [Messaging Script](#schema/MessagingSwmlScript) for inbound SMS or MMS messages.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The `script_type` field on each script (`"calling"` or `"messaging"`) identifies
+    which kind it is.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        id: Unique ID of a SWML Script.
+        contents: The SWML script contents
+        request_url: The url where the SWML script is hosted at.
+        display_name: The displayed name of the SWML scipt
+        status_callback_url: URL to send status callbacks to
+        status_callback_method: HTTP method to use for status callbacks
+        script_type: What the SWML script is used for.
     """
 
     id: uuid
@@ -2637,10 +4351,23 @@ class SwmlScript(TypedDict, total=False):
 
 
 class SwmlScriptCreateRequest(TypedDict, total=False):
-    """Body shape for creating a SWML Script. Choose a [Calling Script](#schema/CallingSwmlScriptCreateRequest) for inbound or outbound calls or a [Messaging Script](#schema/MessagingSwmlScriptCreateRequest) for inbound SMS or MMS messages. `script_type` is optional and defaults to `"calling"` when omitted — set it explicitly to `"messaging"` to create a Messaging Script. The script kind determines whether the script can be assigned as a call handler or a message handler on a phone number.
+    """Body shape for creating a SWML Script.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Choose a [Calling Script](#schema/CallingSwmlScriptCreateRequest) for inbound or
+    outbound calls or a [Messaging Script](#schema/MessagingSwmlScriptCreateRequest) for
+    inbound SMS or MMS messages. `script_type` is optional and defaults to `"calling"`
+    when omitted — set it explicitly to `"messaging"` to create a Messaging Script. The
+    script kind determines whether the script can be assigned as a call handler or a
+    message handler on a phone number.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        name: Display name of the SWML Script
+        contents: The contents of the SWML script.
+        status_callback_url: URL to send status callbacks to
+        script_type: What the SWML script is used for.
     """
 
     name: str
@@ -2650,24 +4377,41 @@ class SwmlScriptCreateRequest(TypedDict, total=False):
 
 
 class SwmlScriptCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class SwmlScriptListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        data: An array of objects that contain a list of SWML Script data
+        links: Object containing pagination links
+    """
 
     data: list[SwmlScriptResponse]
     links: SwmlScriptPaginationresponse
 
 
 class SwmlScriptPaginationresponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        self: Link to the current page
+        first: Link to the first page
+        next: Link to the next page
+        prev: Link to the previous page
+    """
 
     self: str
     first: str
@@ -2676,7 +4420,17 @@ class SwmlScriptPaginationresponse(TypedDict, total=False):
 
 
 class SwmlScriptResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique ID of the SWML Script.
+        project_id: Unique ID of the Project.
+        display_name: Display name of the SWML Script Fabric Resource
+        type: Type of the Fabric Resource
+        created_at: Date and time when the resource was created.
+        updated_at: Date and time when the resource was updated.
+        swml_script: SWML Script data.
+    """
 
     id: uuid
     project_id: uuid
@@ -2688,10 +4442,21 @@ class SwmlScriptResponse(TypedDict, total=False):
 
 
 class SwmlScriptUpdateRequest(TypedDict, total=False):
-    """Body shape for updating an existing SWML Script. All fields are optional — include only what you want to change. Choose a [Calling Script](#schema/CallingSwmlScriptUpdateRequest) for inbound or outbound calls or a [Messaging Script](#schema/MessagingSwmlScriptUpdateRequest) for inbound SMS or MMS messages.
+    """Body shape for updating an existing SWML Script.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    All fields are optional — include only what you want to change. Choose a [Calling
+    Script](#schema/CallingSwmlScriptUpdateRequest) for inbound or outbound calls or a
+    [Messaging Script](#schema/MessagingSwmlScriptUpdateRequest) for inbound SMS or MMS
+    messages.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        contents: The contents of the SWML script.
+        status_callback_url: URL to send status callbacks to
+        name: The name of the SWML script.
+        script_type: What the SWML script is used for.
     """
 
     contents: str | dict[str, Any]
@@ -2701,30 +4466,45 @@ class SwmlScriptUpdateRequest(TypedDict, total=False):
 
 
 class SwmlScriptUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class SwmlWebhookCreateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
 
 
 class SwmlWebhookUpdateStatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -2733,8 +4513,15 @@ class SwmlWebhookUpdateStatusCode422(TypedDict, total=False):
 class Types_StatusCodes_RestApiErrorItem(TypedDict, total=False):
     """Details about a specific error.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        type: The category of error.
+        code: A specific error code.
+        message: A description of what caused the error.
+        attribute: The request parameter that caused the error, if applicable.
+        url: A link to documentation about this error.
     """
 
     type: str
@@ -2747,8 +4534,8 @@ class Types_StatusCodes_RestApiErrorItem(TypedDict, total=False):
 class Types_StatusCodes_StatusCode401(TypedDict, total=False):
     """Access is unauthorized.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error: Literal["Unauthorized"]
@@ -2757,8 +4544,8 @@ class Types_StatusCodes_StatusCode401(TypedDict, total=False):
 class Types_StatusCodes_StatusCode403(TypedDict, total=False):
     """Access is forbidden.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error: Literal["Forbidden"]
@@ -2767,18 +4554,23 @@ class Types_StatusCodes_StatusCode403(TypedDict, total=False):
 class Types_StatusCodes_StatusCode404(TypedDict, total=False):
     """The server cannot find the requested resource.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error: Literal["Not Found"]
 
 
 class Types_StatusCodes_StatusCode422(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -2787,8 +4579,8 @@ class Types_StatusCodes_StatusCode422(TypedDict, total=False):
 class Types_StatusCodes_StatusCode500(TypedDict, total=False):
     """An internal server error occurred.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error: Literal["Internal Server Error"]
@@ -2800,7 +4592,11 @@ UsedForType: TypeAlias = "Literal['calling', 'messaging']"
 
 
 class VideoChannel(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        video: Video Channel of Fabric Address
+    """
 
     video: str
 
@@ -2808,8 +4604,8 @@ class VideoChannel(TypedDict, total=False):
 class Webhook(TypedDict, total=False):
     """Without one of `expressions` / `output` and `url`, a Webhook has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error_keys: list[Any] | str
@@ -2820,7 +4616,7 @@ class Webhook(TypedDict, total=False):
     input_args_as_params: bool
     method: str
     output: Output
-    params: list[Any] | bool | None | float | dict[str, Any] | str
+    params: list[Any] | bool | float | dict[str, Any] | str | None
     require_args: list[Any] | str
     url: str
 
@@ -2831,7 +4627,24 @@ uuid: TypeAlias = "str"
 
 
 class AliasAddress(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique identifier for the alias address.
+        type: The object type. Always `alias`.
+        resource_id: ID of the resource that handles calls and messages to this alias.
+        name: URL-safe name for the alias. Used to build its address.
+        display_name: Human-friendly label for the alias. Defaults to `name`.
+        display_type: Display type derived from the handler resource. Returned for
+            reference only and cannot be set.
+        channels: Channels enabled on this alias.
+        codecs: Codecs enabled for calls to this alias. Empty when none are set.
+        context: Access context the alias lives in.
+        uri: The resource address this alias resolves to, in the form
+            `/<context>/<name>`.
+        created_at: Date and time when the alias address was created.
+        updated_at: Date and time when the alias address was last updated.
+    """
 
     id: uuid
     type: Literal["alias"]
@@ -2865,7 +4678,22 @@ class AliasAddress(TypedDict, total=False):
 
 
 class AliasAddressCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: URL-safe name for the alias — lowercase letters and numbers, with
+            underscores or dashes in place of spaces. Dashes can't start or end the name
+            or appear twice in a row. Must be unique within its context and is used to
+            build the alias's address.
+        display_name: Human-friendly label for the alias. Defaults to `name`.
+        resource_id: ID of the resource that handles calls and messages to this alias.
+            Must reference a resource in your project. Cannot be changed after creation:
+            to point an alias at a different resource, delete it and create a new one.
+        channels: Channels to enable on the alias. At least one is required. Defaults to
+            all three.
+        codecs: Codecs to enable for calls to the alias. Defaults to none.
+        context: Access context to create the alias in. Defaults to `public`.
+    """
 
     name: str
     display_name: str
@@ -2890,7 +4718,19 @@ class AliasAddressCreateRequest(TypedDict, total=False):
 
 
 class AliasAddressUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: URL-safe name for the alias — lowercase letters and numbers, with
+            underscores or dashes in place of spaces. Dashes can't start or end the name
+            or appear twice in a row. Must be unique within its context. Keeps the
+            current value when omitted.
+        display_name: Human-friendly label for the alias.
+        channels: Channels to enable on the alias. At least one is required.
+        codecs: Codecs to enable for calls to the alias.
+        context: Access context to move the alias to. Only changed when supplied;
+            otherwise the alias stays in its current context.
+    """
 
     name: str
     display_name: str
@@ -2914,7 +4754,28 @@ class AliasAddressUpdateRequest(TypedDict, total=False):
 
 
 class SipAddress(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique identifier for the SIP address.
+        type: The object type. Always `sip`.
+        resource_id: ID of the resource this address belongs to.
+        name: URL-safe name for the SIP address. Used to build its SIP URI.
+        display_name: Human-friendly label for the SIP address. Defaults to `name`.
+        context: The Domain this address is grouped under — for example, `public` for
+            your project's default Domain.
+        uri: Full SIP URI for this address.
+        user: SIP username used to reach this address. `*` accepts any username.
+        encryption: SRTP encryption requirement for calls to this address.
+        codecs: Enabled codecs for calls to this address.
+        ciphers: Enabled SRTP ciphers for calls to this address.
+        ip_auth_enabled: Whether IP authentication is enforced for this address.
+        ip_auth: Whitelisted IP/CIDR entries used when `ip_auth_enabled` is `true`.
+        calling_handler_resource_id: ID of the resource that handles inbound calls to
+            this address.
+        created_at: Date and time when the SIP address was created.
+        updated_at: Date and time when the SIP address was last updated.
+    """
 
     id: uuid
     type: Literal["sip"]
@@ -2957,7 +4818,27 @@ class SipAddress(TypedDict, total=False):
 
 
 class SipAddressCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: URL-safe name for the SIP address — lowercase letters, numbers, and
+            hyphens only (no spaces or other special characters). Must be unique within
+            the project and is used to build the address's SIP URI.
+        user: SIP username used to reach this address (no spaces). Defaults to `*`,
+            which accepts any username. Together with the address's Domain, must be
+            unique across your SignalWire account.
+        context_id: ID of the Domain this address should be grouped under. Must exist in
+            your project. Defaults to your project's default Domain.
+        calling_handler_resource_id: ID of the resource that handles inbound calls to
+            this address. Must reference a resource in the caller's project.
+        ip_auth_enabled: Whether to enforce IP authentication for this address.
+        ip_auth: Whitelisted IP/CIDR entries. Required (at least one) when
+            `ip_auth_enabled` is `true`. Maximum 256 entries.
+        codecs: Non-empty subset of enabled codecs.
+        ciphers: Non-empty subset of enabled SRTP ciphers.
+        encryption: SRTP encryption requirement for calls to this address.
+        password: Write-only SIP registration password. Never returned in any response.
+    """
 
     name: str
     user: str
@@ -2994,7 +4875,24 @@ class SipAddressCreateRequest(TypedDict, total=False):
 
 
 class SipAddressUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: URL-safe name for the SIP address — lowercase letters, numbers, and
+            hyphens only (no spaces or other special characters). Must be unique within
+            the project. Defaults to the current value when omitted.
+        user: SIP username used to reach this address (no spaces). Together with the
+            address's Domain, must be unique across your SignalWire account.
+        context_id: ID of the Domain this address should be grouped under. Must exist in
+            your project. Defaults to the address's current Domain when omitted.
+        ip_auth_enabled: Whether to enforce IP authentication for this address.
+        ip_auth: Whitelisted IP/CIDR entries. Required (at least one) when
+            `ip_auth_enabled` is `true`. Maximum 256 entries.
+        codecs: Non-empty subset of enabled codecs.
+        ciphers: Non-empty subset of enabled SRTP ciphers.
+        encryption: SRTP encryption requirement for calls to this address.
+        password: Write-only SIP registration password. Never returned in any response.
+    """
 
     name: str
     user: str
@@ -3030,7 +4928,22 @@ class SipAddressUpdateRequest(TypedDict, total=False):
 
 
 class PhoneNumberAddress(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: Unique identifier for the phone number address.
+        type: The object type. Always `phone`.
+        handler_type: The channel this address represents: `calling` for inbound calls
+            or `messaging` for inbound messages. A phone number has one address per
+            channel.
+        resource_id: ID of the resource that handles this channel. `null` when no
+            resource is assigned.
+        name: Name of the phone number address.
+        phone_number: The phone number in E.164 format.
+        phone_number_id: ID of the phone number this address belongs to.
+        created_at: Date and time when the phone number address was created.
+        updated_at: Date and time when the phone number address was last updated.
+    """
 
     id: uuid
     type: Literal["phone"]
@@ -3044,7 +4957,20 @@ class PhoneNumberAddress(TypedDict, total=False):
 
 
 class PhoneNumberAddressCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        phone_number_id: ID of a phone number your project owns. Provide this or
+            `number`.
+        number: A phone number your project owns, in E.164 format. Other common formats
+            are accepted and normalized to E.164. Provide this or `phone_number_id`.
+        resource_id: ID of the resource that should handle the channel. Must be a
+            resource in your project of a type that can handle the chosen channel — for
+            example, only messaging-capable resources can handle `messaging`.
+        handler_type: The channel to link the resource to: `calling` for inbound calls
+            or `messaging` for inbound messages. The channel must not already have a
+            resource assigned.
+    """
 
     phone_number_id: uuid
     number: str
@@ -3053,14 +4979,30 @@ class PhoneNumberAddressCreateRequest(TypedDict, total=False):
 
 
 class PhoneNumberAddressUpdateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: New name for the phone number address — lowercase letters, numbers,
+            underscores, and hyphens only (no spaces or other special characters), up to
+            256 characters. Also renames the phone number. Defaults to the current value
+            when omitted.
+        resource_id: ID of the resource that should handle the channel from now on. Must
+            be a resource in your project of a type that can handle the address's
+            channel. Defaults to the current value when omitted.
+    """
 
     name: str
     resource_id: uuid
 
 
 class AliasAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        links: Pagination links for the response.
+        items_count: The number of alias addresses in this page of results.
+        data: An array of alias address objects.
+    """
 
     links: FabricAddressPaginationResponse
     items_count: int
@@ -3068,7 +5010,13 @@ class AliasAddressListResponse(TypedDict, total=False):
 
 
 class SipAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        links: Pagination links for the response.
+        items_count: The number of SIP addresses in this page of results.
+        data: An array of SIP address objects.
+    """
 
     links: FabricAddressPaginationResponse
     items_count: int
@@ -3076,7 +5024,13 @@ class SipAddressListResponse(TypedDict, total=False):
 
 
 class PhoneNumberAddressListResponse(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        links: Pagination links for the response.
+        items_count: The number of phone number addresses in this page of results.
+        data: An array of phone number address objects.
+    """
 
     links: FabricAddressPaginationResponse
     items_count: int
@@ -3084,17 +5038,28 @@ class PhoneNumberAddressListResponse(TypedDict, total=False):
 
 
 class WhatsappNumberAssignRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        whatsapp_number_id: The SignalWire ID of the WhatsApp number, as returned by
+            [List WhatsApp
+            numbers](https://signalwire.com/docs/apis/rest/whatsapp/list-whatsapp-numbers).
+        handler: Whether the Resource handles the number's `calling` or `messaging`
+            traffic.
+    """
 
     whatsapp_number_id: uuid
     handler: UsedForType
 
 
 class WhatsappNumberAddressResponse(TypedDict, total=False):
-    """The Address created for the WhatsApp number on the Resource. Its `type` is `app` for most handlers, `room` for a Video Room, and `call` for a Resource that connects the call to a SIP endpoint or connector.
+    """The Address created for the WhatsApp number on the Resource.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Its `type` is `app` for most handlers, `room` for a Video Room, and `call` for a
+    Resource that connects the call to a SIP endpoint or connector.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     id: uuid
@@ -3129,8 +5094,8 @@ class Step(TypedDict, total=False):
 class PromptPomSection(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the object has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -3144,8 +5109,8 @@ class PromptPomSection(TypedDict, total=False):
 class Foreach(TypedDict, total=False):
     """Without `append`, `input_key` and `output_key`, a Foreach has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     append: str
@@ -3167,7 +5132,7 @@ class Context(TypedDict, total=False):
     pom: list[PromptPomSection]
     post_prompt: dict[str, Any]
     prompt: str
-    reset: list[Any] | bool | None | float | dict[str, Any] | str
+    reset: list[Any] | bool | float | dict[str, Any] | str | None
     steps: list[Step]
     system_prompt: str
     user_prompt: str
@@ -3178,8 +5143,12 @@ class Context(TypedDict, total=False):
 class AIAgentPrompt(TypedDict, total=False):
     """Defines the AI agent's personality, goals, behaviors, and instructions for handling conversations.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The prompt establishes how the agent should interact with callers, what information
+    it should gather, and how it should respond to various scenarios. It is recommended
+    to write prompts using markdown formatting.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     contexts: Contexts
@@ -3200,8 +5169,8 @@ class AIAgentPrompt(TypedDict, total=False):
 class AIAgentPostPrompt(TypedDict, total=False):
     """The final set of instructions and configuration settings to send to the agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     frequency_penalty: float | str
@@ -3220,8 +5189,16 @@ class AIAgentPostPrompt(TypedDict, total=False):
 class AIAgentSWAIGFunction(TypedDict, total=False):
     """Without one of `data_map` / `web_hook_url`, one of `description` / `purpose` and `function`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        active: A `false` is dropped before storage (blank values are removed), so the
+            function stays active; remove the function to disable it.
+        argument: The function's arguments as a JSON Schema object.
+        id: Identifier of the function entry.
+        arguments: Request-only alternative to `argument`, a list of arguments; stored
+            as `argument`. Sending both is rejected.
     """
 
     description: str
@@ -3259,8 +5236,16 @@ AIAgentPronounce = TypedDict(
 )
 AIAgentPronounce.__doc__ = """Without `replace` and `with`, the element has no effect: it is accepted and ignored, not rejected.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``with`` (``str``)
+
+Attributes:
+    id: Identifier of the pronunciation entry.
+    replace_with: Request-only spelling of `with`; stored and returned as `with`.
 """
 
 ListAliasAddressesResponse: TypeAlias = "AliasAddressListResponse"

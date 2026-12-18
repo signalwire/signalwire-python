@@ -1,9 +1,13 @@
 # AUTO-GENERATED from porting-sdk/rest-apis/calling/openapi.yaml — DO NOT EDIT.
 # Regenerate: python3 porting-sdk/scripts/generate_python_rest_types.py
-#
-# One typed CRUD subclass per full-CRUD resource: closed typed create/update params
-# (explicit spec fields) + an ``extras`` escape hatch and a ``**_reserved_kw`` tail for
-# unknown / reserved-word wire fields, bound to the resource's spec types.
+"""Typed ``calling`` REST resources, generated from the OpenAPI spec.
+
+One resource class per spec collection: closed, typed ``create`` / ``update``
+parameters (the explicit spec fields) and typed sub-operation methods, plus an
+``extras`` escape hatch and a ``**_reserved_kw`` tail for unknown or reserved-word
+wire fields.
+"""
+
 from __future__ import annotations
 
 import uuid as _uuid
@@ -33,7 +37,11 @@ if TYPE_CHECKING:
 
 
 class Calling(BaseResource):
-    """Typed resource for ``/calls`` (generated)."""
+    """Typed resource for ``/calls`` (generated).
+
+    Bound to ``/api/calling/calls``; construct it as ``Calling(http)`` with the client's
+    HTTP transport.
+    """
 
     def __init__(self, http: Any) -> None:
         super().__init__(http, "/api/calling/calls")
@@ -67,6 +75,64 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``dial`` command.
+
+        Args:
+            from_: The address that initiated the call. Can be either a E.164 formatted
+                number (`+xxxxxxxxxxx`), or a SIP endpoint (`sip:xxx@yyy.zzz`). Sent as
+                the wire key ``from``.
+            to: The address that received the call. Can be either a E.164 formatted
+                number (`+xxxxxxxxxxx`), or a SIP endpoint (`sip:xxx@yyy.zzz`).
+            caller_id: The number, in E.164 format, or identifier of the caller.
+            fallback_url: The Fallback URL to handle the call. This parameter allows you
+                to specify a backup webhook or different route in your code containing
+                SWML instructions for handling the call.
+            status_url: A URL that will recieve status updates of the current call. Any
+                call events defined in `status_events` will be delivered to the defined
+                URL.
+            status_events: The call events that will be monitored and sent to the
+                `status_url` when active.
+            url_method: The HTTP method to use when requesting the URL.
+            codecs: A list of codecs to use for the call. Can be an array of codec
+                strings or a comma-separated string. Valid codecs are: `PCMU`, `PCMA`,
+                `G722`, `G729`, `OPUS`, `VP8`, `H264`. For PSTN calls, `PCMA` and `PCMU`
+                are recommended as many other codecs are not supported by PSTN gateways.
+                If a SIP URI with included codecs is passed in the `to` field along with
+                this parameter, the SIP URI codecs will be prioritized.
+            to_script: SWML to run on the destination leg, instead of dialing `to`.
+                Either an SWML document (object, or a JSON/YAML string) or an `http(s)`
+                URL that returns SWML. When set, `to` may be omitted.
+            timeout: Time, in seconds, to wait for the call to be answered.
+            max_price_per_minute: The maximum price, in USD, per minute that the call
+                may cost. The call is rejected if the route costs more.
+            send_digits: DTMF digits to send once the call is answered (`0-9`, `A-D`,
+                `*`, `#`, `w` for wait, `,` for pause), at most 98 characters.
+            region: The region, or ordered list of regions, to originate the call from.
+                Values must be regions available to the project; defaults to the
+                project's region preference.
+            username: SIP authentication username, used when the destination is a SIP
+                endpoint.
+            password: SIP authentication password, used when the destination is a SIP
+                endpoint.
+            headers: Custom SIP headers to send on the outbound leg (at most 20).
+            custom_variables: Variables to set on the call, readable from SWML as
+                `${envs.<name>}` (at most 20). Names must be valid SWML variable names
+                and may not start with `signalwire_`, `sw_`, `rtc_` or `internal_`;
+                values are non-empty strings of at most 1024 bytes.
+            url: The URL to handle the call. This parameter allows you to specify a
+                webhook or different route in your code containing SWML instructions for
+                handling the call. Either `url` or `swml` must be included for a new
+                call.
+            swml: Inline SWML object containing SWML instructions for handling the call.
+                Either `url` or `swml` must be included for a new call.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {
@@ -115,6 +181,30 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``update`` command.
+
+        Args:
+            id: The unique identifying ID of a existing call.
+            fallback_url: The Fallback URL to handle the call. This parameter allows you
+                to specify a backup webhook or different route in your code containing
+                SWML instructions for handling the call.
+            status: Either `canceled` (to cancel a not yet connected call) or
+                `completed` (to end a call that is in progress).
+            status_url: A URL to receive call status update callbacks.
+            url: The URL to handle the call. This parameter allows you to specify a
+                webhook or different route in your code containing SWML instructions for
+                handling the call. Either `url` or `swml` must be included for a new
+                call.
+            swml: Inline SWML object containing SWML instructions for handling the call.
+                Either `url` or `swml` must be included for a new call.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {
@@ -146,6 +236,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.end`` command.
+
+        Args:
+            call_id: The unique identifying ID of a existing call.
+            reason: Set the reason why the call was hung up.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"reason": reason}.items() if v is not None
         }
@@ -172,6 +275,22 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.ai_hold`` command.
+
+        Args:
+            call_id: The unique identifying ID of a existing call.
+            prompt: A system message added to the AI conversation before placing the
+                caller on hold. The AI will speak this message to the caller before hold
+                music begins.
+            timeout: The duration to hold the caller in seconds.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {"prompt": prompt, "timeout": timeout}.items()
@@ -199,6 +318,20 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.ai_unhold`` command.
+
+        Args:
+            call_id: The unique identifying ID of a existing call.
+            prompt: A system message added to the AI conversation when taking the caller
+                off hold. The AI will use this context when resuming the conversation.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"prompt": prompt}.items() if v is not None
         }
@@ -227,6 +360,37 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.ai_message`` command.
+
+        Args:
+            call_id: The unique identifying ID of a existing call.
+            global_data: Arbitrary JSON data to merge into the AI session's global data
+                store.
+            message_text: The text content that will be sent to the AI. Required when
+                `reset` is not provided.
+            reset: Parameters for resetting the AI conversation state. When provided,
+                `role` and `message_text` are optional.
+            role: The role that the message is from. Required when `reset` is not
+                provided. Each role type has a different purpose and will influence how
+                the AI will interpret the message.
+                - `system`: Inject instructions or context that modify the AI's behavior
+                  mid-conversation without the caller hearing it. This could change the
+                  AI's personality, add new constraints, provide context about the
+                  conversation, or give the AI information it should know going forward.
+                - `user`: Inject a message as if the caller said it. This would appear
+                  in the conversation history as coming from the caller, and the AI
+                  would respond to it as if the caller just spoke it.
+                - `assistant`: Inject a message as if the AI said it. This would appear
+                  as an AI response in the conversation history. The AI would treat this
+                  as its own previous response when generating future replies.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {
@@ -261,6 +425,20 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.live_transcribe`` command.
+
+        Args:
+            call_id: The unique identifying ID of a existing call.
+            action: The transcription action to perform: start, stop, or summarize.
+            hints: The ``hints`` request field.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"action": action, "hints": hints}.items() if v is not None
         }
@@ -288,6 +466,22 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.live_translate`` command.
+
+        Args:
+            call_id: The unique identifying ID of a existing call.
+            action: The translation action to perform: start, stop, summarize, or
+                inject.
+            status_url: A URL to receive status update callbacks for the translation
+                session.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {"action": action, "status_url": status_url}.items()
@@ -316,6 +510,20 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.transfer`` command.
+
+        Args:
+            call_id: The unique identifying ID of a existing call.
+            dest: The destination to transfer the call to. Can be a SIP URI, phone
+                number, or an inline SWML object.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"dest": dest}.items() if v is not None
         }
@@ -342,6 +550,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.user_event`` command.
+
+        Args:
+            call_id: The unique identifying ID of a existing call.
+            event: Arbitrary JSON event data to fire on the call.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"event": event}.items() if v is not None
         }
@@ -366,6 +587,18 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.disconnect`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {}
         body: dict[str, Any] = {
             "command": "calling.disconnect",
@@ -396,6 +629,28 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.play`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            play: Array of media objects to play.
+            control_id: Unique identifier for this play operation. Generated (a random
+                UUID) when omitted.
+            direction: Which leg of the call to play to.
+            gender: The ``gender`` request field.
+            language: The ``language`` request field.
+            loop: Number of times to loop. 0 means infinite.
+            status_url: Webhook URL for play state events.
+            voice: The ``voice`` request field.
+            volume: Volume adjustment in dB. 0 is default.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {
@@ -435,6 +690,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.play.pause`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the play operation to pause.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -461,6 +729,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.play.resume`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the play operation to resume.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -487,6 +768,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.play.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the play operation to stop.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -514,6 +808,20 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.play.volume`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the play operation.
+            volume: Volume adjustment in dB.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {"control_id": control_id, "volume": volume}.items()
@@ -544,6 +852,24 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.record`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: Unique identifier for this recording. Generated (a random UUID)
+                when omitted.
+            record: What to record.
+            status_url: Webhook URL for recording state events.
+            audio: Sent as ``record.audio`` in the command params; kept for
+                compatibility.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {
@@ -580,6 +906,20 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.record.pause`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the recording to pause.
+            behavior: The ``behavior`` request field.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {"behavior": behavior, "control_id": control_id}.items()
@@ -608,6 +948,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.record.resume`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the recording to resume.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -634,6 +987,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.record.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the recording to stop.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -668,6 +1034,30 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.collect`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            continue_: The ``continue`` request field. Sent as the wire key
+                ``continue``.
+            continuous: Keep collecting after each result. Deprecated.
+            control_id: Unique identifier for this collect operation. Generated (a
+                random UUID) when omitted.
+            digits: DTMF digit collection parameters.
+            initial_timeout: Seconds to wait for first input before timeout.
+            partial_results: Deliver partial recognition results.
+            send_start_of_input: The ``send_start_of_input`` request field.
+            speech: Speech recognition parameters.
+            start_input_timers: The ``start_input_timers`` request field.
+            status_url: The ``status_url`` request field.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {
@@ -708,6 +1098,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.collect.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the collect operation to stop.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -734,6 +1137,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.collect.start_input_timers`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the collect operation.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -763,6 +1179,23 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.detect`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            detect: Detection configuration.
+            control_id: Unique identifier for this detect operation. Generated (a random
+                UUID) when omitted.
+            status_url: The ``status_url`` request field.
+            timeout: Overall timeout in seconds for the detect operation.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {
@@ -797,6 +1230,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.detect.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the detect operation to stop.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -826,6 +1272,23 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.tap`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            device: Target device to send tapped audio to.
+            tap: What to tap.
+            control_id: Unique identifier for this tap operation. Generated (a random
+                UUID) when omitted.
+            status_url: The ``status_url`` request field.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {
@@ -860,6 +1323,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.tap.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the tap operation to stop.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -894,6 +1370,28 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.stream`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            url: WebSocket URL (wss://) to stream audio to.
+            authorization_bearer_token: Bearer token sent in the WebSocket handshake.
+            codec: Audio codec for the stream.
+            control_id: Unique identifier for this stream operation. Generated (a random
+                UUID) when omitted.
+            custom_parameters: Custom key-value pairs sent with the stream.
+            name: The ``name`` request field.
+            status_url: The ``status_url`` request field.
+            status_url_method: The ``status_url_method`` request field.
+            track: Which audio track(s) to stream.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {
@@ -933,6 +1431,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.stream.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the stream to stop.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -957,6 +1468,18 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.denoise`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {}
         body: dict[str, Any] = {
             "command": "calling.denoise",
@@ -977,6 +1500,18 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.denoise.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {}
         body: dict[str, Any] = {
             "command": "calling.denoise.stop",
@@ -999,6 +1534,21 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.transcribe`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: Unique identifier for this transcription. Generated (a random
+                UUID) when omitted.
+            status_url: Webhook URL for transcription results.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {"control_id": control_id, "status_url": status_url}.items()
@@ -1028,6 +1578,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.transcribe.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the transcription to stop.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -1053,6 +1616,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.ai.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the AI session to stop.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -1090,6 +1666,30 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.ai_sidecar`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            lang: The ``lang`` request field.
+            SWAIG: The ``SWAIG`` request field.
+            action: The ``action`` request field.
+            customer_role: The ``customer_role`` request field.
+            direction: The ``direction`` request field.
+            global_data: The ``global_data`` request field.
+            hints: The ``hints`` request field.
+            model: The ``model`` request field.
+            params: The ``params`` request field.
+            permissions: The ``permissions`` request field.
+            prompt: The ``prompt`` request field.
+            url: The ``url`` request field.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         command_params: dict[str, Any] = {
             k: v
             for k, v in {
@@ -1131,6 +1731,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.ai_sidecar.ask`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            text: The ``text`` request field.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"text": text}.items() if v is not None
         }
@@ -1157,6 +1770,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.ai_sidecar.poke`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            text: The ``text`` request field.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"text": text}.items() if v is not None
         }
@@ -1181,6 +1807,18 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.ai_sidecar.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {}
         body: dict[str, Any] = {
             "command": "calling.ai_sidecar.stop",
@@ -1201,6 +1839,18 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.ai_sidecar.status`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {}
         body: dict[str, Any] = {
             "command": "calling.ai_sidecar.status",
@@ -1223,6 +1873,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.send_fax.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the fax send to stop.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -1249,6 +1912,19 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.receive_fax.stop`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            control_id: The control_id of the fax receive to stop.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v for k, v in {"control_id": control_id}.items() if v is not None
         }
@@ -1276,6 +1952,20 @@ class Calling(BaseResource):
         extras: Mapping[str, Any] | None = None,
         request_options: RequestOptions | None = None,
     ) -> CallResponse:
+        """Send the ``calling.refer`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            device: Target device for the REFER.
+            status_url: Webhook URL for REFER state events.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The response varies based on the type of call.
+        """
         params: dict[str, Any] = {
             k: v
             for k, v in {"device": device, "status_url": status_url}.items()

@@ -1,11 +1,14 @@
 # AUTO-GENERATED from porting-sdk/schema.json — DO NOT EDIT.
 # Regenerate: python3 porting-sdk/scripts/generate_python_rest_types.py
-#
-# Typed SWML verb surface: one <Verb>Config TypedDict per verb + a _SwmlVerbs
-# Protocol declaring each verb method (config -> Self). SwmlBuilder installs these
-# verbs dynamically from schema.json at runtime; this static surface lets the type
-# checker SEE them (mirrors the TS SwmlVerbMethods.generated.ts augmentation).
-# STATIC-ONLY: configs are plain dicts at runtime, never validated.
+# (mirrors the TS SwmlVerbMethods.generated.ts augmentation)
+"""Typed SWML verb surface, generated from the SWML document schema.
+
+One ``<Verb>Config`` ``TypedDict`` per verb plus ``_SwmlVerbs``, which declares each
+verb method (``config -> Self``) so type checkers can see the verbs ``SwmlBuilder``
+installs dynamically at runtime. Static-only: configs are plain ``dict``s at runtime,
+never validated.
+"""
+
 from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, Literal, TypeAlias, TypedDict
@@ -41,7 +44,11 @@ class Answer(TypedDict, total=False):
 
 
 class BindDigit(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        bind_digit: Bind DTMF digit actions.
+    """
 
     bind_digit: BindDigitConfig
 
@@ -79,9 +86,14 @@ CallPayPrompts = TypedDict(
     },
     total=False,
 )
-CallPayPrompts.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+CallPayPrompts.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``for`` (``Literal['payment-card-number', 'expiration-date', 'security-code',
+  'postal-code', 'bank-routing-number', 'bank-account-number', 'payment-processing',
+  'payment-completed', 'payment-failed', 'payment-canceled'] | SWMLVar``)
+"""
 
 
 class CallPayPromptsActions(TypedDict, total=False):
@@ -92,7 +104,11 @@ class CallPayPromptsActions(TypedDict, total=False):
 
 
 class ClearDigitBindings(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        clear_digit_bindings: Clear all digit bindings.
+    """
 
     clear_digit_bindings: ClearDigitBindingsConfig
 
@@ -104,7 +120,11 @@ class Cond(TypedDict, total=False):
 
 
 class Connect(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        connect: Dial a SIP URI or phone number.
+    """
 
     connect: ConnectConfig
 
@@ -137,10 +157,14 @@ ConnectDevice = TypedDict(
     },
     total=False,
 )
-ConnectDevice.__doc__ = """Body shape enforced by CHECK_swml_connect_device, swml_schema.c.
+ConnectDevice.__doc__ = """The ``ConnectDevice`` payload.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``from`` (``str | SWMLVar``)
 """
 
 
@@ -167,7 +191,7 @@ class Context(TypedDict, total=False):
     pom: list[PromptPomSection]
     post_prompt: dict[str, Any]
     prompt: str
-    reset: list[Any] | bool | None | float | dict[str, Any] | str
+    reset: list[Any] | bool | float | dict[str, Any] | str | None
     steps: list[Step]
     system_prompt: str
     user_prompt: str
@@ -178,7 +202,7 @@ class Context(TypedDict, total=False):
 class DataMap(TypedDict, total=False):
     """Open shape: extra server keys permitted; not validated at runtime."""
 
-    contexts: list[Any] | bool | None | float | dict[str, Any] | str
+    contexts: list[Any] | bool | float | dict[str, Any] | str | None
     expressions: list[Expression] | Expression
     output: SwaigResponse
     webhooks: list[Webhook] | Webhook
@@ -233,16 +257,20 @@ Expression = TypedDict(
 )
 Expression.__doc__ = """Without one of `expr` / `string` and `output`, a Expression has no effect: it is accepted and ignored, not rejected.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``nomatch-output`` (``SwaigResponse``)
 """
 
 
 class Foreach(TypedDict, total=False):
     """Without `append`, `input_key` and `output_key`, a Foreach has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     append: str
@@ -335,10 +363,19 @@ JsonSchema = TypedDict(
     },
     total=False,
 )
-JsonSchema.__doc__ = """A JSON Schema (draft 2020-12). The value is forwarded verbatim to the receiving model API, which owns this contract; the engine does not inspect it.
+JsonSchema.__doc__ = """A JSON Schema (draft 2020-12).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+The value is forwarded verbatim to the receiving model API, which owns this
+contract; the engine does not inspect it.
+
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``not`` (``JsonSchema | bool``)
+- ``else`` (``JsonSchema | bool``)
+- ``if`` (``JsonSchema | bool``)
 """
 
 
@@ -396,10 +433,18 @@ JsonSchemaUnion = TypedDict(
     },
     total=False,
 )
-JsonSchemaUnion.__doc__ = """A JSON Schema (draft 2020-12) that may also carry `example`, `nullable`, `propertyOrdering`: the value is forwarded verbatim to whichever model API the session resolves to, and those receivers do not accept one vocabulary, so a schema here must be able to express their UNION (vocabulary_union). The engine does not inspect it.
+JsonSchemaUnion.__doc__ = """A JSON Schema (draft 2020-12) that may also carry `example`, `nullable`, `propertyOrdering`: the value is forwarded verbatim to whichever model API the session resolves to, and those receivers do not accept one vocabulary, so a schema here must be able to express their UNION (vocabulary_union).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+The engine does not inspect it.
+
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``not`` (``JsonSchemaUnion | bool``)
+- ``else`` (``JsonSchemaUnion | bool``)
+- ``if`` (``JsonSchemaUnion | bool``)
 """
 
 
@@ -442,8 +487,8 @@ class Prompt(TypedDict, total=False):
 class PromptPomSection(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the object has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -481,13 +526,16 @@ class Request(TypedDict, total=False):
 Return = TypedDict(
     "Return",
     {
-        "return": "dict[str, Any] | list[Any] | bool | None | float | str",
+        "return": "dict[str, Any] | list[Any] | bool | float | str | None",
     },
     total=False,
 )
-Return.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+Return.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``return`` (``dict[str, Any] | list[Any] | bool | float | str | None``)
+"""
 
 
 class Ring(TypedDict, total=False):
@@ -499,8 +547,24 @@ class Ring(TypedDict, total=False):
 class RingbackConfig(TypedDict, total=False):
     """Declared as a named $defs entry so every generator emits a TYPED shape via $ref rather than collapsing an inline object to an untyped map.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        url: URL to play. Required if `urls` is not present. Allowed URLs are:
+            - http:// or https:// - audio file to GET
+            - ring:[duration:]`<country code>` - ring tone to play. For example: ring:us
+              to play single ring or ring:20.0:us to play ring for 20 seconds.
+            - say:`<text to speak>` - Sentence to say
+            - silence: `<duration>` - seconds of silence to play
+        urls: Array of URLs to play. Required if `url` is not present. Allowed URLs are:
+            - http:// or https:// - audio file to GET
+            - ring:[duration:]`<country code>` - ring tone to play. For example: ring:us
+              to play single ring or ring:20.0:us to play ring for 20 seconds.
+            - say:`<text to speak>` - Sentence to say
+            - silence: `<duration>` - seconds of silence to play
+        volume: Volume level for the audio file. Default is `0`. Valid range is -40 to
+            40.
     """
 
     url: str
@@ -539,13 +603,23 @@ class SendFax(TypedDict, total=False):
 
 
 class SendSMS(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        send_sms: Send an outbound SMS or MMS message to a PSTN phone number.
+    """
 
     send_sms: SendSmsConfig
 
 
 class Set(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        set: Set script variables to the specified values. Accepts an object mapping
+            variable names to values. Variables set using set can be removed using
+            unset.
+    """
 
     set: dict[str, Any]
 
@@ -667,8 +741,8 @@ class UserEvent(TypedDict, total=False):
 class Webhook(TypedDict, total=False):
     """Without one of `expressions` / `output` and `url`, a Webhook has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error_keys: list[Any] | str
@@ -679,16 +753,55 @@ class Webhook(TypedDict, total=False):
     input_args_as_params: bool
     method: str
     output: SwaigResponse
-    params: list[Any] | bool | None | float | dict[str, Any] | str
+    params: list[Any] | bool | float | dict[str, Any] | str | None
     require_args: list[Any] | str
     url: str
 
 
 class AiConfig(TypedDict, total=False):
-    """Creates an AI agent that conducts voice conversations using automatic speech recognition (ASR),
+    r"""Creates an AI agent that conducts voice conversations using automatic speech recognition (ASR), large language models (LLMs), and text-to-speech (TTS) synthesis.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The agent processes caller speech in real-time, generates contextually appropriate
+    responses, and can execute custom functions to interact with external systems
+    through SignalWire AI Gateway (SWAIG).
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        SWAIG: An array of JSON objects to create user-defined functions/endpoints that
+            can be executed during the dialogue.
+        engine: The engine to use for the language. For example, 'elevenlabs'.
+        global_data: A key-value object for storing data that persists throughout the AI
+            session. Can be set initially in the SWML script or modified during the
+            conversation using the set_global_data action. The global_data object is
+            accessible everywhere in the AI session: prompts, AI parameters, and SWML
+            returned from SWAIG functions. Access properties using template strings
+            (e.g. \${global_data.property_name}).
+        hints: Hints help the AI agent understand certain words or phrases better. Words
+            that can commonly be misinterpreted can be added to the hints to help the AI
+            speak more accurately.
+        languages: An array of JSON objects defining supported languages in the
+            conversation.
+        params: An object of any necessary parameters for the API call. The key is the
+            parameter name and the value is the parameter value.
+        post_prompt: The final set of instructions and configuration settings to send to
+            the agent.
+        post_prompt_url: The URL to which to send status callbacks and reports.
+            Authentication can also be set in the url in the format of
+            `username:password@url`.
+        prompt: Defines the AI agent's personality, goals, behaviors, and instructions
+            for handling conversations. The prompt establishes how the agent should
+            interact with callers, what information it should gather, and how it should
+            respond to various scenarios. It is recommended to write prompts using
+            markdown formatting.
+        pronounce: An array of JSON objects to clarify the AI's pronunciation of words
+            or expressions.
+        voice: Voice to use for the language. String format: `<engine id>.<voice id>`.
+            Select engine from `gcloud`, `polly`, `amazon`, `azure`, `openai`,
+            `elevenlabs`, `cartesia`, `deepgram`, `rime`, `inworld`, `minimax`,
+            `groq-tts`, `mistral`, `grok`, `smallest`, `fish`, or `speechify`. For
+            example, `gcloud.fr-FR-Neural2-B`.
     """
 
     SWAIG: list[AiSWAIGItem] | AiSWAIG
@@ -711,8 +824,8 @@ class AiConfig(TypedDict, total=False):
 class AiSWAIGItem(TypedDict, total=False):
     """Without one of `data_map` / `web_hook_url`, one of `description` / `purpose` and `function`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str
@@ -768,8 +881,8 @@ class AiSWAIGDefaults(TypedDict, total=False):
 class AiSWAIGFunctionsItem(TypedDict, total=False):
     """Without one of `data_map` / `web_hook_url`, one of `description` / `purpose` and `function`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str
@@ -802,8 +915,8 @@ class AiSWAIGFunctionsItemFillers(TypedDict, total=False):
 class AiSWAIGHooksItem(TypedDict, total=False):
     """Without one of `data_map` / `web_hook_url`, one of `description` / `purpose` and `function`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str
@@ -836,8 +949,8 @@ class AiSWAIGHooksItemFillers(TypedDict, total=False):
 class AiSWAIGIncludesItem(TypedDict, total=False):
     """Without `functions` and `url`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     auth_password: str
@@ -945,8 +1058,8 @@ class AiHintsItem(TypedDict, total=False):
 class AiLanguagesItem(TypedDict, total=False):
     """Without one of `code` / `listen_language`, `name` and `voice`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     auto_emotion: bool | str
@@ -1016,10 +1129,17 @@ class AiMultilingualTurnFillers(TypedDict, total=False):
 
 
 class AiParams(TypedDict, total=False):
-    """An object of any necessary parameters for the API call. The key is the parameter name and the value is the parameter value.
+    """An object of any necessary parameters for the API call.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The key is the parameter name and the value is the parameter value.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        inner_dialog_prompt: The default applies only when `enable_inner_dialog` /
+            `inner_dialog_scorecard` enables it; otherwise the value stays unset.
+        languages_enabled: Deprecated.
     """
 
     acknowledge_interruptions: int | str | bool
@@ -1279,8 +1399,8 @@ class AiParamsToolResultDistill(TypedDict, total=False):
 class AiPostPrompt(TypedDict, total=False):
     """The final set of instructions and configuration settings to send to the agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     frequency_penalty: Any
@@ -1299,8 +1419,8 @@ class AiPostPrompt(TypedDict, total=False):
 class AiPostPromptPomItem(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -1314,8 +1434,12 @@ class AiPostPromptPomItem(TypedDict, total=False):
 class AiPrompt(TypedDict, total=False):
     """Defines the AI agent's personality, goals, behaviors, and instructions for handling conversations.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The prompt establishes how the agent should interact with callers, what information
+    it should gather, and how it should respond to various scenarios. It is recommended
+    to write prompts using markdown formatting.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     contexts: dict[str, Context]
@@ -1336,8 +1460,8 @@ class AiPrompt(TypedDict, total=False):
 class AiPromptPomItem(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -1359,16 +1483,54 @@ AiPronounceItem = TypedDict(
 )
 AiPronounceItem.__doc__ = """Without `replace` and `with`, the element has no effect: it is accepted and ignored, not rejected.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``with`` (``str``)
 """
 
 
 class AiSidecarConfig(TypedDict, total=False):
     """Start ai_sidecar mode — live_transcribe with an LLM/SWAIG/MCP loop on top.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Without `lang`, the operation has no effect: it is accepted and ignored, not
+    rejected.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        SWAIG: SWAIG functions and MCP servers available to the sidecar.
+        action: Summarize the conversation instead of starting a sidecar. When you
+            include `action.summarize`, the request generates a one-off summary and
+            returns rather than attaching a sidecar.
+        customer_role: Which leg is the customer, used as the turn-end trigger source.
+            **Default:** `remote-caller`.
+        direction: The call legs to observe. Both legs are required — a single-leg value
+            is rejected. When omitted, both legs are observed. **Default:** both legs
+            (`remote-caller` and `local-caller`).
+        global_data: A key-value object of data that is available throughout the sidecar
+            session. You can reference it in the prompt with variable expansion, and it
+            is included in the requests sent to your tools. It also persists across
+            sessions on the same call leg.
+        hints: Hints that improve speech recognition of specific terms, such as product
+            names, competitor names, jargon, or customer names. Strongly recommended.
+        lang: The conversation language as a single BCP-47 tag. Sets the speech
+            recognition language and is shared with the model as a hint.
+        model: The model used for the sidecar's advice and its end-of-call summaries.
+            Suggested values: `gpt-4o-mini`, `gpt-4.1-mini`, `gpt-4.1-nano`.
+            **Default:** `gpt-4o-mini`.
+        params: Tuning options for the sidecar.
+        permissions: SWAIG permission overrides. Defaults to all permissions enabled.
+        prompt: The prompt used to write the summary. May be given as a string, or as an
+            object with a `file` key naming a file to read it from. Defaults to `Be
+            helpful.`
+        url: The webhook URL the sidecar POSTs its callbacks to. Receives both
+            transcription events and sidecar callbacks. When unset, callbacks are
+            published only on the relay topic and no webhook POST is made. Basic auth
+            can be embedded in the URL in the format `username:password@url`.
     """
 
     SWAIG: AiSidecarSWAIG | SWMLVar
@@ -1405,8 +1567,8 @@ class AiSidecarSWAIGDefaults(TypedDict, total=False):
 class AiSidecarSWAIGFunctionsItem(TypedDict, total=False):
     """Without `function`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str | SWMLVar
@@ -1459,10 +1621,29 @@ class AiSidecarPrompt(TypedDict, total=False):
 
 
 class AmazonBedrockConfig(TypedDict, total=False):
-    """Creates a new Bedrock AI Agent
+    """Creates a new Bedrock AI Agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        SWAIG: An object holding the user-defined functions/endpoints that can be
+            executed during the dialogue. The engine reads two keys off it: `functions`,
+            the array of function definitions, and `defaults`, an object of settings
+            applied to each of them.
+        global_data: A powerful and flexible environmental variable which can accept
+            arbitrary data that is set initially in the SWML script or from the SWML
+            `set_global_data` action. This data can be referenced `globally`. All
+            contained information can be accessed and expanded within the prompt - for
+            example, by using a template string.
+        params: A JSON object containing parameters as key-value pairs.
+        post_prompt: The final set of instructions and configuration settings to send to
+            the agent.
+        post_prompt_url: The URL to which to send status callbacks and reports.
+            Authentication can also be set in the url in the format of
+            `username:password@url`.
+        prompt: Establishes the initial set of instructions and settings to configure
+            the agent.
     """
 
     SWAIG: AmazonBedrockSWAIG
@@ -1480,10 +1661,13 @@ class AmazonBedrockConfig(TypedDict, total=False):
 
 
 class AmazonBedrockSWAIG(TypedDict, total=False):
-    """An object holding the user-defined functions/endpoints that can be executed during the dialogue. The engine reads two keys off it: `functions`, the array of function definitions, and `defaults`, an object of settings applied to each of them.
+    """An object holding the user-defined functions/endpoints that can be executed during the dialogue.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The engine reads two keys off it: `functions`, the array of function definitions,
+    and `defaults`, an object of settings applied to each of them.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     defaults: AmazonBedrockSWAIGDefaults
@@ -1499,8 +1683,8 @@ class AmazonBedrockSWAIGDefaults(TypedDict, total=False):
 class AmazonBedrockSWAIGFunctionsItem(TypedDict, total=False):
     """Without `description` and `function`, `SWAIG` (checked only where amazon_bedrock discards the result) has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str
@@ -1522,8 +1706,16 @@ class AmazonBedrockGreetingPrompt(TypedDict, total=False):
 class AmazonBedrockParams(TypedDict, total=False):
     """A JSON object containing parameters as key-value pairs.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        attention_timeout: Effective range 1000..60000 (0 is also accepted). A value
+            outside it is ignored by the engine rather than rejected.
+        hard_stop_prompt: The default applies only when `hard_stop_time` enables it;
+            otherwise the value stays unset.
+        inactivity_timeout: Effective range 10000..3600000 (0 is also accepted). A value
+            outside it is ignored by the engine rather than rejected.
     """
 
     attention_timeout: float | str
@@ -1540,8 +1732,8 @@ class AmazonBedrockParams(TypedDict, total=False):
 class AmazonBedrockPostPrompt(TypedDict, total=False):
     """The final set of instructions and configuration settings to send to the agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     pom: list[AmazonBedrockPostPromptPomItem]
@@ -1551,8 +1743,8 @@ class AmazonBedrockPostPrompt(TypedDict, total=False):
 class AmazonBedrockPostPromptPomItem(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -1566,8 +1758,8 @@ class AmazonBedrockPostPromptPomItem(TypedDict, total=False):
 class AmazonBedrockPrompt(TypedDict, total=False):
     """Establishes the initial set of instructions and settings to configure the agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     pom: list[AmazonBedrockPromptPomItem]
@@ -1580,8 +1772,8 @@ class AmazonBedrockPrompt(TypedDict, total=False):
 class AmazonBedrockPromptPomItem(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -1595,8 +1787,16 @@ class AmazonBedrockPromptPomItem(TypedDict, total=False):
 class AnswerConfig(TypedDict, total=False):
     """Answer incoming call and set an optional maximum duration.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        codecs: Comma-separated string of codecs to offer. Valid codecs are: PCMU, PCMA,
+            G722, G729, AMR-WB, OPUS, VP8, H264.
+        max_duration: Maximum duration in seconds for the call. Defaults to `14400`
+            seconds (4 hours).
+        password: Password to use for SIP authentication.
+        username: Username to use for SIP authentication.
     """
 
     codecs: (
@@ -1612,8 +1812,8 @@ class AnswerConfig(TypedDict, total=False):
 class BindDigitConfig(TypedDict, total=False):
     """Bind DTMF digit actions.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     digits: str
@@ -1626,8 +1826,8 @@ class BindDigitConfig(TypedDict, total=False):
 class ClearDigitBindingsConfig(TypedDict, total=False):
     """Clear all digit bindings.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     realm: str
@@ -1642,9 +1842,12 @@ CondItem = TypedDict(
     },
     total=False,
 )
-CondItem.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+CondItem.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``else`` (``list[SWMLMethod]``)
+"""
 
 
 ConnectConfig = TypedDict(
@@ -1686,8 +1889,81 @@ ConnectConfig = TypedDict(
 )
 ConnectConfig.__doc__ = """Dial a SIP URI or phone number.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``from`` (``str | SWMLVar``): The caller ID to use when dialing the number.
+
+Attributes:
+    answer_on_bridge: Delay answer until the B-leg answers. Default is `false`.
+    call_state_events: An array of call state event names to be notified about.
+        Allowed event names are:
+        - `created`
+        - `ringing`
+        - `answered`
+        - `ended`
+    call_state_url: Webhook URL to send call status change notifications to.
+        Authentication can also be set in the URL in the format of
+        `username:password@url`.
+    codecs: Comma-separated string of codecs to offer. It has no effect on calls to
+        phone numbers. Based on SignalWire settings.
+    confirm: Confirmation to execute when the call is connected. Can be either:
+        - A URL (string) that returns a SWML document
+        - An array of SWML methods to execute inline
+    confirm_timeout: The amount of time, in seconds, to wait for the `confirm` URL
+        to return a response
+    encryption: Encryption setting to use. **Possible values:** `mandatory`,
+        `optional`, `forbidden`
+    from_name: The caller ID name shown to the person you're calling, displayed
+        alongside the `from` number (sometimes called CNAM). Applies to SIP calls
+        only — it has no effect on calls to phone numbers. When set at the top
+        level, every destination in a `serial`, `parallel`, or `serial_parallel`
+        group uses this name, unless that destination sets its own `from_name`.
+    headers: Custom SIP headers to add to INVITE. It Has no effect on calls to phone
+        numbers.
+    max_duration: Maximum duration, in seconds, allowed for the call. Default is
+        `14400` seconds.
+    parallel: Array of destination objects to dial simultaneously. All destinations
+        ring at the same time — the first to answer is bridged and the remaining
+        calls are cancelled.
+    password: SIP password to use for authentication when dialing a SIP URI. Has no
+        effect on calls to phone numbers.
+    result: Action to take based on the result of the call. This will run once the
+        peer leg of the call has ended. Will use the switch method when the
+        return_value is an object, and will use the cond method when the
+        return_value is an array.
+    ringback: Ringback to play while the call is connecting: a URL, a list of URLs,
+        or a play object (`url` / `urls` / `volume`). `false` turns the generated
+        ringback off and passes the far end's early media through. If not specified,
+        plays audio from the provider.
+    serial: Array of destination objects to dial in order. Each destination is tried
+        sequentially — if the current destination does not answer, the next one in
+        the array is attempted.
+    serial_parallel: Two-dimensional array combining serial and parallel strategies.
+        The outer array is the **serial** dimension — each element is a group tried
+        in order. Each inner array is the **parallel** dimension — all destinations
+        in that group are dialed simultaneously. If no destination in the current
+        group answers, the next group is attempted.
+    session_timeout: Time, in seconds, to set the SIP `Session-Expires` header in
+        INVITE. Must be a positive, non-zero number. It has no effect on calls to
+        phone numbers. Based on SignalWire settings.
+    status_url: HTTP or HTTPS URL to deliver connect status events. These events
+        report the overall status of the connect operation (connecting, connected,
+        failed, disconnected) via a `calling.call.connect` event.
+    timeout: Time, in seconds, to wait for the call to be answered. Default is 60
+        seconds.
+    to: Destination to dial. Can be:
+        - Phone number in E.164 format (e.g., "+15552345678")
+        - SIP URI (e.g., "sip:alice@example.com")
+        - Resource Address (e.g., "/public/test_room")
+        - Queue (e.g., "queue:support")
+        - WebSocket stream (e.g., "stream:wss://example.com/audio")
+    username: SIP username to use for authentication when dialing a SIP URI. Has no
+        effect on calls to phone numbers.
+    webrtc_media: If true, WebRTC media is offered to the SIP endpoint. It has no
+        effect on calls to phone numbers. Default is `false`.
 """
 
 
@@ -1707,16 +1983,28 @@ ConnectResultItem = TypedDict(
     },
     total=False,
 )
-ConnectResultItem.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+ConnectResultItem.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``else`` (``list[SWMLMethod]``)
+"""
 
 
 class ConnectResult(TypedDict, total=False):
     """Execute different instructions based on a variable's value.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        default: Array of SWML methods to execute if no `case` matches. If omitted and
+            no case matches, execution stops with an error.
+        case: Map of values to arrays of SWML methods to execute. The key is the value
+            to compare against `variable` (after applying `transform`); the value is the
+            array of methods to run on match.
+        variable: Variable path to match. Specified without the `%{}` wrapper (e.g.
+            `message.body`).
     """
 
     default: list[SWMLMethod] | ConnectResultDefault
@@ -1748,8 +2036,33 @@ class ConnectDeviceConfirm(TypedDict, total=False):
 class DetectMachineConfig(TypedDict, total=False):
     """A detection method that combines AMD (Answering Machine Detection) and fax detection.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Detect whether the user on the other end of the call is a machine (fax, voicemail,
+    etc.) or a human. The detection result(s) will be sent to the specified status_url
+    as a POST request and will also be saved in the detect_result variable.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        detect_message_end: If `true`, stops detection on beep / end of voicemail
+            greeting. Default `false`.
+        detectors: Comma-separated string of detectors to enable. Valid values: `amd`,
+            `fax`.
+        end_silence_timeout: How long to wait for voice to finish. Default `1.0`.
+        initial_timeout: How long to wait for initial voice before giving up. Default
+            `4.5`.
+        machine_ready_timeout: How long to wait for voice to finish before firing READY
+            event. Default is `end_silence_timeout`.
+        machine_voice_threshold: The number of seconds of ongoing voice activity
+            required to classify as MACHINE. Default `1.25`.
+        machine_words_threshold: The minimum number of words that must be detected in a
+            single utterance before classifying the call as MACHINE. Default `6`.
+        status_url: The http(s) URL to deliver detector events to.
+        timeout: The max time to run detector. Default `30.0` seconds.
+        tone: The tone to detect, will only receive remote side tone. Default `CED`.
+        wait: If false, the detector will run asynchronously and status_url must be set.
+            If true, the detector will wait for detection to complete before moving to
+            the next SWML instruction. Default is `true`.
     """
 
     detect_message_end: bool | SWMLVar
@@ -1768,8 +2081,8 @@ class DetectMachineConfig(TypedDict, total=False):
 class EchoConfig(TypedDict, total=False):
     """Echo audio back to the caller.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     timeout: int | SWMLVar
@@ -1778,8 +2091,22 @@ class EchoConfig(TypedDict, total=False):
 class EnterQueueConfig(TypedDict, total=False):
     """Place the current call in a named queue where it will wait to be connected to an available agent or resource.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    While waiting, callers will hear music or custom audio. When an agent connects to
+    the queue (using the connect method), the caller and agent are bridged together.
+    After the bridge completes, execution continues with the SWML script specified in
+    transfer_after_bridge.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        queue_name: Name of the queue to enter. If a queue with this name does not
+            exist, it will be automatically created.
+        status_url: HTTP or HTTPS URL to deliver queue status events. Default not set
+        wait_time: Maximum time in seconds to wait in the queue before timeout. Default
+            `180`
+        wait_url: URL for media to play while waiting in the queue. Default hold music
+            will be played if not set
     """
 
     execute_after_queue: str | SWMLVar
@@ -1793,8 +2120,24 @@ class EnterQueueConfig(TypedDict, total=False):
 class ExecuteConfig(TypedDict, total=False):
     """Execute a specified section or URL as a subroutine, and upon completion, return to the current document.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Use the return statement to pass any return values or objects back to the current
+    document.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        dest: Name of the section to execute. Must reference a section in the current
+            document.
+        meta: User-defined metadata, ignored by SignalWire
+        on_return: The list of SWML instructions to be executed when the executed
+            section or URL returns
+        params: Parameters accessible as `params.*` in the called section. Replaces
+            (does not merge with) any outer `params` from the caller.
+        result: Action to take based on the result of the call. This will run once the
+            peer leg of the call has ended. Will use the switch method when the
+            return_value is an object, and will use the cond method when the
+            return_value is an array.
     """
 
     dest: str | SWMLVar
@@ -1820,16 +2163,28 @@ ExecuteResultItem = TypedDict(
     },
     total=False,
 )
-ExecuteResultItem.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+ExecuteResultItem.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``else`` (``list[SWMLMethod]``)
+"""
 
 
 class ExecuteResult(TypedDict, total=False):
     """Execute different instructions based on a variable's value.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        default: Array of SWML methods to execute if no `case` matches. If omitted and
+            no case matches, execution stops with an error.
+        case: Map of values to arrays of SWML methods to execute. The key is the value
+            to compare against `variable` (after applying `transform`); the value is the
+            array of methods to run on match.
+        variable: Variable path to match. Specified without the `%{}` wrapper (e.g.
+            `message.body`).
     """
 
     default: list[SWMLMethod] | ExecuteResultDefault
@@ -1854,8 +2209,8 @@ class ExecuteResultCaseValue(TypedDict, total=False):
 class ExecuteRpcConfig(TypedDict, total=False):
     """Execute a remote procedure call.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str | SWMLVar
@@ -1867,8 +2222,22 @@ class ExecuteRpcConfig(TypedDict, total=False):
 class GotoConfig(TypedDict, total=False):
     """Jump to a label, optionally based on a condition.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The label is looked up in the current section first and then in each enclosing
+    block, so a `goto` inside `switch`, `cond` or `execute.on_return` can target a label
+    in the section that contains it. A section run with `execute` cannot jump back into
+    its caller.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        label: Label to jump to. Must reference a `label` step in the current section or
+            in a section that encloses it.
+        max: Maximum number of times this `goto` can jump to its label. Once the limit
+            is reached, the section ends without running any further steps.
+        when: A JavaScript condition that determines whether to perform the jump. If the
+            condition evaluates to true, the jump is executed. If omitted, the jump is
+            unconditional.
     """
 
     label: str | SWMLVar
@@ -1879,8 +2248,11 @@ class GotoConfig(TypedDict, total=False):
 class HangupConfig(TypedDict, total=False):
     """End the call with an optional reason.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        reason: The reason for hanging up the call.
     """
 
     reason: (
@@ -1889,10 +2261,67 @@ class HangupConfig(TypedDict, total=False):
 
 
 class JoinConferenceConfig(TypedDict, total=False):
-    """Join an ad-hoc audio conference.
+    r"""Join an ad-hoc audio conference.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    This method allows you to connect the current call to a named conference where
+    multiple participants can communicate simultaneously.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        beep: Sets the behavior of the beep sound when joining or leaving the
+            conference. Default `\"true\"`.
+        coach: Coach accepts a call SID of a call that is currently connected to an
+            in-progress conference. Specifying a call SID that does not exist or is no
+            longer connected will result in a failure.
+        end_on_exit: Ends the conference when the main participant leaves. This means
+            the end action will not wait on more participants to leave before ending.
+            Default `false`.
+        max_participants: The maximum number of participants allowed in the conference.
+            If the limit is reached, new participants will not be able to join. Default
+            `100000`.
+        muted: Whether to join the conference in a muted state. If set to `true`, the
+            participant will be muted upon joining. Default `false`.
+        name: A friendly name to identify the stream at the WebSocket endpoint. Default
+            not set
+        record: Enables or disables recording of the conference. Default
+            `\"do-not-record\"`.
+        recording_status_callback: The URL to which recording status events will be
+            sent. This URL must be publicly accessible and able to handle HTTP requests.
+            Default not set
+        recording_status_callback_event: Space-separated list of one or more events to
+            send to the recording status callback URL. Possible values: `in-progress`,
+            `completed`, `absent`. Default not set
+        recording_status_callback_event_type: The content type used when sending
+            recording status events to the recording status callback URL. Defaults to
+            `relay`. An unlisted value is rejected rather than falling back to the
+            default.
+        recording_status_callback_method: The HTTP method to use when sending recording
+            status events to the recording status callback URL. Default `\"POST\"`.
+        region: Specifies the geographical region where the conference will be hosted.
+            Default not set
+        start_on_enter: Starts the conference when the main participant joins. This
+            means the start action will not wait on more participants to join before
+            starting. Default `true`.
+        status_callback: The URL to which status events will be sent. This URL must be
+            publicly accessible and able to handle HTTP requests. Default not set
+        status_callback_event: Space-separated list of one or more events to send to the
+            status callback URL. Possible values: `start`, `end`, `join`, `leave`,
+            `mute`, `hold`, `modify`, `speaker`, `announcement`. Default not set
+        status_callback_event_type: The content type used when sending status events to
+            the status callback URL. Default not set
+        status_callback_method: The HTTP method to use when sending status events to the
+            status callback URL. Default `\"POST\"`.
+        stream: Attach a bidirectional WebSocket stream to the conference. Conference
+            audio is streamed to the `url`, enabling real-time audio processing,
+            transcription, or AI agents that listen to the conference. Uses the same
+            stream schema as the `stream` device type in `connect`.
+        trim: If set to `trim-silence`, it will remove silence from the start of the
+            recording. If set to `do-not-trim`, it will keep the silence. Default
+            `\"trim-silence\"`.
+        wait_url: A URL that will play media when the conference is put on hold. Default
+            hold music will be played if not set
     """
 
     beep: Literal["true", "false", "onEnter", "onExit"] | SWMLVar
@@ -1932,10 +2361,16 @@ class JoinConferenceMeta(TypedDict, total=False):
 
 
 class JoinRoomConfig(TypedDict, total=False):
-    """Join a RELAY room. If the room doesn't exist, it creates a new room.
+    """Join a RELAY room.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    If the room doesn't exist, it creates a new room.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        name: Name of the room to join. Allowed characters: A-Z, a-z, 0-9, underscore,
+            and hyphen.
     """
 
     name: str | SWMLVar
@@ -1944,18 +2379,28 @@ class JoinRoomConfig(TypedDict, total=False):
 class LabelConfig(TypedDict, total=False):
     """Mark any point of the SWML section with a label so that goto can jump to it.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        label: Mark any point of the SWML section with a label so that `goto` can jump
+            to it. Must be unique within the section.
     """
 
     label: str
 
 
 class LiveTranscribeConfig(TypedDict, total=False):
-    """Start live transcription of the call. The transcription will be sent to the specified webhook URL.
+    """Start live transcription of the call.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The transcription will be sent to the specified webhook URL. Without `action`, the
+    operation has no effect: it is accepted and ignored, not rejected.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        action: The action to perform during live transcription.
     """
 
     action: str | LiveTranscribeAction | SWMLVar
@@ -1973,8 +2418,8 @@ class LiveTranscribeAction(TypedDict, total=False):
 class LiveTranscribeActionStart(TypedDict, total=False):
     """Without `direction` and `lang`, `action` (checked only where live_transcribe discards the result) has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     ai_summary: bool | SWMLVar
@@ -2013,10 +2458,16 @@ class LiveTranscribeHintsItem(TypedDict, total=False):
 
 
 class LiveTranslateConfig(TypedDict, total=False):
-    """Start live translation of the call. The translation will be sent to the specified webhook URL.
+    """Start live translation of the call.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The translation will be sent to the specified webhook URL. Without `action`, the
+    operation has no effect: it is accepted and ignored, not rejected.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        action: The action to perform during live translation.
     """
 
     action: str | LiveTranslateAction | SWMLVar
@@ -2034,8 +2485,8 @@ class LiveTranslateAction(TypedDict, total=False):
 class LiveTranslateActionInject(TypedDict, total=False):
     """Without `direction` and `message`, `action` (checked only where live_translate discards the result) has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     direction: str | SWMLVar
@@ -2045,8 +2496,8 @@ class LiveTranslateActionInject(TypedDict, total=False):
 class LiveTranslateActionStart(TypedDict, total=False):
     """Without `direction`, `from_lang` and `to_lang`, `action` (checked only where live_translate discards the result) has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     ai_summary: bool | SWMLVar
@@ -2083,10 +2534,71 @@ class LiveTranslateActionSummarize(TypedDict, total=False):
 
 
 class PayConfig(TypedDict, total=False):
-    """Enables secure payment processing during voice calls. When implemented, it manages the entire payment flow
+    """Enables secure payment processing during voice calls.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    When implemented, it manages the entire payment flow including data collection,
+    validation, and processing through your configured payment gateway.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        description: Custom description of the payment provided in the request.
+        charge_amount: The amount to charge against payment method passed in the
+            request. `Float` value with no currency prefix passed as string.
+        currency: Uses the ISO 4217 currency code of the charge amount.
+        input: The method of how to collect the payment details. Currently only `dtmf`
+            mode is supported.
+        language: Language to use for prompts being played to the caller by the `pay`
+            method.
+        max_attempts: Number of times the `pay` method will retry to collect payment
+            details.
+        min_postal_code_length: The minimum length of the postal code the user must
+            enter.
+        parameters: Array of parameter objects to pass to your payment processor. The
+            parameters are user-defined key-value pairs.
+        payment_connector_url: The URL to make POST requests with all the gathered
+            payment details. This URL is used to process the final payment transaction
+            and return the results through the response.
+
+            Visit [pay
+            documentation](https://signalwire.com/docs/swml/reference/pay#payment_connector_url)
+            for more important information.
+        payment_method: Indicates the payment method which is going to be used in this
+            payment request, `credit-card` or `ach-debit`. Default is `credit-card`.
+        postal_code: Takes `true`, `false` or real postalcode (if it's known beforehand)
+            to let pay method know whether to prompt for postal code. Default is `true`.
+        prompts: Array of prompt objects for customizing the audio prompts during
+            different stages of the payment process.
+        security_code: Takes true or false to let pay method know whether to prompt for
+            security code.
+        status_url: The URL to send requests for each status change during the payment
+            process.
+
+            Visit [pay
+            documentation](https://signalwire.com/docs/swml/reference/pay#status_url-request-body)
+            for more important information.
+        timeout: Limit in seconds that pay method waits for the caller to press another
+            digit before moving on to validate the digits captured.
+        token_type: Whether the payment is a one off payment or re-occurring.
+
+            Allowed values:
+            - `one-time`
+            - `reusable`
+        valid_card_types: List of payment cards allowed to use in the requested payment
+            process separated by space.
+
+            Allowed values:
+            - `visa`
+            - `mastercard`
+            - `amex`
+            - `maestro`
+            - `discover`
+            - `jcb`
+            - `diners-club`
+        voice: Text-to-speech voice to use. Please refer to [TTS
+            documentation](https://signalwire.com/docs/platform/voice/tts) for more
+            information.
     """
 
     description: str | SWMLVar
@@ -2117,8 +2629,31 @@ class PayConfig(TypedDict, total=False):
 class PlayConfig(TypedDict, total=False):
     """Play file(s), ringtones, speech or silence.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        auto_answer: If `true`, the call will automatically answer as the sound is
+            playing. If `false`, you will start playing the audio during early media.
+            Default `true`.
+        say_gender: Gender to use for the text to speech.
+        say_language: The language to use for the text to speech.
+        say_voice: The voice to use for the text to speech.
+        status_url: http or https URL to deliver play status events
+        url: URL to play. Required if `urls` is not present. Allowed URLs are:
+            - http:// or https:// - audio file to GET
+            - ring:[duration:]`<country code>` - ring tone to play. For example: ring:us
+              to play single ring or ring:20.0:us to play ring for 20 seconds.
+            - say:`<text to speak>` - Sentence to say
+            - silence: `<duration>` - seconds of silence to play
+        urls: Array of URLs to play. Required if `url` is not present. Allowed URLs are:
+            - http:// or https:// - audio file to GET
+            - ring:[duration:]`<country code>` - ring tone to play. For example: ring:us
+              to play single ring or ring:20.0:us to play ring for 20 seconds.
+            - say:`<text to speak>` - Sentence to say
+            - silence: `<duration>` - seconds of silence to play
+        volume: Volume level for the audio file. Default is `0`. Valid range is -40 to
+            40.
     """
 
     auto_answer: bool | str | SWMLVar
@@ -2133,10 +2668,41 @@ class PlayConfig(TypedDict, total=False):
 
 
 class PromptConfig(TypedDict, total=False):
-    """Play a prompt and wait for input. The input can be received either as digits from the keypad,
+    """Play a prompt and wait for input.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The input can be received either as digits from the keypad, or from speech, or both
+    depending on what parameters are set. By default, only digit input is enabled. To
+    enable speech input, set at least one speech parameter. To enable both digit and
+    speech input, set at least one parameter for each.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        digit_timeout: Time in seconds to wait for next digit. Default is `5.0` seconds.
+        initial_timeout: Time in seconds to wait for start of input. Default is `5.0`
+            seconds.
+        max_digits: Number of digits to collect. Default is `1`.
+        play: URL or array of URLs to play. Allowed URLs are:
+            http:// or https:// - audio file to GET
+            ring:[duration:]`<country code>` - ring tone to play. For example: ring:us
+              to play single ring or ring:20.0:us to play ring for 20 seconds.
+            say:`<text to speak>` - Sentence to say
+            silence: `<duration>` - seconds of silence to play
+        say_gender: The gender to use for the text to speech.
+        say_language: The language to use for the text to speech.
+        say_voice: The voice to use for the text to speech.
+        speech_end_timeout: Time in seconds to wait for end of speech utterance.
+        speech_engine: The engine that is selected for speech recognition. The engine
+            must support the specified language. [Deepgram|Google| etc...] Default is
+            not set (SignalWire picks the engine).
+        speech_hints: Expected words or phrases to help the speech recognition.
+        speech_language: Language to detect speech in.
+        speech_timeout: Max time in seconds to wait for speech result.
+        status_url: http or https URL to deliver prompt status events
+        terminators: Digits that terminate digit collection. Default is not set.
+        volume: Volume level for the audio file. Default is `0`. Valid range is -40 to
+            40.
     """
 
     digit_timeout: float | SWMLVar
@@ -2160,18 +2726,44 @@ class PromptConfig(TypedDict, total=False):
 class ReceiveFaxConfig(TypedDict, total=False):
     """Receive a fax being delivered to this call.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        status_url: http or https URL to deliver receive_fax status events
     """
 
     status_url: str | SWMLVar
 
 
 class RecordConfig(TypedDict, total=False):
-    """Record the call audio in the foreground, pausing further SWML execution until recording ends.
+    r"""Record the call audio in the foreground, pausing further SWML execution until recording ends.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Use this, for example, to record voicemails. To record calls in the background in a
+    non-blocking fashion, use the record_call method.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        format: The format to record in. Can be `wav`, `mp3`, or `mp4`. Default is
+            `"wav"`.
+        beep: Play a beep before recording. Default is `false`.
+        direction: Direction of the audio to record: "speak" for what party says,
+            "listen" for what party hears, "both" for what the party hears and says.
+            Default is `"speak"`.
+        end_silence_timeout: Time in seconds to wait in silence before ending the
+            recording. Default is `5.0` seconds.
+        initial_timeout: Time in seconds to wait for the start of speech. Default is
+            `4.0` seconds.
+        input_sensitivity: How sensitive the recording voice activity detector is to
+            background noise. A larger value is more sensitive. Allowed values from 0.0
+            to 100.0. Default is `44.0`.
+        max_length: Maximum length of the recording in seconds.
+        status_url: URL to send recording status events to.
+        stereo: If true, record in stereo. Default is `false`.
+        terminators: String of digits that will stop the recording when pressed. Default
+            is `\"#\"`.
     """
 
     format: Literal["wav", "mp3", "mp4"] | SWMLVar
@@ -2187,10 +2779,37 @@ class RecordConfig(TypedDict, total=False):
 
 
 class RecordCallConfig(TypedDict, total=False):
-    """Record call in the background.
+    r"""Record call in the background.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Unlike the record method, the record_call method will start the recording and
+    continue executing the SWML script while allowing the recording to happen in the
+    background. To stop call recordings started with record_call, use the
+    stop_record_call method.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        format: The format to record in. It can be `wav`, `mp3`, or `mp4`. Default is
+            `"wav"`.
+        beep: Play a beep before recording. Default is `false`.
+        control_id: Identifier for this recording, to use with `stop_record_call`.
+        direction: Direction of the audio to record: "speak" for what party says,
+            "listen" for what party hears, "both" for what the party hears and says.
+            Default is `"both"`.
+        end_silence_timeout: Time in seconds to wait in silence before ending the
+            recording. Must be at least `1`; `0` and fractional values below `1` are
+            rejected.
+        initial_timeout: Time in seconds to wait for the start of speech. Must be at
+            least `1`; `0` and fractional values below `1` are rejected.
+        input_sensitivity: How sensitive the recording voice activity detector is to
+            background noise. A larger value is more sensitive. Allowed values from 0.0
+            to 100.0. Default is `44.0`.
+        max_length: Maximum length of the recording in seconds.
+        status_url: http or https URL to deliver record_call status events
+        stereo: If `true`, record in stereo. Default is `false`.
+        terminators: String of digits that will stop the recording when pressed. Default
+            is `\"\"` (empty).
     """
 
     format: Literal["wav", "mp3", "mp4"] | SWMLVar
@@ -2209,8 +2828,23 @@ class RecordCallConfig(TypedDict, total=False):
 class RequestConfig(TypedDict, total=False):
     """Send a GET, POST, PUT, or DELETE request to a remote URL.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        body: Request body. Objects are JSON-encoded automatically.
+        connect_timeout: Maximum time in seconds to wait for a connection. Defaults to
+            `5` when the key is absent, and is clamped to a maximum of `30`. Fractional
+            input is truncated to an integer.
+        headers: HTTP headers to include with the request, as a map of header name to
+            value. Each value must be a string.
+        method: The HTTP method to be used for the request. Can be `GET`, `POST`, `PUT`,
+            or `DELETE`.
+        save_variables: If `true`, parse the JSON response into `request_response.*`
+            variables.
+        timeout: Timeout in seconds. Defaults to `5` when the key is absent, and is
+            clamped to a maximum of `30`. Fractional input is truncated to an integer.
+        url: Endpoint to call. Must be a publicly reachable URL.
     """
 
     body: dict[str, Any] | list[Any] | str | float | bool
@@ -2228,8 +2862,14 @@ class RequestConfig(TypedDict, total=False):
 class SipReferConfig(TypedDict, total=False):
     """Send SIP REFER to a SIP call.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        password: Password to use for SIP authentication.
+        status_url: The HTTP or HTTPS URL to send status callback events to.
+        to_uri: The SIP URI to send the REFER to.
+        username: Username to use for SIP authentication.
     """
 
     password: str | SWMLVar
@@ -2242,8 +2882,12 @@ class SipReferConfig(TypedDict, total=False):
 class SendDigitsConfig(TypedDict, total=False):
     """Send digit presses as DTMF tones.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        digits: The digits to send. Valid values are 0123456789*#ABCDWw. Character W is
+            a 1 second delay, and w is a 500ms delay.
     """
 
     digits: str | SWMLVar
@@ -2252,8 +2896,15 @@ class SendDigitsConfig(TypedDict, total=False):
 class SendFaxConfig(TypedDict, total=False):
     """Send a fax.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        document: URL to the PDF document to fax.
+        header_info: Header text to include on the fax.
+        identity: Station identity to report. Default is the calling party's caller ID
+            number.
+        status_url: http or https URL to deliver send_fax status events
     """
 
     document: str | SWMLVar
@@ -2265,8 +2916,22 @@ class SendFaxConfig(TypedDict, total=False):
 class SendSmsConfig(TypedDict, total=False):
     """Send an outbound SMS or MMS message to a PSTN phone number.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        body: Optional if `media` is present. The body of the SMS message.
+        from_number: Phone number the SMS message will be sent from in E.164 format.
+        media: Required if `body` is not present. Array of media URLs to include in the
+            message.
+        region: Region of the world to originate the message from. Chosen based on
+            account preferences or device location if not specified.
+        status_callback: URL to receive delivery status callbacks for the outbound
+            message (e.g., `queued`, `sent`, `delivered`, `failed`). Not set if not
+            specified. The callback uses the [message status callback
+            payload](https://signalwire.com/docs/apis/rest/messages/webhooks/message-status-callback).
+        tags: Array of tags to associate with the message to facilitate log searches.
+        to_number: Phone number to send SMS message to in E.164 format.
     """
 
     body: str | SWMLVar
@@ -2279,20 +2944,20 @@ class SendSmsConfig(TypedDict, total=False):
 
 
 class SetCapabilitiesConfig(TypedDict, total=False):
-    """Override subscriber capabilities
+    """Override subscriber capabilities.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     capabilities: list[str | SWMLVar] | SWMLVar
 
 
 class SetMetaConfig(TypedDict, total=False):
-    """Add customer metadata to call and conference events
+    """Add customer metadata to call and conference events.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     private: dict[str, Any] | SWMLVar
@@ -2302,8 +2967,12 @@ class SetMetaConfig(TypedDict, total=False):
 class SleepConfig(TypedDict, total=False):
     """Pause execution for a specified duration.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        duration: The amount of time to sleep in milliseconds. Must be a positive
+            integer. Can also be set to `-1` for the sleep to never end.
     """
 
     duration: int | SWMLVar
@@ -2312,8 +2981,12 @@ class SleepConfig(TypedDict, total=False):
 class StopRecordCallConfig(TypedDict, total=False):
     """Stop an active background recording.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        control_id: Identifier for the recording to stop. If not set, the last recording
+            started will be stopped.
     """
 
     control_id: str | SWMLVar
@@ -2322,8 +2995,12 @@ class StopRecordCallConfig(TypedDict, total=False):
 class StopStreamConfig(TypedDict, total=False):
     """Stop streaming call audio.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        control_id: ID of the stream to stop. If not set, it will stop the most recent
+            stream started.
     """
 
     control_id: Any | SWMLVar
@@ -2332,8 +3009,12 @@ class StopStreamConfig(TypedDict, total=False):
 class StopTapConfig(TypedDict, total=False):
     """Stop an active tap stream.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        control_id: ID of the tap to stop. If not set, it will shut off the most recent
+            tap session.
     """
 
     control_id: Any | SWMLVar
@@ -2342,8 +3023,28 @@ class StopTapConfig(TypedDict, total=False):
 class StreamConfig(TypedDict, total=False):
     """Stream call audio to a WebSocket endpoint.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        authorization_bearer_token: Bearer token sent as an `Authorization` header
+            during the WebSocket handshake.
+        codec: Codec to use for the streamed audio. Freeform and endpoint-specific.
+            Common values include `PCMU`, `PCMA`, and `OPUS`.
+        control_id: Identifier for this stream to use with `stop_stream`. If not set,
+            one is generated and stored in the `stream_control_id` variable.
+        custom_parameters: Custom key-value pairs sent to the WebSocket endpoint in the
+            start message.
+        name: Friendly name for the stream.
+        status_url: HTTP or HTTPS URL to deliver stream status events.
+        status_url_method: HTTP method used to deliver stream status events to
+            `status_url`. Possible Values: [`GET`, `POST`]. Default is `"POST"`.
+        track: Audio track to stream:
+            `inbound_track` for what the caller says,
+            `outbound_track` for what the caller hears,
+            `both_tracks` for both.
+            Default is `"inbound_track"`.
+        url: Secure WebSocket URI (wss://) to stream the call audio to.
     """
 
     authorization_bearer_token: str | SWMLVar
@@ -2360,8 +3061,17 @@ class StreamConfig(TypedDict, total=False):
 class SwitchConfig(TypedDict, total=False):
     """Execute different instructions based on a variable's value.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        default: Array of SWML methods to execute if no `case` matches. If omitted and
+            no case matches, execution stops with an error.
+        case: Map of values to arrays of SWML methods to execute. The key is the value
+            to compare against `variable` (after applying `transform`); the value is the
+            array of methods to run on match.
+        variable: Variable path to match. Specified without the `%{}` wrapper (e.g.
+            `message.body`).
     """
 
     default: list[SWMLMethod] | SwitchDefault
@@ -2384,10 +3094,27 @@ class SwitchCaseValue(TypedDict, total=False):
 
 
 class TapConfig(TypedDict, total=False):
-    """Start background call tap. Media is streamed over Websocket or RTP to customer controlled URI.
+    """Start background call tap.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Media is streamed over Websocket or RTP to customer controlled URI.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        codec: Codec to use for the tap media stream. Possible Values: [`PCMU`, `PCMA`]
+            Default is `"PCMU"`.
+        control_id: Identifier for this tap to use with `stop_tap`.
+        direction: Direction of the audio to tap:
+            `speak` for what party says,
+            `listen` for what party hears,
+            `both` for what party hears and says.
+            Default is `"speak"`.
+        rtp_ptime: If `uri` is a `rtp://` this will set the packetization time of the
+            media in milliseconds. Default is `20` milliseconds.
+        status_url: http or https URL to deliver tap status events
+        uri: Destination of the tap media stream: rtp://IP:port, ws://example.com, or
+            wss://example.com.
     """
 
     codec: Literal["PCMA", "PCMU", "pcma", "pcmu"] | SWMLVar
@@ -2401,8 +3128,12 @@ class TapConfig(TypedDict, total=False):
 class TranscribeConfig(TypedDict, total=False):
     """Start transcription on the call.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        status_url: An HTTP or HTTPS URL that receives the status callback when the
+            transcription finishes
     """
 
     status_url: str | SWMLVar
@@ -2411,8 +3142,19 @@ class TranscribeConfig(TypedDict, total=False):
 class TransferConfig(TypedDict, total=False):
     """Transfer the execution of the script to a different SWML section, URL, or Relay application.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Once the transfer is complete, the script will continue executing SWML from the new
+    location.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        dest: URL (`http` or `https`) to fetch the new SWML document from.
+            Authentication can be embedded in the URL as `username:password@url`.
+        meta: User data, ignored by SignalWire. Accepts an object mapping variable names
+            to values. Default is not set.
+        params: Parameters to include in the request body of the fetch. Available as
+            `params.*` in the transferred document.
     """
 
     dest: str | SWMLVar
@@ -2423,8 +3165,14 @@ class TransferConfig(TypedDict, total=False):
 class UserEventConfig(TypedDict, total=False):
     """Allows the user to set and send events to the connected client on the call.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    This is useful for triggering actions on the client side. Commonly used with the
+    [browser-sdk](https://signalwire.com/docs/sdks/reference/browser-sdk/SignalWire%20Client/).
+    The event object can be any valid JSON object. Any key-value pair in the object is
+    sent to the client as an event type called `user_event`. Without `event`, the
+    operation has no effect: it is accepted and ignored, not rejected.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     event: dict[str, Any] | SWMLVar
@@ -2455,197 +3203,717 @@ class _SwmlVerbs:
     """The SWML verb methods SwmlBuilder installs at runtime (static view)."""
 
     def ai_sidecar(self: _Self, config: AiSidecarConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``ai_sidecar`` verb.
+
+        Args:
+            config: The ``ai_sidecar`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def amazon_bedrock(self: _Self, config: AmazonBedrockConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``amazon_bedrock`` verb.
+
+        Args:
+            config: The ``amazon_bedrock`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def bind_digit(self: _Self, config: BindDigitConfig | None = None) -> _Self:
-        """Bind DTMF digit actions. (api_state: experimental)"""
+        """Bind DTMF digit actions (api_state: experimental).
+
+        Args:
+            config: The ``bind_digit`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def clear_digit_bindings(
         self: _Self, config: ClearDigitBindingsConfig | None = None
     ) -> _Self:
-        """Clear all digit bindings. (api_state: experimental)"""
+        """Clear all digit bindings (api_state: experimental).
+
+        Args:
+            config: The ``clear_digit_bindings`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
-    def cond(self: _Self, config: Mapping[str, Any] | None = None) -> _Self:
-        """Body shape enforced by is_valid_cond_method, swml_schema.c:1271."""
+    def cond(self: _Self, config: list[CondItem] | None = None) -> _Self:
+        """Add the ``cond`` verb.
+
+        Args:
+            config: The ``cond`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def connect(self: _Self, config: ConnectConfig | None = None) -> _Self:
-        """Dial a SIP URI or phone number."""
+        """Dial a SIP URI or phone number.
+
+        Args:
+            config: The ``connect`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
-    def denoise(self: _Self, config: Mapping[str, Any] | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911. (api_state: experimental)"""
+    def denoise(
+        self: _Self, config: dict[str, Any] | list[Any] | float | str | None = None
+    ) -> _Self:
+        """Add the ``denoise`` verb (api_state: experimental).
+
+        Args:
+            config: The ``denoise`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def detect_machine(self: _Self, config: DetectMachineConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``detect_machine`` verb.
+
+        Args:
+            config: The ``detect_machine`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def echo(self: _Self, config: EchoConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``echo`` verb.
+
+        Args:
+            config: The ``echo`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def enter_queue(self: _Self, config: EnterQueueConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``enter_queue`` verb.
+
+        Args:
+            config: The ``enter_queue`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def execute(self: _Self, config: ExecuteConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``execute`` verb.
+
+        Args:
+            config: The ``execute`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def execute_rpc(self: _Self, config: ExecuteRpcConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911. (api_state: experimental)"""
+        """Add the ``execute_rpc`` verb (api_state: experimental).
+
+        Args:
+            config: The ``execute_rpc`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def goto(self: _Self, config: GotoConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``goto`` verb.
+
+        Args:
+            config: The ``goto`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def join_conference(
         self: _Self, config: JoinConferenceConfig | None = None
     ) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``join_conference`` verb.
+
+        Args:
+            config: The ``join_conference`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def join_room(self: _Self, config: JoinRoomConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``join_room`` verb.
+
+        Args:
+            config: The ``join_room`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def label(self: _Self, config: LabelConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``label`` verb.
+
+        Args:
+            config: The ``label`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def live_transcribe(
         self: _Self, config: LiveTranscribeConfig | None = None
     ) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``live_transcribe`` verb.
+
+        Args:
+            config: The ``live_transcribe`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def live_translate(self: _Self, config: LiveTranslateConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``live_translate`` verb.
+
+        Args:
+            config: The ``live_translate`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def pay(self: _Self, config: PayConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``pay`` verb.
+
+        Args:
+            config: The ``pay`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def prompt(self: _Self, config: PromptConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``prompt`` verb.
+
+        Args:
+            config: The ``prompt`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def receive_fax(self: _Self, config: ReceiveFaxConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``receive_fax`` verb.
+
+        Args:
+            config: The ``receive_fax`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def record(self: _Self, config: RecordConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``record`` verb.
+
+        Args:
+            config: The ``record`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def record_call(self: _Self, config: RecordCallConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``record_call`` verb.
+
+        Args:
+            config: The ``record_call`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def request(self: _Self, config: RequestConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``request`` verb.
+
+        Args:
+            config: The ``request`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
-    def return_(self: _Self, config: Mapping[str, Any] | None = None) -> _Self:
-        """Body shape enforced by CHECK_swml_method_return, swml_schema.c:1495."""
+    def return_(
+        self: _Self,
+        config: dict[str, Any] | list[Any] | bool | float | str | None = None,
+    ) -> _Self:
+        """Add the ``return`` verb.
+
+        Args:
+            config: The ``return`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
-    def ring(self: _Self, config: Mapping[str, Any] | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+    def ring(
+        self: _Self, config: dict[str, Any] | list[Any] | float | str | None = None
+    ) -> _Self:
+        """Add the ``ring`` verb.
+
+        Args:
+            config: The ``ring`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def sip_refer(self: _Self, config: SipReferConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``sip_refer`` verb.
+
+        Args:
+            config: The ``sip_refer`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def send_digits(self: _Self, config: SendDigitsConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``send_digits`` verb.
+
+        Args:
+            config: The ``send_digits`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def send_fax(self: _Self, config: SendFaxConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``send_fax`` verb.
+
+        Args:
+            config: The ``send_fax`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def send_sms(self: _Self, config: SendSmsConfig | None = None) -> _Self:
-        """Send an outbound SMS or MMS message to a PSTN phone number."""
+        """Send an outbound SMS or MMS message to a PSTN phone number.
+
+        Args:
+            config: The ``send_sms`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def set(self: _Self, config: Mapping[str, Any] | None = None) -> _Self:
-        """Set script variables to the specified values."""
+        """Set script variables to the specified values.
+
+        Accepts an object mapping variable names to values. Variables set using set can
+        be removed using unset.
+
+        Args:
+            config: The ``set`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def set_capabilities(
         self: _Self, config: SetCapabilitiesConfig | None = None
     ) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911. (api_state: experimental)"""
+        """Add the ``set_capabilities`` verb (api_state: experimental).
+
+        Args:
+            config: The ``set_capabilities`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def set_meta(self: _Self, config: SetMetaConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911. (api_state: experimental)"""
+        """Add the ``set_meta`` verb (api_state: experimental).
+
+        Args:
+            config: The ``set_meta`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def sleep(self: _Self, config: SleepConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``sleep`` verb.
+
+        Args:
+            config: The ``sleep`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
-    def stop_denoise(self: _Self, config: Mapping[str, Any] | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911. (api_state: experimental)"""
+    def stop_denoise(
+        self: _Self, config: dict[str, Any] | list[Any] | float | str | None = None
+    ) -> _Self:
+        """Add the ``stop_denoise`` verb (api_state: experimental).
+
+        Args:
+            config: The ``stop_denoise`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def stop_record_call(
         self: _Self, config: StopRecordCallConfig | None = None
     ) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``stop_record_call`` verb.
+
+        Args:
+            config: The ``stop_record_call`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def stop_stream(self: _Self, config: StopStreamConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``stop_stream`` verb.
+
+        Args:
+            config: The ``stop_stream`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def stop_tap(self: _Self, config: StopTapConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``stop_tap`` verb.
+
+        Args:
+            config: The ``stop_tap`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def stream(self: _Self, config: StreamConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``stream`` verb.
+
+        Args:
+            config: The ``stream`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def switch(self: _Self, config: SwitchConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``switch`` verb.
+
+        Args:
+            config: The ``switch`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def tap(self: _Self, config: TapConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``tap`` verb.
+
+        Args:
+            config: The ``tap`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def transcribe(self: _Self, config: TranscribeConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``transcribe`` verb.
+
+        Args:
+            config: The ``transcribe`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
-    def transcribe_stop(self: _Self, config: Mapping[str, Any] | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+    def transcribe_stop(
+        self: _Self, config: dict[str, Any] | list[Any] | float | str | None = None
+    ) -> _Self:
+        """Add the ``transcribe_stop`` verb.
+
+        Args:
+            config: The ``transcribe_stop`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def transfer(self: _Self, config: TransferConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911."""
+        """Add the ``transfer`` verb.
+
+        Args:
+            config: The ``transfer`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
-    def unset(self: _Self, config: Mapping[str, Any] | None = None) -> _Self:
-        """Body shape enforced by CHECK_swml_method_unset, swml_schema.c."""
+    def unset(self: _Self, config: list[str] | str | None = None) -> _Self:
+        """Add the ``unset`` verb.
+
+        Args:
+            config: The ``unset`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
     def user_event(self: _Self, config: UserEventConfig | None = None) -> _Self:
-        """Body shape enforced by check_method_type_and_unknown_params, swml_schema.c:911. (api_state: experimental)"""
+        """Add the ``user_event`` verb (api_state: experimental).
+
+        Args:
+            config: The ``user_event`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
         raise NotImplementedError  # installed dynamically at runtime
 
 

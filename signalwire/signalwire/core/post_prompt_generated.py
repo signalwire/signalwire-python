@@ -1,10 +1,13 @@
 # AUTO-GENERATED from porting-sdk/swaig-specs/post-prompt.yaml — DO NOT EDIT.
-# (vendored from mod_openai; regenerate via
+# (regenerate via
 #  python3 porting-sdk/scripts/generate_python_rest_types.py)
-#
-# The post-prompt callback payload — the call summary + enriched call log the agent's
-# post-prompt handler RECEIVES. STATIC-ONLY: a plain dict at runtime; conditional fields
-# are optional, extra keys tolerated.
+"""TypedDicts for the SWAIG post-prompt callback payload.
+
+The call summary and enriched call log an agent's post-prompt handler receives.
+Static-only: a plain ``dict`` at runtime; conditional fields are optional and extra keys
+are tolerated.
+"""
+
 from __future__ import annotations
 from typing import Any, Literal, TypeAlias, TypedDict
 from typing import TYPE_CHECKING
@@ -17,10 +20,13 @@ if TYPE_CHECKING:
 
 
 class PostPrompt(TypedDict, total=False):
-    """Built by ais_get_post_data (ai_utils.c) + openai_post_process (post_process.c). No `version` field. Open shape: conditional fields appear only when their precondition holds.
+    """The post-prompt callback payload.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    No `version` field. Open shape: conditional fields appear only when their
+    precondition holds.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     content_type: Literal["text/json"]
@@ -68,7 +74,16 @@ class PostPrompt(TypedDict, total=False):
 
 
 class PostPromptData(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        parsed: JSON values scraped from the LLM's post-prompt completion (always an
+            array, possibly empty). Each element is an object or an array -- never a
+            scalar.
+        raw: the LLM's post-prompt completion, verbatim.
+        substituted: the LLM's post-prompt completion with the extracted JSON removed.
+            Absent when the last extraction left no leading text.
+    """
 
     parsed: list[dict[str, Any] | list[Any]]
     raw: str
@@ -156,7 +171,17 @@ class PostPromptToolEntry(TypedDict, total=False):
 
 
 class PostPromptSystemLogEntry(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        action: closed set of 27 values, from two producers:
+            `ai_conversation_system_log` (7); `tl_make_entry` (21). Derived from the
+            call sites, not hand-listed.
+        metadata: per-action detail. `tl_stamp_location` stamps
+            `context`/`step`/`step_index` here; the remaining keys vary by `action` and
+            are open. Entries from the second producer carry their detail as TOP-LEVEL
+            keys instead and have no `metadata` object.
+    """
 
     role: str
     content: str
@@ -205,7 +230,23 @@ class PostPromptSystemEntry(TypedDict, total=False):
 
 
 class PostPromptSwaigLogEntry(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        native: present and true for a NATIVE function, which has no SWAIG handle;
+            absent otherwise
+        active_count: the function's remaining activation count, or "endless". Written
+            only for a non-native function, so it is absent whenever `native` is
+            present.
+        post_response: the SWAIG webhook's response body, as returned. Mutually
+            exclusive with delayed_post_response.
+        delayed_post_response: the SWAIG webhook's response body when it is held for
+            post-processing instead of executed immediately. Mutually exclusive with
+            post_response.
+        mcp_response: Not parsed JSON.
+        mcp_error: present and true when the MCP tool returned no result; absent
+            otherwise
+    """
 
     command_name: str
     command_arg: str

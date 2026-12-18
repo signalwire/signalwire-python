@@ -1,10 +1,15 @@
 # AUTO-GENERATED from porting-sdk/combined-specs/relay.yaml — DO NOT EDIT.
 # Regenerate: python3 porting-sdk/scripts/generate_python_rest_types.py
-#
-# One TypedDict per RELAY method's params (<Method>Params) and ack result
-# (<Method>Result), read through porting-sdk/scripts/relay_protocol_shapes.py
-# (the one RELAY reader every port generator uses). STATIC-ONLY:
-# at runtime each is a plain dict; the wire layer stays untyped and tolerant.
+# (one TypedDict per RELAY method's params / ack result, read through
+#  porting-sdk/scripts/relay_protocol_shapes.py, the one RELAY reader every port
+#  generator uses)
+"""Typed RELAY WebSocket protocol payloads, generated from the wire schemas.
+
+One ``TypedDict`` per RELAY method's request params (``<Method>Params``) and
+acknowledgement result (``<Method>Result``). Static-only: at runtime each is a plain
+``dict``; the wire layer stays untyped and tolerant.
+"""
+
 from __future__ import annotations
 from typing import Any, TypeAlias, TypedDict
 
@@ -20,10 +25,14 @@ CallingAiHoldParams = TypedDict(
     },
     total=False,
 )
-CallingAiHoldParams.__doc__ = """Wire schema for the JSON payload of `calling.ai_hold` (params). Extracted from switchblade `PublicCallAiHoldParams.cs`.
+CallingAiHoldParams.__doc__ = """Wire schema for the JSON payload of ``calling.ai_hold`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 CallingAiMessageParams = TypedDict(
@@ -40,10 +49,14 @@ CallingAiMessageParams = TypedDict(
     },
     total=False,
 )
-CallingAiMessageParams.__doc__ = """Wire schema for the JSON payload of `calling.ai_message` (params). Extracted from switchblade `PublicCallAiMessageParams.cs`.
+CallingAiMessageParams.__doc__ = """Wire schema for the JSON payload of ``calling.ai_message`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 CallingAiUnholdParams = TypedDict(
@@ -57,10 +70,14 @@ CallingAiUnholdParams = TypedDict(
     },
     total=False,
 )
-CallingAiUnholdParams.__doc__ = """Wire schema for the JSON payload of `calling.ai_unhold` (params). Extracted from switchblade `PublicCallAiUnholdParams.cs`.
+CallingAiUnholdParams.__doc__ = """Wire schema for the JSON payload of ``calling.ai_unhold`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 CallingAmazonBedrockParams = TypedDict(
@@ -79,18 +96,22 @@ CallingAmazonBedrockParams = TypedDict(
     },
     total=False,
 )
-CallingAmazonBedrockParams.__doc__ = """Wire schema for the JSON payload of `calling.amazon_bedrock` (params). Extracted from switchblade `PublicCallAmazonBedrockParams.cs`.
+CallingAmazonBedrockParams.__doc__ = """Wire schema for the JSON payload of ``calling.amazon_bedrock`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 
 class CallingAnswerParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.answer` (params). Extracted from switchblade `PublicCallAnswerParams.cs`.
+    """Wire schema for the JSON payload of ``calling.answer`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -99,10 +120,10 @@ class CallingAnswerParams(TypedDict, total=False):
 
 
 class CallingBeginParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.begin` (params). Extracted from switchblade `PublicCallBeginParams.cs`.
+    """Wire schema for the JSON payload of ``calling.begin`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     device: dict[str, Any]
@@ -113,10 +134,10 @@ class CallingBeginParams(TypedDict, total=False):
 
 
 class CallingBindDigitParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.bind_digit` (params). Extracted from switchblade `PublicCallBindDigitParams.cs`.
+    """Wire schema for the JSON payload of ``calling.bind_digit`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     bind_method: str
@@ -133,10 +154,10 @@ CallingCallParams: TypeAlias = "dict[str, Any]"
 
 
 class CallingClearDigitBindingsParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.clear_digit_bindings` (params). Extracted from switchblade `PublicCallClearDigitBindingsParams.cs`.
+    """Wire schema for the JSON payload of ``calling.clear_digit_bindings`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -162,18 +183,22 @@ CallingCollectParams = TypedDict(
     },
     total=False,
 )
-CallingCollectParams.__doc__ = """Wire schema for the JSON payload of `calling.collect` (params). Extracted from switchblade `PublicCallCollectParams.cs`.
+CallingCollectParams.__doc__ = """Wire schema for the JSON payload of ``calling.collect`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``continue`` (``bool | None``)
 """
 
 
 class CallingCollectStartInputTimersParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.collect.start_input_timers` (params). Extracted from switchblade `PublicCallCollectStartInputTimersParams.cs`.
+    """Wire schema for the JSON payload of ``calling.collect.start_input_timers`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -182,10 +207,10 @@ class CallingCollectStartInputTimersParams(TypedDict, total=False):
 
 
 class CallingCollectStopParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.collect.stop` (params). Extracted from switchblade `PublicCallCollectStopParams.cs`.
+    """Wire schema for the JSON payload of ``calling.collect.stop`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -197,10 +222,10 @@ CallingConferenceParams: TypeAlias = "dict[str, Any]"
 
 
 class CallingConnectParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.connect` (params). Extracted from switchblade `PublicCallConnectParams.cs`.
+    """Wire schema for the JSON payload of ``calling.connect`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -214,10 +239,10 @@ class CallingConnectParams(TypedDict, total=False):
 
 
 class CallingDenoiseParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.denoise` (params). Extracted from switchblade `PublicCallDenoiseParams.cs`.
+    """Wire schema for the JSON payload of ``calling.denoise`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -225,10 +250,10 @@ class CallingDenoiseParams(TypedDict, total=False):
 
 
 class CallingDenoiseStopParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.denoise.stop` (params). Extracted from switchblade `PublicCallDenoiseStopParams.cs`.
+    """Wire schema for the JSON payload of ``calling.denoise.stop`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -236,10 +261,10 @@ class CallingDenoiseStopParams(TypedDict, total=False):
 
 
 class CallingDetectParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.detect` (params). Extracted from switchblade `PublicCallDetectParams.cs`.
+    """Wire schema for the JSON payload of ``calling.detect`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -250,10 +275,10 @@ class CallingDetectParams(TypedDict, total=False):
 
 
 class CallingDetectStopParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.detect.stop` (params). Extracted from switchblade `PublicCallDetectStopParams.cs`.
+    """Wire schema for the JSON payload of ``calling.detect.stop`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -262,10 +287,10 @@ class CallingDetectStopParams(TypedDict, total=False):
 
 
 class CallingDialParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.dial` (params). Extracted from switchblade `PublicCallDialParams.cs`.
+    """Wire schema for the JSON payload of ``calling.dial`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     devices: list[list[dict[str, Any]]]
@@ -277,10 +302,10 @@ class CallingDialParams(TypedDict, total=False):
 
 
 class CallingDisconnectParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.disconnect` (params). Extracted from switchblade `PublicCallDisconnectParams.cs`.
+    """Wire schema for the JSON payload of ``calling.disconnect`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -288,10 +313,10 @@ class CallingDisconnectParams(TypedDict, total=False):
 
 
 class CallingEchoParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.echo` (params). Extracted from switchblade `PublicCallEchoParams.cs`.
+    """Wire schema for the JSON payload of ``calling.echo`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -302,10 +327,10 @@ class CallingEchoParams(TypedDict, total=False):
 
 
 class CallingEndParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.end` (params). Extracted from switchblade `PublicCallEndParams.cs`.
+    """Wire schema for the JSON payload of ``calling.end`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -314,10 +339,10 @@ class CallingEndParams(TypedDict, total=False):
 
 
 class CallingJoinConferenceParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.join_conference` (params). Extracted from switchblade `PublicCallJoinConferenceParams.cs`.
+    """Wire schema for the JSON payload of ``calling.join_conference`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     acl: str
@@ -347,10 +372,10 @@ class CallingJoinConferenceParams(TypedDict, total=False):
 
 
 class CallingJoinRoomParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.join_room` (params). Extracted from switchblade `PublicCallJoinRoomParams.cs`.
+    """Wire schema for the JSON payload of ``calling.join_room`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -372,10 +397,14 @@ CallingLeaveConferenceParams = TypedDict(
     },
     total=False,
 )
-CallingLeaveConferenceParams.__doc__ = """Wire schema for the JSON payload of `calling.leave_conference` (params). Extracted from switchblade `PublicCallLeaveConferenceParams.cs`.
+CallingLeaveConferenceParams.__doc__ = """Wire schema for the JSON payload of ``calling.leave_conference`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 CallingLeaveRoomParams = TypedDict(
@@ -387,10 +416,14 @@ CallingLeaveRoomParams = TypedDict(
     },
     total=False,
 )
-CallingLeaveRoomParams.__doc__ = """Wire schema for the JSON payload of `calling.leave_room` (params). Extracted from switchblade `PublicCallLeaveRoomParams.cs`.
+CallingLeaveRoomParams.__doc__ = """Wire schema for the JSON payload of ``calling.leave_room`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 CallingLiveTranscribeParams = TypedDict(
@@ -404,10 +437,14 @@ CallingLiveTranscribeParams = TypedDict(
     },
     total=False,
 )
-CallingLiveTranscribeParams.__doc__ = """Wire schema for the JSON payload of `calling.live_transcribe` (params). Extracted from switchblade `PublicCallLiveTranscribeParams.cs`.
+CallingLiveTranscribeParams.__doc__ = """Wire schema for the JSON payload of ``calling.live_transcribe`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 CallingLiveTranslateParams = TypedDict(
@@ -422,18 +459,22 @@ CallingLiveTranslateParams = TypedDict(
     },
     total=False,
 )
-CallingLiveTranslateParams.__doc__ = """Wire schema for the JSON payload of `calling.live_translate` (params). Extracted from switchblade `PublicCallLiveTranslateParams.cs`.
+CallingLiveTranslateParams.__doc__ = """Wire schema for the JSON payload of ``calling.live_translate`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 
 class CallingPassParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.pass` (params). Extracted from switchblade `PublicCallPassParams.cs`.
+    """Wire schema for the JSON payload of ``calling.pass`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -441,10 +482,10 @@ class CallingPassParams(TypedDict, total=False):
 
 
 class CallingPayParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.pay` (params). Extracted from switchblade `PublicCallPayParams.cs`.
+    """Wire schema for the JSON payload of ``calling.pay`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     bank_account_type: Any
@@ -472,10 +513,10 @@ class CallingPayParams(TypedDict, total=False):
 
 
 class CallingPayStopParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.pay.stop` (params). Extracted from switchblade `PublicCallPayStopParams.cs`.
+    """Wire schema for the JSON payload of ``calling.pay.stop`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -484,10 +525,10 @@ class CallingPayStopParams(TypedDict, total=False):
 
 
 class CallingPlayParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play` (params). Extracted from switchblade `PublicCallPlayParams.cs`.
+    """Wire schema for the JSON payload of ``calling.play`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -498,10 +539,10 @@ class CallingPlayParams(TypedDict, total=False):
 
 
 class CallingPlayPauseParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play.pause` (params). Extracted from switchblade `PublicCallPlayPauseParams.cs`.
+    """Wire schema for the JSON payload of ``calling.play.pause`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -510,10 +551,10 @@ class CallingPlayPauseParams(TypedDict, total=False):
 
 
 class CallingPlayResumeParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play.resume` (params). Extracted from switchblade `PublicCallPlayResumeParams.cs`.
+    """Wire schema for the JSON payload of ``calling.play.resume`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -522,10 +563,10 @@ class CallingPlayResumeParams(TypedDict, total=False):
 
 
 class CallingPlayStopParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play.stop` (params). Extracted from switchblade `PublicCallPlayStopParams.cs`.
+    """Wire schema for the JSON payload of ``calling.play.stop`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -534,10 +575,10 @@ class CallingPlayStopParams(TypedDict, total=False):
 
 
 class CallingPlayVolumeParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play.volume` (params). Extracted from switchblade `PublicCallPlayVolumeParams.cs`.
+    """Wire schema for the JSON payload of ``calling.play.volume`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -547,10 +588,10 @@ class CallingPlayVolumeParams(TypedDict, total=False):
 
 
 class CallingPlayAndCollectParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play_and_collect` (params). Extracted from switchblade `PublicCallPlayAndCollectParams.cs`.
+    """Wire schema for the JSON payload of ``calling.play_and_collect`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -562,10 +603,10 @@ class CallingPlayAndCollectParams(TypedDict, total=False):
 
 
 class CallingPlayAndCollectStopParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play_and_collect.stop` (params). Extracted from switchblade `PublicCallPlayAndCollectStopParams.cs`.
+    """Wire schema for the JSON payload of ``calling.play_and_collect.stop`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -574,10 +615,10 @@ class CallingPlayAndCollectStopParams(TypedDict, total=False):
 
 
 class CallingPlayAndCollectVolumeParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play_and_collect.volume` (params). Extracted from switchblade `PublicCallPlayAndCollectVolumeParams.cs`.
+    """Wire schema for the JSON payload of ``calling.play_and_collect.volume`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -587,10 +628,10 @@ class CallingPlayAndCollectVolumeParams(TypedDict, total=False):
 
 
 class CallingQueueEnterParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.queue.enter` (params). Extracted from switchblade `PublicCallQueueEnterParams.cs`.
+    """Wire schema for the JSON payload of ``calling.queue.enter`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -602,10 +643,10 @@ class CallingQueueEnterParams(TypedDict, total=False):
 
 
 class CallingQueueLeaveParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.queue.leave` (params). Extracted from switchblade `PublicCallQueueLeaveParams.cs`.
+    """Wire schema for the JSON payload of ``calling.queue.leave`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -617,10 +658,10 @@ class CallingQueueLeaveParams(TypedDict, total=False):
 
 
 class CallingReceiveParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.receive` (params). Extracted from switchblade `PublicCallReceiveParams.cs`.
+    """Wire schema for the JSON payload of ``calling.receive`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     context: str
@@ -628,10 +669,10 @@ class CallingReceiveParams(TypedDict, total=False):
 
 
 class CallingReceiveFaxParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.receive_fax` (params). Extracted from switchblade `PublicCallReceiveFaxParams.cs`.
+    """Wire schema for the JSON payload of ``calling.receive_fax`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -640,10 +681,10 @@ class CallingReceiveFaxParams(TypedDict, total=False):
 
 
 class CallingReceiveFaxStopParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.receive_fax.stop` (params). Extracted from switchblade `PublicCallReceiveFaxStopParams.cs`.
+    """Wire schema for the JSON payload of ``calling.receive_fax.stop`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -652,10 +693,10 @@ class CallingReceiveFaxStopParams(TypedDict, total=False):
 
 
 class CallingRecordParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.record` (params). Extracted from switchblade `PublicCallRecordParams.cs`.
+    """Wire schema for the JSON payload of ``calling.record`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -665,10 +706,10 @@ class CallingRecordParams(TypedDict, total=False):
 
 
 class CallingRecordPauseParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.record.pause` (params). Extracted from switchblade `PublicCallRecordPauseParams.cs`.
+    """Wire schema for the JSON payload of ``calling.record.pause`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     behavior: str
@@ -678,10 +719,10 @@ class CallingRecordPauseParams(TypedDict, total=False):
 
 
 class CallingRecordResumeParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.record.resume` (params). Extracted from switchblade `PublicCallRecordResumeParams.cs`.
+    """Wire schema for the JSON payload of ``calling.record.resume`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -690,10 +731,10 @@ class CallingRecordResumeParams(TypedDict, total=False):
 
 
 class CallingRecordStopParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.record.stop` (params). Extracted from switchblade `PublicCallRecordStopParams.cs`.
+    """Wire schema for the JSON payload of ``calling.record.stop`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -702,10 +743,10 @@ class CallingRecordStopParams(TypedDict, total=False):
 
 
 class CallingReferParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.refer` (params). Extracted from switchblade `PublicCallReferParams.cs`.
+    """Wire schema for the JSON payload of ``calling.refer`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -714,10 +755,10 @@ class CallingReferParams(TypedDict, total=False):
 
 
 class CallingSendDigitsParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.send_digits` (params). Extracted from switchblade `PublicCallSendDigitsParams.cs`.
+    """Wire schema for the JSON payload of ``calling.send_digits`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -727,10 +768,10 @@ class CallingSendDigitsParams(TypedDict, total=False):
 
 
 class CallingSendFaxParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.send_fax` (params). Extracted from switchblade `PublicCallSendFaxParams.cs`.
+    """Wire schema for the JSON payload of ``calling.send_fax`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -742,10 +783,10 @@ class CallingSendFaxParams(TypedDict, total=False):
 
 
 class CallingSendFaxStopParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.send_fax.stop` (params). Extracted from switchblade `PublicCallSendFaxStopParams.cs`.
+    """Wire schema for the JSON payload of ``calling.send_fax.stop`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -772,10 +813,14 @@ CallingStreamParams = TypedDict(
     },
     total=False,
 )
-CallingStreamParams.__doc__ = """Wire schema for the JSON payload of `calling.stream` (params). Extracted from switchblade `PublicCallStreamParams.cs`.
+CallingStreamParams.__doc__ = """Wire schema for the JSON payload of ``calling.stream`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 CallingStreamStopParams = TypedDict(
@@ -789,18 +834,22 @@ CallingStreamStopParams = TypedDict(
     },
     total=False,
 )
-CallingStreamStopParams.__doc__ = """Wire schema for the JSON payload of `calling.stream.stop` (params). Extracted from switchblade `PublicCallStreamStopParams.cs`.
+CallingStreamStopParams.__doc__ = """Wire schema for the JSON payload of ``calling.stream.stop`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 
 class CallingTapParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.tap` (params). Extracted from switchblade `PublicCallTapParams.cs`.
+    """Wire schema for the JSON payload of ``calling.tap`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -811,10 +860,10 @@ class CallingTapParams(TypedDict, total=False):
 
 
 class CallingTapStopParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.tap.stop` (params). Extracted from switchblade `PublicCallTapStopParams.cs`.
+    """Wire schema for the JSON payload of ``calling.tap.stop`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -823,10 +872,10 @@ class CallingTapStopParams(TypedDict, total=False):
 
 
 class CallingTransferParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.transfer` (params). Extracted from switchblade `PublicCallTransferParams.cs`.
+    """Wire schema for the JSON payload of ``calling.transfer`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -845,18 +894,22 @@ CallingUserEventParams = TypedDict(
     },
     total=False,
 )
-CallingUserEventParams.__doc__ = """Wire schema for the JSON payload of `calling.user_event` (params). Extracted from switchblade `PublicCallUserEventParams.cs`.
+CallingUserEventParams.__doc__ = """Wire schema for the JSON payload of ``calling.user_event`` (params).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``async`` (``bool | None``)
 """
 
 
 class MessagingSendParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `messaging.send` (params). Extracted from messaging-python `client.py`.
+    """Wire schema for the JSON payload of ``messaging.send`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     body: str
@@ -869,10 +922,10 @@ class MessagingSendParams(TypedDict, total=False):
 
 
 class SignalwireConnectParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `signalwire.connect` (params). Extracted from blade `ConnectParams.cs`.
+    """Wire schema for the JSON payload of ``signalwire.connect`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     agent: str
@@ -885,20 +938,20 @@ class SignalwireConnectParams(TypedDict, total=False):
 
 
 class SignalwireDisconnectParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `signalwire.disconnect` (params). Extracted from blade `DisconnectParams.cs`.
+    """Wire schema for the JSON payload of ``signalwire.disconnect`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     restart: bool
 
 
 class SignalwireExecuteParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `signalwire.execute` (params). Extracted from blade `ExecuteParams.cs`.
+    """Wire schema for the JSON payload of ``signalwire.execute`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     attempted: list[str]
@@ -912,10 +965,10 @@ class SignalwireExecuteParams(TypedDict, total=False):
 
 
 class SignalwirePingParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `signalwire.ping` (params). Extracted from blade `PingParams.cs`.
+    """Wire schema for the JSON payload of ``signalwire.ping`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     payload: str
@@ -923,10 +976,10 @@ class SignalwirePingParams(TypedDict, total=False):
 
 
 class SignalwireReauthenticateParams(TypedDict, total=False):
-    """Wire schema for the JSON payload of `signalwire.reauthenticate` (params). Extracted from blade `ReauthenticateParams.cs`.
+    """Wire schema for the JSON payload of ``signalwire.reauthenticate`` (params).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     authentication: dict[str, Any]
@@ -934,10 +987,10 @@ class SignalwireReauthenticateParams(TypedDict, total=False):
 
 
 class CallingAiHoldResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.ai_hold` (result). Extracted from switchblade `PublicCallAiHoldResult.cs`.
+    """Wire schema for the JSON payload of ``calling.ai_hold`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -947,10 +1000,10 @@ class CallingAiHoldResult(TypedDict, total=False):
 
 
 class CallingAiMessageResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.ai_message` (result). Extracted from switchblade `PublicCallAiMessageResult.cs`.
+    """Wire schema for the JSON payload of ``calling.ai_message`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -960,10 +1013,10 @@ class CallingAiMessageResult(TypedDict, total=False):
 
 
 class CallingAiUnholdResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.ai_unhold` (result). Extracted from switchblade `PublicCallAiUnholdResult.cs`.
+    """Wire schema for the JSON payload of ``calling.ai_unhold`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -973,10 +1026,10 @@ class CallingAiUnholdResult(TypedDict, total=False):
 
 
 class CallingAmazonBedrockResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.amazon_bedrock` (result). Extracted from switchblade `PublicCallAmazonBedrockResult.cs`.
+    """Wire schema for the JSON payload of ``calling.amazon_bedrock`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -986,10 +1039,10 @@ class CallingAmazonBedrockResult(TypedDict, total=False):
 
 
 class CallingAnswerResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.answer` (result). Extracted from switchblade `PublicCallAnswerResult.cs`.
+    """Wire schema for the JSON payload of ``calling.answer`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     code: str
@@ -998,10 +1051,10 @@ class CallingAnswerResult(TypedDict, total=False):
 
 
 class CallingBeginResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.begin` (result). Extracted from switchblade `PublicCallBeginResult.cs`.
+    """Wire schema for the JSON payload of ``calling.begin`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1013,10 +1066,10 @@ class CallingBeginResult(TypedDict, total=False):
 
 
 class CallingBindDigitResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.bind_digit` (result). Extracted from switchblade `PublicCallBindDigitResult.cs`.
+    """Wire schema for the JSON payload of ``calling.bind_digit`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1029,10 +1082,10 @@ CallingCallResult: TypeAlias = "dict[str, Any]"
 
 
 class CallingClearDigitBindingsResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.clear_digit_bindings` (result). Extracted from switchblade `PublicCallClearDigitBindingsResult.cs`.
+    """Wire schema for the JSON payload of ``calling.clear_digit_bindings`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1042,10 +1095,10 @@ class CallingClearDigitBindingsResult(TypedDict, total=False):
 
 
 class CallingCollectResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.collect` (result). Extracted from switchblade `PublicCallCollectResult.cs`.
+    """Wire schema for the JSON payload of ``calling.collect`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1056,10 +1109,10 @@ class CallingCollectResult(TypedDict, total=False):
 
 
 class CallingCollectStartInputTimersResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.collect.start_input_timers` (result). Extracted from switchblade `PublicCallCollectStartInputTimersResult.cs`.
+    """Wire schema for the JSON payload of ``calling.collect.start_input_timers`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1070,10 +1123,10 @@ class CallingCollectStartInputTimersResult(TypedDict, total=False):
 
 
 class CallingCollectStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.collect.stop` (result). Extracted from switchblade `PublicCallCollectStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.collect.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1087,10 +1140,10 @@ CallingConferenceResult: TypeAlias = "dict[str, Any]"
 
 
 class CallingConnectResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.connect` (result). Extracted from switchblade `PublicCallConnectResult.cs`.
+    """Wire schema for the JSON payload of ``calling.connect`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     code: str
@@ -1100,10 +1153,10 @@ class CallingConnectResult(TypedDict, total=False):
 
 
 class CallingDenoiseResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.denoise` (result). Extracted from switchblade `PublicCallDenoiseResult.cs`.
+    """Wire schema for the JSON payload of ``calling.denoise`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1113,10 +1166,10 @@ class CallingDenoiseResult(TypedDict, total=False):
 
 
 class CallingDenoiseStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.denoise.stop` (result). Extracted from switchblade `PublicCallDenoiseStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.denoise.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1126,10 +1179,10 @@ class CallingDenoiseStopResult(TypedDict, total=False):
 
 
 class CallingDetectResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.detect` (result). Extracted from switchblade `PublicCallDetectResult.cs`.
+    """Wire schema for the JSON payload of ``calling.detect`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1140,10 +1193,10 @@ class CallingDetectResult(TypedDict, total=False):
 
 
 class CallingDetectStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.detect.stop` (result). Extracted from switchblade `PublicCallDetectStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.detect.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1154,10 +1207,10 @@ class CallingDetectStopResult(TypedDict, total=False):
 
 
 class CallingDialResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.dial` (result). Extracted from switchblade `PublicCallDialResult.cs`.
+    """Wire schema for the JSON payload of ``calling.dial`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     code: str
@@ -1167,10 +1220,10 @@ class CallingDialResult(TypedDict, total=False):
 
 
 class CallingDisconnectResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.disconnect` (result). Extracted from switchblade `PublicCallDisconnectResult.cs`.
+    """Wire schema for the JSON payload of ``calling.disconnect`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     code: str
@@ -1179,10 +1232,10 @@ class CallingDisconnectResult(TypedDict, total=False):
 
 
 class CallingEchoResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.echo` (result). Extracted from switchblade `PublicCallEchoResult.cs`.
+    """Wire schema for the JSON payload of ``calling.echo`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1192,10 +1245,10 @@ class CallingEchoResult(TypedDict, total=False):
 
 
 class CallingEndResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.end` (result). Extracted from switchblade `PublicCallEndResult.cs`.
+    """Wire schema for the JSON payload of ``calling.end`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     code: str
@@ -1204,10 +1257,10 @@ class CallingEndResult(TypedDict, total=False):
 
 
 class CallingJoinConferenceResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.join_conference` (result). Extracted from switchblade `PublicCallJoinConferenceResult.cs`.
+    """Wire schema for the JSON payload of ``calling.join_conference`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1218,10 +1271,10 @@ class CallingJoinConferenceResult(TypedDict, total=False):
 
 
 class CallingJoinRoomResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.join_room` (result). Extracted from switchblade `PublicCallJoinRoomResult.cs`.
+    """Wire schema for the JSON payload of ``calling.join_room`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1231,10 +1284,10 @@ class CallingJoinRoomResult(TypedDict, total=False):
 
 
 class CallingLeaveConferenceResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.leave_conference` (result). Extracted from switchblade `PublicCallLeaveConferenceResult.cs`.
+    """Wire schema for the JSON payload of ``calling.leave_conference`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1244,10 +1297,10 @@ class CallingLeaveConferenceResult(TypedDict, total=False):
 
 
 class CallingLeaveRoomResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.leave_room` (result). Extracted from switchblade `PublicCallLeaveRoomResult.cs`.
+    """Wire schema for the JSON payload of ``calling.leave_room`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1257,10 +1310,10 @@ class CallingLeaveRoomResult(TypedDict, total=False):
 
 
 class CallingLiveTranscribeResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.live_transcribe` (result). Extracted from switchblade `PublicCallLiveTranscribeResult.cs`.
+    """Wire schema for the JSON payload of ``calling.live_transcribe`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1270,10 +1323,10 @@ class CallingLiveTranscribeResult(TypedDict, total=False):
 
 
 class CallingLiveTranslateResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.live_translate` (result). Extracted from switchblade `PublicCallLiveTranslateResult.cs`.
+    """Wire schema for the JSON payload of ``calling.live_translate`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1283,10 +1336,10 @@ class CallingLiveTranslateResult(TypedDict, total=False):
 
 
 class CallingPassResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.pass` (result). Extracted from switchblade `PublicCallPassResult.cs`.
+    """Wire schema for the JSON payload of ``calling.pass`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1296,10 +1349,10 @@ class CallingPassResult(TypedDict, total=False):
 
 
 class CallingPayResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.pay` (result). Extracted from switchblade `PublicCallPayResult.cs`.
+    """Wire schema for the JSON payload of ``calling.pay`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1310,10 +1363,10 @@ class CallingPayResult(TypedDict, total=False):
 
 
 class CallingPayStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.pay.stop` (result). Extracted from switchblade `PublicCallPayStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.pay.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1324,10 +1377,10 @@ class CallingPayStopResult(TypedDict, total=False):
 
 
 class CallingPlayResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play` (result). Extracted from switchblade `PublicCallPlayResult.cs`.
+    """Wire schema for the JSON payload of ``calling.play`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1338,10 +1391,10 @@ class CallingPlayResult(TypedDict, total=False):
 
 
 class CallingPlayPauseResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play.pause` (result). Extracted from switchblade `PublicCallPlayPauseResult.cs`.
+    """Wire schema for the JSON payload of ``calling.play.pause`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1352,10 +1405,10 @@ class CallingPlayPauseResult(TypedDict, total=False):
 
 
 class CallingPlayResumeResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play.resume` (result). Extracted from switchblade `PublicCallPlayResumeResult.cs`.
+    """Wire schema for the JSON payload of ``calling.play.resume`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1366,10 +1419,10 @@ class CallingPlayResumeResult(TypedDict, total=False):
 
 
 class CallingPlayStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play.stop` (result). Extracted from switchblade `PublicCallPlayStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.play.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1380,10 +1433,10 @@ class CallingPlayStopResult(TypedDict, total=False):
 
 
 class CallingPlayVolumeResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play.volume` (result). Extracted from switchblade `PublicCallPlayVolumeResult.cs`.
+    """Wire schema for the JSON payload of ``calling.play.volume`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1394,10 +1447,10 @@ class CallingPlayVolumeResult(TypedDict, total=False):
 
 
 class CallingPlayAndCollectResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play_and_collect` (result). Extracted from switchblade `PublicCallPlayAndCollectResult.cs`.
+    """Wire schema for the JSON payload of ``calling.play_and_collect`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1408,10 +1461,10 @@ class CallingPlayAndCollectResult(TypedDict, total=False):
 
 
 class CallingPlayAndCollectStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play_and_collect.stop` (result). Extracted from switchblade `PublicCallPlayAndCollectStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.play_and_collect.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1422,10 +1475,10 @@ class CallingPlayAndCollectStopResult(TypedDict, total=False):
 
 
 class CallingPlayAndCollectVolumeResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.play_and_collect.volume` (result). Extracted from switchblade `PublicCallPlayAndCollectVolumeResult.cs`.
+    """Wire schema for the JSON payload of ``calling.play_and_collect.volume`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1436,10 +1489,10 @@ class CallingPlayAndCollectVolumeResult(TypedDict, total=False):
 
 
 class CallingQueueEnterResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.queue.enter` (result). Extracted from switchblade `PublicCallQueueEnterResult.cs`.
+    """Wire schema for the JSON payload of ``calling.queue.enter`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1450,10 +1503,10 @@ class CallingQueueEnterResult(TypedDict, total=False):
 
 
 class CallingQueueLeaveResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.queue.leave` (result). Extracted from switchblade `PublicCallQueueLeaveResult.cs`.
+    """Wire schema for the JSON payload of ``calling.queue.leave`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1464,10 +1517,10 @@ class CallingQueueLeaveResult(TypedDict, total=False):
 
 
 class CallingReceiveResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.receive` (result). Extracted from switchblade `PublicCallReceiveResult.cs`.
+    """Wire schema for the JSON payload of ``calling.receive`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     code: str
@@ -1475,10 +1528,10 @@ class CallingReceiveResult(TypedDict, total=False):
 
 
 class CallingReceiveFaxResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.receive_fax` (result). Extracted from switchblade `PublicCallReceiveFaxResult.cs`.
+    """Wire schema for the JSON payload of ``calling.receive_fax`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1489,10 +1542,10 @@ class CallingReceiveFaxResult(TypedDict, total=False):
 
 
 class CallingReceiveFaxStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.receive_fax.stop` (result). Extracted from switchblade `PublicCallReceiveFaxStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.receive_fax.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1503,10 +1556,10 @@ class CallingReceiveFaxStopResult(TypedDict, total=False):
 
 
 class CallingRecordResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.record` (result). Extracted from switchblade `PublicCallRecordResult.cs`.
+    """Wire schema for the JSON payload of ``calling.record`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1518,10 +1571,10 @@ class CallingRecordResult(TypedDict, total=False):
 
 
 class CallingRecordPauseResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.record.pause` (result). Extracted from switchblade `PublicCallRecordPauseResult.cs`.
+    """Wire schema for the JSON payload of ``calling.record.pause`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1532,10 +1585,10 @@ class CallingRecordPauseResult(TypedDict, total=False):
 
 
 class CallingRecordResumeResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.record.resume` (result). Extracted from switchblade `PublicCallRecordResumeResult.cs`.
+    """Wire schema for the JSON payload of ``calling.record.resume`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1546,10 +1599,10 @@ class CallingRecordResumeResult(TypedDict, total=False):
 
 
 class CallingRecordStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.record.stop` (result). Extracted from switchblade `PublicCallRecordStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.record.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1560,10 +1613,10 @@ class CallingRecordStopResult(TypedDict, total=False):
 
 
 class CallingReferResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.refer` (result). Extracted from switchblade `PublicCallReferResult.cs`.
+    """Wire schema for the JSON payload of ``calling.refer`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     code: str
@@ -1572,10 +1625,10 @@ class CallingReferResult(TypedDict, total=False):
 
 
 class CallingSendDigitsResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.send_digits` (result). Extracted from switchblade `PublicCallSendDigitsResult.cs`.
+    """Wire schema for the JSON payload of ``calling.send_digits`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1586,10 +1639,10 @@ class CallingSendDigitsResult(TypedDict, total=False):
 
 
 class CallingSendFaxResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.send_fax` (result). Extracted from switchblade `PublicCallSendFaxResult.cs`.
+    """Wire schema for the JSON payload of ``calling.send_fax`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1600,10 +1653,10 @@ class CallingSendFaxResult(TypedDict, total=False):
 
 
 class CallingSendFaxStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.send_fax.stop` (result). Extracted from switchblade `PublicCallSendFaxStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.send_fax.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1614,10 +1667,10 @@ class CallingSendFaxStopResult(TypedDict, total=False):
 
 
 class CallingStreamResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.stream` (result). Extracted from switchblade `PublicCallStreamResult.cs`.
+    """Wire schema for the JSON payload of ``calling.stream`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1628,10 +1681,10 @@ class CallingStreamResult(TypedDict, total=False):
 
 
 class CallingStreamStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.stream.stop` (result). Extracted from switchblade `PublicCallStreamStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.stream.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1642,10 +1695,10 @@ class CallingStreamStopResult(TypedDict, total=False):
 
 
 class CallingTapResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.tap` (result). Extracted from switchblade `PublicCallTapResult.cs`.
+    """Wire schema for the JSON payload of ``calling.tap`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1657,10 +1710,10 @@ class CallingTapResult(TypedDict, total=False):
 
 
 class CallingTapStopResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.tap.stop` (result). Extracted from switchblade `PublicCallTapStopResult.cs`.
+    """Wire schema for the JSON payload of ``calling.tap.stop`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1671,10 +1724,10 @@ class CallingTapStopResult(TypedDict, total=False):
 
 
 class CallingTransferResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.transfer` (result). Extracted from switchblade `PublicCallTransferResult.cs`.
+    """Wire schema for the JSON payload of ``calling.transfer`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1684,10 +1737,10 @@ class CallingTransferResult(TypedDict, total=False):
 
 
 class CallingUserEventResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `calling.user_event` (result). Extracted from switchblade `PublicCallUserEventResult.cs`.
+    """Wire schema for the JSON payload of ``calling.user_event`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     call_id: str
@@ -1697,10 +1750,10 @@ class CallingUserEventResult(TypedDict, total=False):
 
 
 class MessagingSendResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `messaging.send` (result). Extracted from messaging-python `client.py`.
+    """Wire schema for the JSON payload of ``messaging.send`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     code: str
@@ -1709,10 +1762,10 @@ class MessagingSendResult(TypedDict, total=False):
 
 
 class SignalwireConnectResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `signalwire.connect` (result). Extracted from blade `ConnectResult.cs`.
+    """Wire schema for the JSON payload of ``signalwire.connect`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     accesses: list[dict[str, Any]]
@@ -1736,10 +1789,10 @@ SignalwireDisconnectResult: TypeAlias = "dict[str, Any]"
 
 
 class SignalwireExecuteResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `signalwire.execute` (result). Extracted from blade `ExecuteResult.cs`.
+    """Wire schema for the JSON payload of ``signalwire.execute`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     requester_nodeid: str
@@ -1748,10 +1801,10 @@ class SignalwireExecuteResult(TypedDict, total=False):
 
 
 class SignalwirePingResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `signalwire.ping` (result). Extracted from blade `PingResult.cs`.
+    """Wire schema for the JSON payload of ``signalwire.ping`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     payload: str
@@ -1759,10 +1812,10 @@ class SignalwirePingResult(TypedDict, total=False):
 
 
 class SignalwireReauthenticateResult(TypedDict, total=False):
-    """Wire schema for the JSON payload of `signalwire.reauthenticate` (result). Extracted from blade `ReauthenticateResult.cs`.
+    """Wire schema for the JSON payload of ``signalwire.reauthenticate`` (result).
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     authentication: str

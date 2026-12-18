@@ -1,9 +1,12 @@
 # AUTO-GENERATED from porting-sdk/rest-apis/calling/openapi.yaml — DO NOT EDIT.
 # Regenerate: python3 porting-sdk/scripts/generate_python_rest_types.py
-#
-# One TypedDict per components/schemas entry + per-operation Request/Response
-# aliases. TypedDicts are STATIC-ONLY: at runtime each is a plain dict, so a
-# differently-shaped server response is returned unchanged and never raises.
+"""Typed ``calling`` REST API shapes, generated from the OpenAPI spec.
+
+One ``TypedDict`` per spec schema plus per-operation ``*Request`` / ``*Response``
+aliases. Every shape is static-only: at runtime each is a plain ``dict``, so a
+differently-shaped server response is returned unchanged and never raises.
+"""
+
 from __future__ import annotations
 from typing import Any, Literal, TypeAlias, TypedDict
 
@@ -15,10 +18,40 @@ class AI(TypedDict, total=False):
 
 
 class AIObject(TypedDict, total=False):
-    """Creates an AI agent that conducts voice conversations using automatic speech recognition (ASR),
+    r"""Creates an AI agent that conducts voice conversations using automatic speech recognition (ASR), large language models (LLMs), and text-to-speech (TTS) synthesis.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The agent processes caller speech in real-time, generates contextually appropriate
+    responses, and can execute custom functions to interact with external systems
+    through SignalWire AI Gateway (SWAIG).
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        SWAIG: An array of JSON objects to create user-defined functions/endpoints that
+            can be executed during the dialogue.
+        engine: The engine to use for the language. For example, 'elevenlabs'.
+        global_data: A key-value object for storing data that persists throughout the AI
+            session. Can be set initially in the SWML script or modified during the
+            conversation using the set_global_data action. The global_data object is
+            accessible everywhere in the AI session: prompts, AI parameters, and SWML
+            returned from SWAIG functions. Access properties using template strings
+            (e.g. \${global_data.property_name}).
+        hints: Hints help the AI agent understand certain words or phrases better. Words
+            that can commonly be misinterpreted can be added to the hints to help the AI
+            speak more accurately.
+        languages: An array of JSON objects defining supported languages in the
+            conversation.
+        post_prompt_url: The URL to which to send status callbacks and reports.
+            Authentication can also be set in the url in the format of
+            `username:password@url`.
+        pronounce: An array of JSON objects to clarify the AI's pronunciation of words
+            or expressions.
+        voice: Voice to use for the language. String format: `<engine id>.<voice id>`.
+            Select engine from `gcloud`, `polly`, `amazon`, `azure`, `openai`,
+            `elevenlabs`, `cartesia`, `deepgram`, `rime`, `inworld`, `minimax`,
+            `groq-tts`, `mistral`, `grok`, `smallest`, `fish`, or `speechify`. For
+            example, `gcloud.fr-FR-Neural2-B`.
     """
 
     SWAIG: list[dict[str, Any]] | SWAIG
@@ -39,10 +72,17 @@ class AIObject(TypedDict, total=False):
 
 
 class AIParams(TypedDict, total=False):
-    """An object of any necessary parameters for the API call. The key is the parameter name and the value is the parameter value.
+    """An object of any necessary parameters for the API call.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The key is the parameter name and the value is the parameter value.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        inner_dialog_prompt: The default applies only when `enable_inner_dialog` /
+            `inner_dialog_scorecard` enables it; otherwise the value stays unset.
+        languages_enabled: Deprecated.
     """
 
     acknowledge_interruptions: int | str | bool
@@ -234,8 +274,8 @@ class AIParams(TypedDict, total=False):
 class AIPostPrompt(TypedDict, total=False):
     """The final set of instructions and configuration settings to send to the agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     frequency_penalty: Any
@@ -254,8 +294,8 @@ class AIPostPrompt(TypedDict, total=False):
 class AIPostPromptPom(TypedDict, total=False):
     """The final set of instructions and configuration settings to send to the agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     frequency_penalty: Any
@@ -274,8 +314,8 @@ class AIPostPromptPom(TypedDict, total=False):
 class AIPostPromptText(TypedDict, total=False):
     """The final set of instructions and configuration settings to send to the agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     frequency_penalty: Any
@@ -294,8 +334,12 @@ class AIPostPromptText(TypedDict, total=False):
 class AIPrompt(TypedDict, total=False):
     """Defines the AI agent's personality, goals, behaviors, and instructions for handling conversations.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The prompt establishes how the agent should interact with callers, what information
+    it should gather, and how it should respond to various scenarios. It is recommended
+    to write prompts using markdown formatting.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     contexts: Contexts
@@ -316,8 +360,12 @@ class AIPrompt(TypedDict, total=False):
 class AIPromptPom(TypedDict, total=False):
     """Defines the AI agent's personality, goals, behaviors, and instructions for handling conversations.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The prompt establishes how the agent should interact with callers, what information
+    it should gather, and how it should respond to various scenarios. It is recommended
+    to write prompts using markdown formatting.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     contexts: Contexts
@@ -338,8 +386,12 @@ class AIPromptPom(TypedDict, total=False):
 class AIPromptText(TypedDict, total=False):
     """Defines the AI agent's personality, goals, behaviors, and instructions for handling conversations.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The prompt establishes how the agent should interact with callers, what information
+    it should gather, and how it should respond to various scenarios. It is recommended
+    to write prompts using markdown formatting.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     contexts: Contexts
@@ -392,7 +444,11 @@ class Action(TypedDict, total=False):
 
 
 class AllOfProperty(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        allOf: An array of schemas where all of the schemas must be valid.
+    """
 
     allOf: list[SchemaType]
 
@@ -404,10 +460,20 @@ class AmazonBedrock(TypedDict, total=False):
 
 
 class AmazonBedrockObject(TypedDict, total=False):
-    """Creates a new Bedrock AI Agent
+    """Creates a new Bedrock AI Agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        global_data: A powerful and flexible environmental variable which can accept
+            arbitrary data that is set initially in the SWML script or from the SWML
+            `set_global_data` action. This data can be referenced `globally`. All
+            contained information can be accessed and expanded within the prompt - for
+            example, by using a template string.
+        post_prompt_url: The URL to which to send status callbacks and reports.
+            Authentication can also be set in the url in the format of
+            `username:password@url`.
     """
 
     SWAIG: BedrockSWAIG
@@ -431,16 +497,27 @@ class Answer(TypedDict, total=False):
 
 
 class AnyOfProperty(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        anyOf: An array of schemas where at least one of the schemas must be valid.
+    """
 
     anyOf: list[SchemaType]
 
 
 class ArrayProperty(TypedDict, total=False):
-    """Base interface for all property types
+    """Base interface for all property types.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        description: A description of the property.
+        nullable: Whether the property can be null.
+        type: The type of parameter(s) the AI is passing to the function.
+        default: The default array value
+        items: Schema for array items
     """
 
     description: str
@@ -456,8 +533,16 @@ AttentionTimeout: TypeAlias = "int"
 class BedrockParams(TypedDict, total=False):
     """A JSON object containing parameters as key-value pairs.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        attention_timeout: Effective range 1000..60000 (0 is also accepted). A value
+            outside it is ignored by the engine rather than rejected.
+        hard_stop_prompt: The default applies only when `hard_stop_time` enables it;
+            otherwise the value stays unset.
+        inactivity_timeout: Effective range 10000..3600000 (0 is also accepted). A value
+            outside it is ignored by the engine rather than rejected.
     """
 
     attention_timeout: float | str
@@ -474,8 +559,8 @@ class BedrockParams(TypedDict, total=False):
 class BedrockPostPrompt(TypedDict, total=False):
     """The final set of instructions and configuration settings to send to the agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     pom: list[dict[str, Any]]
@@ -485,8 +570,8 @@ class BedrockPostPrompt(TypedDict, total=False):
 class BedrockPrompt(TypedDict, total=False):
     """Establishes the initial set of instructions and settings to configure the agent.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     pom: list[dict[str, Any]]
@@ -497,10 +582,13 @@ class BedrockPrompt(TypedDict, total=False):
 
 
 class BedrockSWAIG(TypedDict, total=False):
-    """An object holding the user-defined functions/endpoints that can be executed during the dialogue. The engine reads two keys off it: `functions`, the array of function definitions, and `defaults`, an object of settings applied to each of them.
+    """An object holding the user-defined functions/endpoints that can be executed during the dialogue.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    The engine reads two keys off it: `functions`, the array of function definitions,
+    and `defaults`, an object of settings applied to each of them.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     defaults: dict[str, Any]
@@ -510,8 +598,8 @@ class BedrockSWAIG(TypedDict, total=False):
 class BedrockSWAIGFunction(TypedDict, total=False):
     """Without `description` and `function`, `SWAIG` (checked only where amazon_bedrock discards the result) has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str
@@ -524,10 +612,16 @@ class BedrockSWAIGFunction(TypedDict, total=False):
 
 
 class BooleanProperty(TypedDict, total=False):
-    """Base interface for all property types
+    """Base interface for all property types.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        description: A description of the property.
+        nullable: Whether the property can be null.
+        type: The type of parameter(s) the AI is passing to the function.
+        default: The default boolean value
     """
 
     description: str
@@ -537,7 +631,14 @@ class BooleanProperty(TypedDict, total=False):
 
 
 class CallAIMessageRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of a existing call.
+        command: The `calling.ai_message` command is used to inject a message into the
+            AI conversation.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.ai_message"]
@@ -547,8 +648,14 @@ class CallAIMessageRequest(TypedDict, total=False):
 class CallAIMessageResetParams(TypedDict, total=False):
     """Parameters for resetting the AI conversation state.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        full_reset: Whether to perform a full reset of the AI conversation, clearing all
+            history.
+        user_prompt: A new user prompt to set after resetting the conversation.
+        system_prompt: A new system prompt to set after resetting the conversation.
     """
 
     full_reset: bool
@@ -557,10 +664,15 @@ class CallAIMessageResetParams(TypedDict, total=False):
 
 
 class CallCreate422Error(TypedDict, total=False):
-    """The request contains invalid parameters. See errors for details.
+    """The request contains invalid parameters.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    See errors for details.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        errors: List of validation errors.
     """
 
     errors: list[Types_StatusCodes_RestApiErrorItem]
@@ -590,9 +702,54 @@ CallCreateParamsSWML = TypedDict(
     },
     total=False,
 )
-CallCreateParamsSWML.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+CallCreateParamsSWML.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``from`` (``str``): The address that initiated the call. Can be either a E.164
+  formatted number (`+xxxxxxxxxxx`), or a SIP endpoint (`sip:xxx@yyy.zzz`).
+
+Attributes:
+    to: The address that received the call. Can be either a E.164 formatted number
+        (`+xxxxxxxxxxx`), or a SIP endpoint (`sip:xxx@yyy.zzz`).
+    caller_id: The number, in E.164 format, or identifier of the caller.
+    fallback_url: The Fallback URL to handle the call. This parameter allows you to
+        specify a backup webhook or different route in your code containing SWML
+        instructions for handling the call.
+    status_url: A URL that will recieve status updates of the current call. Any call
+        events defined in `status_events` will be delivered to the defined URL.
+    status_events: The call events that will be monitored and sent to the
+        `status_url` when active.
+    url_method: The HTTP method to use when requesting the URL.
+    codecs: A list of codecs to use for the call. Can be an array of codec strings
+        or a comma-separated string. Valid codecs are: `PCMU`, `PCMA`, `G722`,
+        `G729`, `OPUS`, `VP8`, `H264`. For PSTN calls, `PCMA` and `PCMU` are
+        recommended as many other codecs are not supported by PSTN gateways. If a
+        SIP URI with included codecs is passed in the `to` field along with this
+        parameter, the SIP URI codecs will be prioritized.
+    to_script: SWML to run on the destination leg, instead of dialing `to`. Either
+        an SWML document (object, or a JSON/YAML string) or an `http(s)` URL that
+        returns SWML. When set, `to` may be omitted.
+    timeout: Time, in seconds, to wait for the call to be answered.
+    max_price_per_minute: The maximum price, in USD, per minute that the call may
+        cost. The call is rejected if the route costs more.
+    send_digits: DTMF digits to send once the call is answered (`0-9`, `A-D`, `*`,
+        `#`, `w` for wait, `,` for pause), at most 98 characters.
+    region: The region, or ordered list of regions, to originate the call from.
+        Values must be regions available to the project; defaults to the project's
+        region preference.
+    username: SIP authentication username, used when the destination is a SIP
+        endpoint.
+    password: SIP authentication password, used when the destination is a SIP
+        endpoint.
+    headers: Custom SIP headers to send on the outbound leg (at most 20).
+    custom_variables: Variables to set on the call, readable from SWML as
+        `${envs.<name>}` (at most 20). Names must be valid SWML variable names and
+        may not start with `signalwire_`, `sw_`, `rtc_` or `internal_`; values are
+        non-empty strings of at most 1024 bytes.
+    swml: Inline SWML object containing SWML instructions for handling the call.
+        Either `url` or `swml` must be included for a new call.
+"""
 
 CallCreateParamsURL = TypedDict(
     "CallCreateParamsURL",
@@ -618,13 +775,64 @@ CallCreateParamsURL = TypedDict(
     },
     total=False,
 )
-CallCreateParamsURL.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+CallCreateParamsURL.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``from`` (``str``): The address that initiated the call. Can be either a E.164
+  formatted number (`+xxxxxxxxxxx`), or a SIP endpoint (`sip:xxx@yyy.zzz`).
+
+Attributes:
+    to: The address that received the call. Can be either a E.164 formatted number
+        (`+xxxxxxxxxxx`), or a SIP endpoint (`sip:xxx@yyy.zzz`).
+    caller_id: The number, in E.164 format, or identifier of the caller.
+    fallback_url: The Fallback URL to handle the call. This parameter allows you to
+        specify a backup webhook or different route in your code containing SWML
+        instructions for handling the call.
+    status_url: A URL that will recieve status updates of the current call. Any call
+        events defined in `status_events` will be delivered to the defined URL.
+    status_events: The call events that will be monitored and sent to the
+        `status_url` when active.
+    url_method: The HTTP method to use when requesting the URL.
+    codecs: A list of codecs to use for the call. Can be an array of codec strings
+        or a comma-separated string. Valid codecs are: `PCMU`, `PCMA`, `G722`,
+        `G729`, `OPUS`, `VP8`, `H264`. For PSTN calls, `PCMA` and `PCMU` are
+        recommended as many other codecs are not supported by PSTN gateways. If a
+        SIP URI with included codecs is passed in the `to` field along with this
+        parameter, the SIP URI codecs will be prioritized.
+    to_script: SWML to run on the destination leg, instead of dialing `to`. Either
+        an SWML document (object, or a JSON/YAML string) or an `http(s)` URL that
+        returns SWML. When set, `to` may be omitted.
+    timeout: Time, in seconds, to wait for the call to be answered.
+    max_price_per_minute: The maximum price, in USD, per minute that the call may
+        cost. The call is rejected if the route costs more.
+    send_digits: DTMF digits to send once the call is answered (`0-9`, `A-D`, `*`,
+        `#`, `w` for wait, `,` for pause), at most 98 characters.
+    region: The region, or ordered list of regions, to originate the call from.
+        Values must be regions available to the project; defaults to the project's
+        region preference.
+    username: SIP authentication username, used when the destination is a SIP
+        endpoint.
+    password: SIP authentication password, used when the destination is a SIP
+        endpoint.
+    headers: Custom SIP headers to send on the outbound leg (at most 20).
+    custom_variables: Variables to set on the call, readable from SWML as
+        `${envs.<name>}` (at most 20). Names must be valid SWML variable names and
+        may not start with `signalwire_`, `sw_`, `rtc_` or `internal_`; values are
+        non-empty strings of at most 1024 bytes.
+    url: The URL to handle the call. This parameter allows you to specify a webhook
+        or different route in your code containing SWML instructions for handling
+        the call. Either `url` or `swml` must be included for a new call.
+"""
 
 
 class CallCreateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        command: The `dial` command is used to create a new call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     command: Literal["dial"]
     params: CallCreateParamsURL | CallCreateParamsSWML
@@ -634,7 +842,13 @@ CallDirection: TypeAlias = "Literal['inbound', 'outbound', 'outbound-api']"
 
 
 class CallHangupRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of a existing call.
+        command: The `calling.end` command is used to hang up a call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.end"]
@@ -642,7 +856,13 @@ class CallHangupRequest(TypedDict, total=False):
 
 
 class CallHoldRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of a existing call.
+        command: The `calling.ai_hold` command is used to hold a call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.ai_hold"]
@@ -673,13 +893,44 @@ CallLeg = TypedDict(
 )
 CallLeg.__doc__ = """A Call leg (PSTN, SIP, or WebRTC).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``from`` (``str``): The origin number or address.
+
+Attributes:
+    id: The unique identifier of the call on SignalWire. This can be used to update
+        the call programmatically.
+    to: The destination number or address.
+    direction: The direction of the call.
+    source: Source of this call.
+    url: The URL associated with this call.
+    charge: Total charge for this call.
+    created_at: The date and time when the call was created.
+    charge_details: Details on charges associated with this call.
+    status: The status of the call.
+    duration: The duration of the call in seconds.
+    duration_ms: The duration of the call in milliseconds.
+    billing_ms: The billable duration of the call in milliseconds.
+    type: Type of this call.
+    qos_metrics: Media quality metrics reported for the call once it has ended.
+        `null` until metrics are available (always `null` in the response to a new
+        dial).
+    parent_id: The parent call ID if this is a child call.
 """
 
 
 class CallLiveTranscribeRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of a existing call.
+        command: The `calling.live_transcribe` command is used to control live
+            transcription on an active call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.live_transcribe"]
@@ -687,7 +938,14 @@ class CallLiveTranscribeRequest(TypedDict, total=False):
 
 
 class CallLiveTranslateRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of a existing call.
+        command: The `calling.live_translate` command is used to control live
+            translation on an active call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.live_translate"]
@@ -698,7 +956,14 @@ CallRequest: TypeAlias = "CallCreateRequest | CallUpdateCurrentCallRequest | Cal
 
 
 class CallDisconnectRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.disconnect` command disconnects bridged calls without
+            hanging up either leg.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.disconnect"]
@@ -706,7 +971,14 @@ class CallDisconnectRequest(TypedDict, total=False):
 
 
 class CallPlayRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.play` command plays audio, TTS, silence, or ringtone to a
+            call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.play"]
@@ -714,7 +986,13 @@ class CallPlayRequest(TypedDict, total=False):
 
 
 class CallPlayPauseRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.play.pause` command pauses an active play operation.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.play.pause"]
@@ -722,7 +1000,13 @@ class CallPlayPauseRequest(TypedDict, total=False):
 
 
 class CallPlayResumeRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.play.resume` command resumes a paused play operation.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.play.resume"]
@@ -730,7 +1014,13 @@ class CallPlayResumeRequest(TypedDict, total=False):
 
 
 class CallPlayStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.play.stop` command stops an active play operation.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.play.stop"]
@@ -738,7 +1028,14 @@ class CallPlayStopRequest(TypedDict, total=False):
 
 
 class CallPlayVolumeRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.play.volume` command adjusts the volume of an active play
+            operation.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.play.volume"]
@@ -746,7 +1043,14 @@ class CallPlayVolumeRequest(TypedDict, total=False):
 
 
 class CallRecordRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.record` command starts recording a call. Supports parallel
+            recordings via multiple control_ids.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.record"]
@@ -754,7 +1058,13 @@ class CallRecordRequest(TypedDict, total=False):
 
 
 class CallRecordPauseRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.record.pause` command pauses an active recording.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.record.pause"]
@@ -762,7 +1072,13 @@ class CallRecordPauseRequest(TypedDict, total=False):
 
 
 class CallRecordResumeRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.record.resume` command resumes a paused recording.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.record.resume"]
@@ -770,7 +1086,13 @@ class CallRecordResumeRequest(TypedDict, total=False):
 
 
 class CallRecordStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.record.stop` command stops an active recording.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.record.stop"]
@@ -778,7 +1100,14 @@ class CallRecordStopRequest(TypedDict, total=False):
 
 
 class CallCollectRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.collect` command collects DTMF or speech input from a
+            call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.collect"]
@@ -786,7 +1115,13 @@ class CallCollectRequest(TypedDict, total=False):
 
 
 class CallCollectStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.collect.stop` command stops an active input collection.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.collect.stop"]
@@ -794,7 +1129,14 @@ class CallCollectStopRequest(TypedDict, total=False):
 
 
 class CallCollectStartInputTimersRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.collect.start_input_timers` command starts input timers on
+            an active collect operation.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.collect.start_input_timers"]
@@ -802,7 +1144,14 @@ class CallCollectStartInputTimersRequest(TypedDict, total=False):
 
 
 class CallDetectRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.detect` command starts a detector (answering machine, fax,
+            or digit).
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.detect"]
@@ -810,7 +1159,13 @@ class CallDetectRequest(TypedDict, total=False):
 
 
 class CallDetectStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.detect.stop` command stops an active detector.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.detect.stop"]
@@ -818,7 +1173,14 @@ class CallDetectStopRequest(TypedDict, total=False):
 
 
 class CallTapRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.tap` command taps call audio to an RTP or WebSocket
+            endpoint.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.tap"]
@@ -826,7 +1188,13 @@ class CallTapRequest(TypedDict, total=False):
 
 
 class CallTapStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.tap.stop` command stops an active tap.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.tap.stop"]
@@ -834,7 +1202,14 @@ class CallTapStopRequest(TypedDict, total=False):
 
 
 class CallStreamRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.stream` command streams call audio to a WebSocket
+            endpoint.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.stream"]
@@ -842,7 +1217,13 @@ class CallStreamRequest(TypedDict, total=False):
 
 
 class CallStreamStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.stream.stop` command stops an active audio stream.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.stream.stop"]
@@ -850,7 +1231,13 @@ class CallStreamStopRequest(TypedDict, total=False):
 
 
 class CallDenoiseRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.denoise` command starts noise reduction on a call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.denoise"]
@@ -858,7 +1245,13 @@ class CallDenoiseRequest(TypedDict, total=False):
 
 
 class CallDenoiseStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.denoise.stop` command stops noise reduction on a call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.denoise.stop"]
@@ -866,7 +1259,14 @@ class CallDenoiseStopRequest(TypedDict, total=False):
 
 
 class CallTranscribeRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.transcribe` command starts call transcription. Only one
+            active transcription per call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.transcribe"]
@@ -874,7 +1274,13 @@ class CallTranscribeRequest(TypedDict, total=False):
 
 
 class CallTranscribeStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.transcribe.stop` command stops active transcription.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.transcribe.stop"]
@@ -882,7 +1288,13 @@ class CallTranscribeStopRequest(TypedDict, total=False):
 
 
 class CallAIStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.ai.stop` command stops an active AI session on a call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.ai.stop"]
@@ -890,7 +1302,15 @@ class CallAIStopRequest(TypedDict, total=False):
 
 
 class CallAISidecarRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.ai_sidecar` command starts an AI sidecar on a call, which
+            runs live transcription with an LLM, SWAIG and MCP loop on top and advises
+            without taking over the call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.ai_sidecar"]
@@ -898,7 +1318,14 @@ class CallAISidecarRequest(TypedDict, total=False):
 
 
 class CallAISidecarAskRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.ai_sidecar.ask` command queues a question for the call's
+            active AI sidecar.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.ai_sidecar.ask"]
@@ -906,7 +1333,14 @@ class CallAISidecarAskRequest(TypedDict, total=False):
 
 
 class CallAISidecarPokeRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.ai_sidecar.poke` command sends text to the call's active
+            AI sidecar.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.ai_sidecar.poke"]
@@ -914,7 +1348,14 @@ class CallAISidecarPokeRequest(TypedDict, total=False):
 
 
 class CallAISidecarStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.ai_sidecar.stop` command stops the call's active AI
+            sidecar.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.ai_sidecar.stop"]
@@ -922,7 +1363,14 @@ class CallAISidecarStopRequest(TypedDict, total=False):
 
 
 class CallAISidecarStatusRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.ai_sidecar.status` command reports the state of the call's
+            AI sidecar.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.ai_sidecar.status"]
@@ -930,7 +1378,13 @@ class CallAISidecarStatusRequest(TypedDict, total=False):
 
 
 class CallSendFaxStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.send_fax.stop` command stops an active fax send operation.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.send_fax.stop"]
@@ -938,7 +1392,14 @@ class CallSendFaxStopRequest(TypedDict, total=False):
 
 
 class CallReceiveFaxStopRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.receive_fax.stop` command stops an active fax receive
+            operation.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.receive_fax.stop"]
@@ -946,7 +1407,13 @@ class CallReceiveFaxStopRequest(TypedDict, total=False):
 
 
 class CallReferRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.refer` command transfers a SIP call via SIP REFER.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.refer"]
@@ -978,8 +1445,26 @@ VideoRoomCallLeg = TypedDict(
 )
 VideoRoomCallLeg.__doc__ = """A PSTN or SIP leg joined to a video room.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``from`` (``str | None``): The origin number or address.
+
+Attributes:
+    id: The unique identifier of the call on SignalWire.
+    to: The destination number or address.
+    direction: The direction of the call.
+    source: Source of this call.
+    url: Always null for video room legs.
+    charge: Total charge for this call.
+    created_at: The date and time when the call was created.
+    charge_details: Details on charges associated with this call.
+    status: The status of the call.
+    duration: The duration of the call in seconds.
+    duration_ms: The duration of the call in milliseconds.
+    type: Type of this call.
 """
 
 DialogflowCallLeg = TypedDict(
@@ -1001,8 +1486,24 @@ DialogflowCallLeg = TypedDict(
 )
 DialogflowCallLeg.__doc__ = """A Dialogflow call.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``from`` (``str | None``): The origin number or address.
+
+Attributes:
+    id: The unique identifier of the call on SignalWire.
+    to: The destination number or address.
+    source: Source of this call.
+    url: Always null for Dialogflow calls.
+    charge: Total charge for this call.
+    created_at: The date and time when the call was created.
+    charge_details: Details on charges associated with this call.
+    status: The status of the call.
+    duration: The duration of the call in seconds.
+    type: Type of this call.
 """
 
 CallResponseStatus: TypeAlias = "Literal['queued', 'initiated', 'created', 'ringing', 'answered', 'ending', 'ended', 'failed', 'canceled', 'completed']"
@@ -1011,7 +1512,14 @@ CallStatus: TypeAlias = "str"
 
 
 class CallTransferRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of a existing call.
+        command: The `calling.transfer` command is used to transfer an active call to a
+            new destination.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.transfer"]
@@ -1019,7 +1527,13 @@ class CallTransferRequest(TypedDict, total=False):
 
 
 class CallUnholdRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of a existing call.
+        command: The `calling.ai_unhold` command is used to unhold a call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.ai_unhold"]
@@ -1027,14 +1541,32 @@ class CallUnholdRequest(TypedDict, total=False):
 
 
 class CallUpdateCurrentCallRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        command: The `update` command is used to update a existing call with a new
+            dialplan.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     command: Literal["update"]
     params: CallUpdateParamsURL | CallUpdateParamsSWML
 
 
 class CallUpdateParamsSWML(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of a existing call.
+        fallback_url: The Fallback URL to handle the call. This parameter allows you to
+            specify a backup webhook or different route in your code containing SWML
+            instructions for handling the call.
+        status: Either `canceled` (to cancel a not yet connected call) or `completed`
+            (to end a call that is in progress).
+        status_url: A URL to receive call status update callbacks.
+        swml: Inline SWML object containing SWML instructions for handling the call.
+            Either `url` or `swml` must be included for a new call.
+    """
 
     id: uuid
     fallback_url: str
@@ -1044,7 +1576,20 @@ class CallUpdateParamsSWML(TypedDict, total=False):
 
 
 class CallUpdateParamsURL(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of a existing call.
+        fallback_url: The Fallback URL to handle the call. This parameter allows you to
+            specify a backup webhook or different route in your code containing SWML
+            instructions for handling the call.
+        status: Either `canceled` (to cancel a not yet connected call) or `completed`
+            (to end a call that is in progress).
+        status_url: A URL to receive call status update callbacks.
+        url: The URL to handle the call. This parameter allows you to specify a webhook
+            or different route in your code containing SWML instructions for handling
+            the call. Either `url` or `swml` must be included for a new call.
+    """
 
     id: uuid
     fallback_url: str
@@ -1054,7 +1599,14 @@ class CallUpdateParamsURL(TypedDict, total=False):
 
 
 class CallUserEventRequest(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of a existing call.
+        command: The `calling.user_event` command is used to fire a custom user event on
+            the call.
+        params: An object of parameters that will be utilized by the active command.
+    """
 
     id: uuid
     command: Literal["calling.user_event"]
@@ -1130,7 +1682,12 @@ class ChangeStepAction(TypedDict, total=False):
 
 
 class ChargeDetails(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        description: Description for this charge.
+        charge: Charged amount.
+    """
 
     description: str
     charge: float
@@ -1151,9 +1708,12 @@ CondElse = TypedDict(
     },
     total=False,
 )
-CondElse.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+CondElse.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``else`` (``list[SWMLMethod]``)
+"""
 
 CondParams = TypedDict(
     "CondParams",
@@ -1164,9 +1724,12 @@ CondParams = TypedDict(
     },
     total=False,
 )
-CondParams.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+CondParams.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``else`` (``list[SWMLMethod]``)
+"""
 
 CondReg = TypedDict(
     "CondReg",
@@ -1177,9 +1740,12 @@ CondReg = TypedDict(
     },
     total=False,
 )
-CondReg.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+CondReg.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``else`` (``list[SWMLMethod]``)
+"""
 
 
 class Connect(TypedDict, total=False):
@@ -1198,8 +1764,17 @@ class ConnectHeaders(TypedDict, total=False):
 class ConnectSwitch(TypedDict, total=False):
     """Execute different instructions based on a variable's value.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        default: Array of SWML methods to execute if no `case` matches. If omitted and
+            no case matches, execution stops with an error.
+        case: Map of values to arrays of SWML methods to execute. The key is the value
+            to compare against `variable` (after applying `transform`); the value is the
+            array of methods to run on match.
+        variable: Variable path to match. Specified without the `%{}` wrapper (e.g.
+            `message.body`).
     """
 
     default: list[SWMLMethod] | dict[str, Any]
@@ -1208,13 +1783,43 @@ class ConnectSwitch(TypedDict, total=False):
 
 
 class ConstProperty(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        const: A constant value that can be passed to the function.
+    """
 
     const: dict[str, Any]
 
 
 class ContextPOMSteps(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: The name of the step. The name must be unique within the context. The name
+            is used for referencing the step in the context.
+        step_criteria: The criteria that must be met for the AI to proceed to the next
+            step. The criteria is an instruction given to the AI. It's **highly**
+            recommended you create a custom criteria for the step to get the intended
+            behavior.
+        functions: An array of strings, where each string is the name of a
+            SWAIG.function that can be executed from this step.
+        valid_contexts: An array of context names that the AI can transition to from
+            this step. This must be a valid `contexts.name` that is present in your
+            `contexts` object.
+        skip_user_turn: A boolean value, if set to `true`, will skip the user's turn to
+            respond in the conversation and proceed to the next step. **Default:**
+            `false`.
+        end: A boolean value that determines if the step is the last in the context. If
+            `true`, the context ends after this step. Cannot be used along with the
+            `valid_steps` parameter. **Default:** `false`.
+        valid_steps: An array of valid steps that the conversation can proceed to from
+            this step. If the array is empty, or the `valid_steps` key is not present,
+            the conversation will proceed to the next step in the context.
+        pom: An array of objects that define the POM for the step. POM is the
+            Post-Prompt Object Model, which is used to define the flow of the
+            conversation.
+    """
 
     name: str
     step_criteria: str
@@ -1264,7 +1869,31 @@ class ContextSwitchAction(TypedDict, total=False):
 
 
 class ContextTextSteps(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        name: The name of the step. The name must be unique within the context. The name
+            is used for referencing the step in the context.
+        step_criteria: The criteria that must be met for the AI to proceed to the next
+            step. The criteria is an instruction given to the AI. It's **highly**
+            recommended you create a custom criteria for the step to get the intended
+            behavior.
+        functions: An array of strings, where each string is the name of a
+            SWAIG.function that can be executed from this step.
+        valid_contexts: An array of context names that the AI can transition to from
+            this step. This must be a valid `contexts.name` that is present in your
+            `contexts` object.
+        skip_user_turn: A boolean value, if set to `true`, will skip the user's turn to
+            respond in the conversation and proceed to the next step. **Default:**
+            `false`.
+        end: A boolean value that determines if the step is the last in the context. If
+            `true`, the context ends after this step. Cannot be used along with the
+            `valid_steps` parameter. **Default:** `false`.
+        valid_steps: An array of valid steps that the conversation can proceed to from
+            this step. If the array is empty, or the `valid_steps` key is not present,
+            the conversation will proceed to the next step in the context.
+        text: The prompt or instructions given to the AI at this step.
+    """
 
     name: str
     step_criteria: str
@@ -1280,7 +1909,22 @@ ContextsObject: TypeAlias = "ContextsPOMObject | ContextsTextObject"
 
 
 class ContextsPOMObject(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        steps: An array of step objects that define the conversation flow for this
+            context. Steps execute sequentially unless otherwise specified.
+        isolated: When `true`, resets conversation history to only the system prompt
+            when entering this context. Useful for focused tasks that shouldn't be
+            influenced by previous conversation. **Default:** `false`.
+        enter_fillers: Language-specific filler phrases played when transitioning into
+            this context. Helps provide smooth context switches.
+        exit_fillers: Language-specific filler phrases played when leaving this context.
+            Ensures natural transitions out of specialized modes.
+        pom: An array of objects that define the POM for the context. POM is the
+            Post-Prompt Object Model, which is used to define the flow of the
+            conversation.
+    """
 
     steps: list[ContextSteps]
     isolated: bool
@@ -1290,7 +1934,20 @@ class ContextsPOMObject(TypedDict, total=False):
 
 
 class ContextsTextObject(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        steps: An array of step objects that define the conversation flow for this
+            context. Steps execute sequentially unless otherwise specified.
+        isolated: When `true`, resets conversation history to only the system prompt
+            when entering this context. Useful for focused tasks that shouldn't be
+            influenced by previous conversation. **Default:** `false`.
+        enter_fillers: Language-specific filler phrases played when transitioning into
+            this context. Helps provide smooth context switches.
+        exit_fillers: Language-specific filler phrases played when leaving this context.
+            Ensures natural transitions out of specialized modes.
+        text: The text to send to the agent.
+    """
 
     steps: list[ContextSteps]
     isolated: bool
@@ -1317,7 +1974,7 @@ CustomTranslationFilter: TypeAlias = "str"
 class DataMap(TypedDict, total=False):
     """Open shape: extra server keys permitted; not validated at runtime."""
 
-    contexts: list[Any] | bool | None | float | dict[str, Any] | str
+    contexts: list[Any] | bool | float | dict[str, Any] | str | None
     expressions: list[Expression] | Expression
     output: Output
     webhooks: list[Webhook] | Webhook
@@ -1347,8 +2004,22 @@ class EnterQueue(TypedDict, total=False):
 class EnterQueueObject(TypedDict, total=False):
     """Place the current call in a named queue where it will wait to be connected to an available agent or resource.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    While waiting, callers will hear music or custom audio. When an agent connects to
+    the queue (using the connect method), the caller and agent are bridged together.
+    After the bridge completes, execution continues with the SWML script specified in
+    transfer_after_bridge.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        queue_name: Name of the queue to enter. If a queue with this name does not
+            exist, it will be automatically created.
+        status_url: HTTP or HTTPS URL to deliver queue status events. Default not set
+        wait_time: Maximum time in seconds to wait in the queue before timeout. Default
+            `180`
+        wait_url: URL for media to play while waiting in the queue. Default hold music
+            will be played if not set
     """
 
     execute_after_queue: str | SWMLVar
@@ -1368,8 +2039,17 @@ class Execute(TypedDict, total=False):
 class ExecuteSwitch(TypedDict, total=False):
     """Execute different instructions based on a variable's value.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        default: Array of SWML methods to execute if no `case` matches. If omitted and
+            no case matches, execution stops with an error.
+        case: Map of values to arrays of SWML methods to execute. The key is the value
+            to compare against `variable` (after applying `transform`); the value is the
+            array of methods to run on match.
+        variable: Variable path to match. Specified without the `%{}` wrapper (e.g.
+            `message.body`).
     """
 
     default: list[SWMLMethod] | dict[str, Any]
@@ -1390,8 +2070,12 @@ Expression = TypedDict(
 )
 Expression.__doc__ = """Without one of `expr` / `string` and `output`, a Expression has no effect: it is accepted and ignored, not rejected.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``nomatch-output`` (``Output``)
 """
 
 FabricDeviceLeg = TypedDict(
@@ -1413,8 +2097,25 @@ FabricDeviceLeg = TypedDict(
 )
 FabricDeviceLeg.__doc__ = """A Fabric subscriber device leg.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``from`` (``str``): The origin number or address.
+
+Attributes:
+    id: The unique identifier of the call on SignalWire. This can be used to update
+        the call programmatically.
+    to: The destination number or address.
+    direction: The direction of the call.
+    source: Source of this call.
+    url: The URL associated with this call.
+    charge: Total charge for this call.
+    created_at: The date and time when the call was created.
+    charge_details: Details on charges associated with this call.
+    status: The status of the call. Always null for Fabric subscriber device legs.
+    type: Type of this call.
 """
 
 
@@ -1479,10 +2180,18 @@ FunctionParameters = TypedDict(
     },
     total=False,
 )
-FunctionParameters.__doc__ = """A JSON Schema (draft 2020-12) that may also carry `example`, `nullable`, `propertyOrdering`: the value is forwarded verbatim to whichever model API the session resolves to, and those receivers do not accept one vocabulary, so a schema here must be able to express their UNION (vocabulary_union). The engine does not inspect it.
+FunctionParameters.__doc__ = """A JSON Schema (draft 2020-12) that may also carry `example`, `nullable`, `propertyOrdering`: the value is forwarded verbatim to whichever model API the session resolves to, and those receivers do not accept one vocabulary, so a schema here must be able to express their UNION (vocabulary_union).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+The engine does not inspect it.
+
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``not`` (``FunctionParameters | bool``)
+- ``else`` (``FunctionParameters | bool``)
+- ``if`` (``FunctionParameters | bool``)
 """
 
 
@@ -1495,8 +2204,8 @@ class Goto(TypedDict, total=False):
 class HangUpHookSWAIGFunction(TypedDict, total=False):
     """Without one of `data_map` / `web_hook_url`, one of `description` / `purpose` and `function`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str
@@ -1615,16 +2324,28 @@ class HoldAction(TypedDict, total=False):
 
 
 class InjectAction(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        inject: Injects a message into the conversation to be translated and spoken to
+            the specified party.
+    """
 
     inject: dict[str, Any]
 
 
 class IntegerProperty(TypedDict, total=False):
-    """Base interface for all property types
+    """Base interface for all property types.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        description: A description of the property.
+        nullable: Whether the property can be null.
+        type: The type of parameter(s) the AI is passing to the function.
+        enum: An array of integers that are the possible values
+        default: The default integer value
     """
 
     description: str
@@ -1641,10 +2362,67 @@ class JoinConference(TypedDict, total=False):
 
 
 class JoinConferenceObject(TypedDict, total=False):
-    """Join an ad-hoc audio conference.
+    r"""Join an ad-hoc audio conference.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    This method allows you to connect the current call to a named conference where
+    multiple participants can communicate simultaneously.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        beep: Sets the behavior of the beep sound when joining or leaving the
+            conference. Default `\"true\"`.
+        coach: Coach accepts a call SID of a call that is currently connected to an
+            in-progress conference. Specifying a call SID that does not exist or is no
+            longer connected will result in a failure.
+        end_on_exit: Ends the conference when the main participant leaves. This means
+            the end action will not wait on more participants to leave before ending.
+            Default `false`.
+        max_participants: The maximum number of participants allowed in the conference.
+            If the limit is reached, new participants will not be able to join. Default
+            `100000`.
+        muted: Whether to join the conference in a muted state. If set to `true`, the
+            participant will be muted upon joining. Default `false`.
+        name: A friendly name to identify the stream at the WebSocket endpoint. Default
+            not set
+        record: Enables or disables recording of the conference. Default
+            `\"do-not-record\"`.
+        recording_status_callback: The URL to which recording status events will be
+            sent. This URL must be publicly accessible and able to handle HTTP requests.
+            Default not set
+        recording_status_callback_event: Space-separated list of one or more events to
+            send to the recording status callback URL. Possible values: `in-progress`,
+            `completed`, `absent`. Default not set
+        recording_status_callback_event_type: The content type used when sending
+            recording status events to the recording status callback URL. Defaults to
+            `relay`. An unlisted value is rejected rather than falling back to the
+            default.
+        recording_status_callback_method: The HTTP method to use when sending recording
+            status events to the recording status callback URL. Default `\"POST\"`.
+        region: Specifies the geographical region where the conference will be hosted.
+            Default not set
+        start_on_enter: Starts the conference when the main participant joins. This
+            means the start action will not wait on more participants to join before
+            starting. Default `true`.
+        status_callback: The URL to which status events will be sent. This URL must be
+            publicly accessible and able to handle HTTP requests. Default not set
+        status_callback_event: Space-separated list of one or more events to send to the
+            status callback URL. Possible values: `start`, `end`, `join`, `leave`,
+            `mute`, `hold`, `modify`, `speaker`, `announcement`. Default not set
+        status_callback_event_type: The content type used when sending status events to
+            the status callback URL. Default not set
+        status_callback_method: The HTTP method to use when sending status events to the
+            status callback URL. Default `\"POST\"`.
+        stream: Attach a bidirectional WebSocket stream to the conference. Conference
+            audio is streamed to the `url`, enabling real-time audio processing,
+            transcription, or AI agents that listen to the conference. Uses the same
+            stream schema as the `stream` device type in `connect`.
+        trim: If set to `trim-silence`, it will remove silence from the start of the
+            recording. If set to `do-not-trim`, it will keep the silence. Default
+            `\"trim-silence\"`.
+        wait_url: A URL that will play media when the conference is put on hold. Default
+            hold music will be played if not set
     """
 
     beep: Literal["true", "false", "onEnter", "onExit"] | SWMLVar
@@ -1705,8 +2483,8 @@ class LanguageParams(TypedDict, total=False):
 class Languages(TypedDict, total=False):
     """Without one of `code` / `listen_language`, `name` and `voice`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     auto_emotion: bool | str
@@ -1729,8 +2507,8 @@ class Languages(TypedDict, total=False):
 class LanguagesWithFillers(TypedDict, total=False):
     """Without one of `code` / `listen_language`, `name` and `voice`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     auto_emotion: bool | str
@@ -1753,8 +2531,8 @@ class LanguagesWithFillers(TypedDict, total=False):
 class LanguagesWithSoloFillers(TypedDict, total=False):
     """Without one of `code` / `listen_language`, `name` and `voice`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     auto_emotion: bool | str
@@ -1781,7 +2559,11 @@ class LiveTranscribe(TypedDict, total=False):
 
 
 class LiveTranscribeStartAction(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        start: Starts live transcription of the call.
+    """
 
     start: dict[str, Any]
 
@@ -1790,7 +2572,11 @@ LiveTranscribeStopAction: TypeAlias = "Literal['stop']"
 
 
 class LiveTranscribeSummarizeAction(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        summarize: Request an on-demand AI summary of the conversation.
+    """
 
     summarize: dict[str, Any]
 
@@ -1802,13 +2588,21 @@ class LiveTranslate(TypedDict, total=False):
 
 
 class LiveTranslateInjectAction(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        inject: Inject a message into the conversation to be translated and spoken.
+    """
 
     inject: dict[str, Any]
 
 
 class LiveTranslateStartAction(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        start: Starts live translation of the call.
+    """
 
     start: dict[str, Any]
 
@@ -1817,23 +2611,39 @@ LiveTranslateStopAction: TypeAlias = "Literal['stop']"
 
 
 class LiveTranslateSummarizeAction(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        summarize: Request an on-demand AI summary of the translated conversation.
+    """
 
     summarize: dict[str, Any]
 
 
 class NullProperty(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        type: The type of parameter(s) the AI is passing to the function.
+        description: A description of the property.
+    """
 
     type: Literal["null"]
     description: str
 
 
 class NumberProperty(TypedDict, total=False):
-    """Base interface for all property types
+    """Base interface for all property types.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        description: A description of the property.
+        nullable: Whether the property can be null.
+        type: The type of parameter(s) the AI is passing to the function.
+        enum: An array of integers that are the possible values
+        default: The default integer value
     """
 
     description: str
@@ -1844,10 +2654,18 @@ class NumberProperty(TypedDict, total=False):
 
 
 class ObjectProperty(TypedDict, total=False):
-    """Base interface for all property types
+    """Base interface for all property types.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        description: A description of the property.
+        nullable: Whether the property can be null.
+        type: The type of parameter(s) the AI is passing to the function.
+        default: The default object value
+        properties: Nested properties
+        required: Required property names
     """
 
     description: str
@@ -1859,7 +2677,11 @@ class ObjectProperty(TypedDict, total=False):
 
 
 class OneOfProperty(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        oneOf: An array of schemas where exactly one of the schemas must be valid.
+    """
 
     oneOf: list[SchemaType]
 
@@ -1875,8 +2697,8 @@ class Output(TypedDict, total=False):
 class POM(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -1934,9 +2756,14 @@ PayPrompts = TypedDict(
     },
     total=False,
 )
-PayPrompts.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+PayPrompts.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``for`` (``Literal['payment-card-number', 'expiration-date', 'security-code',
+  'postal-code', 'bank-routing-number', 'bank-account-number', 'payment-processing',
+  'payment-completed', 'payment-failed', 'payment-canceled'] | SWMLVar``)
+"""
 
 
 class Play(TypedDict, total=False):
@@ -1948,8 +2775,25 @@ class Play(TypedDict, total=False):
 class PlayWithURL(TypedDict, total=False):
     """Play file(s), ringtones, speech or silence.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        auto_answer: If `true`, the call will automatically answer as the sound is
+            playing. If `false`, you will start playing the audio during early media.
+            Default `true`.
+        say_gender: Gender to use for the text to speech.
+        say_language: The language to use for the text to speech.
+        say_voice: The voice to use for the text to speech.
+        status_url: http or https URL to deliver play status events
+        urls: Array of URLs to play. Required if `url` is not present. Allowed URLs are:
+            - http:// or https:// - audio file to GET
+            - ring:[duration:]`<country code>` - ring tone to play. For example: ring:us
+              to play single ring or ring:20.0:us to play ring for 20 seconds.
+            - say:`<text to speak>` - Sentence to say
+            - silence: `<duration>` - seconds of silence to play
+        volume: Volume level for the audio file. Default is `0`. Valid range is -40 to
+            40.
     """
 
     auto_answer: bool | str | SWMLVar
@@ -1966,8 +2810,25 @@ class PlayWithURL(TypedDict, total=False):
 class PlayWithURLS(TypedDict, total=False):
     """Play file(s), ringtones, speech or silence.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        auto_answer: If `true`, the call will automatically answer as the sound is
+            playing. If `false`, you will start playing the audio during early media.
+            Default `true`.
+        say_gender: Gender to use for the text to speech.
+        say_language: The language to use for the text to speech.
+        say_voice: The voice to use for the text to speech.
+        status_url: http or https URL to deliver play status events
+        urls: Array of URLs to play. Required if `url` is not present. Allowed URLs are:
+            - http:// or https:// - audio file to GET
+            - ring:[duration:]`<country code>` - ring tone to play. For example: ring:us
+              to play single ring or ring:20.0:us to play ring for 20 seconds.
+            - say:`<text to speak>` - Sentence to say
+            - silence: `<duration>` - seconds of silence to play
+        volume: Volume level for the audio file. Default is `0`. Valid range is -40 to
+            40.
     """
 
     auto_answer: bool | str | SWMLVar
@@ -2018,8 +2879,8 @@ class PlaybackBGAction(TypedDict, total=False):
 class PomSectionBodyContent(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -2033,8 +2894,8 @@ class PomSectionBodyContent(TypedDict, total=False):
 class PomSectionBulletsContent(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -2062,8 +2923,12 @@ Pronounce = TypedDict(
 )
 Pronounce.__doc__ = """Without `replace` and `with`, the element has no effect: it is accepted and ignored, not rejected.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``with`` (``str``)
 """
 
 
@@ -2094,13 +2959,16 @@ class Request(TypedDict, total=False):
 Return = TypedDict(
     "Return",
     {
-        "return": "dict[str, Any] | list[Any] | bool | None | float | str",
+        "return": "dict[str, Any] | list[Any] | bool | float | str | None",
     },
     total=False,
 )
-Return.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+Return.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``return`` (``dict[str, Any] | list[Any] | bool | float | str | None``)
+"""
 
 
 class SIPRefer(TypedDict, total=False):
@@ -2112,8 +2980,22 @@ class SIPRefer(TypedDict, total=False):
 class SMSWithBody(TypedDict, total=False):
     """Send an outbound SMS or MMS message to a PSTN phone number.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        body: Optional if `media` is present. The body of the SMS message.
+        from_number: Phone number the SMS message will be sent from in E.164 format.
+        media: Required if `body` is not present. Array of media URLs to include in the
+            message.
+        region: Region of the world to originate the message from. Chosen based on
+            account preferences or device location if not specified.
+        status_callback: URL to receive delivery status callbacks for the outbound
+            message (e.g., `queued`, `sent`, `delivered`, `failed`). Not set if not
+            specified. The callback uses the [message status callback
+            payload](https://signalwire.com/docs/apis/rest/messages/webhooks/message-status-callback).
+        tags: Array of tags to associate with the message to facilitate log searches.
+        to_number: Phone number to send SMS message to in E.164 format.
     """
 
     body: str | SWMLVar
@@ -2128,8 +3010,22 @@ class SMSWithBody(TypedDict, total=False):
 class SMSWithMedia(TypedDict, total=False):
     """Send an outbound SMS or MMS message to a PSTN phone number.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        body: Optional if `media` is present. The body of the SMS message.
+        from_number: Phone number the SMS message will be sent from in E.164 format.
+        media: Required if `body` is not present. Array of media URLs to include in the
+            message.
+        region: Region of the world to originate the message from. Chosen based on
+            account preferences or device location if not specified.
+        status_callback: URL to receive delivery status callbacks for the outbound
+            message (e.g., `queued`, `sent`, `delivered`, `failed`). Not set if not
+            specified. The callback uses the [message status callback
+            payload](https://signalwire.com/docs/apis/rest/messages/webhooks/message-status-callback).
+        tags: Array of tags to associate with the message to facilitate log searches.
+        to_number: Phone number to send SMS message to in E.164 format.
     """
 
     body: str | SWMLVar
@@ -2167,8 +3063,8 @@ class SWAIGDefaults(TypedDict, total=False):
 class SWAIGFunction(TypedDict, total=False):
     """Without one of `data_map` / `web_hook_url`, one of `description` / `purpose` and `function`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str
@@ -2194,8 +3090,8 @@ class SWAIGFunction(TypedDict, total=False):
 class SWAIGIncludes(TypedDict, total=False):
     """Without `functions` and `url`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     auth_password: str
@@ -2331,7 +3227,13 @@ class SendSMS(TypedDict, total=False):
 
 
 class Set(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        set: Set script variables to the specified values. Accepts an object mapping
+            variable names to values. Variables set using set can be removed using
+            unset.
+    """
 
     set: dict[str, Any]
 
@@ -2414,7 +3316,12 @@ SpeechEngine: TypeAlias = "Literal['deepgram', 'google']"
 
 
 class StartAction(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        start: Starts live translation of the call. The translation will be sent to the
+            specified URL.
+    """
 
     start: dict[str, Any]
 
@@ -2422,8 +3329,8 @@ class StartAction(TypedDict, total=False):
 class StartUpHookSWAIGFunction(TypedDict, total=False):
     """Without one of `data_map` / `web_hook_url`, one of `description` / `purpose` and `function`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str
@@ -2536,10 +3443,19 @@ StringFormat: TypeAlias = "Literal['date_time', 'time', 'date', 'duration', 'ema
 
 
 class StringProperty(TypedDict, total=False):
-    """Base interface for all property types
+    """Base interface for all property types.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        description: A description of the property.
+        nullable: Whether the property can be null.
+        type: The type of parameter(s) the AI is passing to the function.
+        enum: An array of strings that are the possible values
+        default: The default string value
+        pattern: Regular expression pattern
+        format: String format (email, date-time, etc.)
     """
 
     description: str
@@ -2552,7 +3468,12 @@ class StringProperty(TypedDict, total=False):
 
 
 class SummarizeAction(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        summarize: Summarizes the conversation as an object, allowing you to specify the
+            webhook url and prompt for the summary.
+    """
 
     summarize: dict[str, Any]
 
@@ -2563,8 +3484,8 @@ SummarizeActionUnion: TypeAlias = "SummarizeAction | Literal['summarize']"
 class SummarizeConversationSWAIGFunction(TypedDict, total=False):
     """Without one of `data_map` / `web_hook_url`, one of `description` / `purpose` and `function`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str
@@ -2645,13 +3566,23 @@ TranscribeDirection: TypeAlias = "Literal['remote-caller', 'local-caller']"
 
 
 class TranscribeStartAction(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        start: Starts live transcription of the call. The transcription will be sent to
+            the specified URL.
+    """
 
     start: dict[str, Any]
 
 
 class TranscribeSummarizeAction(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        summarize: Summarizes the conversation as an object, allowing you to specify the
+            webhook url and prompt for the summary.
+    """
 
     summarize: dict[str, Any]
 
@@ -2681,8 +3612,15 @@ TranslationFilterPreset: TypeAlias = (
 class Types_StatusCodes_RestApiErrorItem(TypedDict, total=False):
     """Details about a specific error.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        type: The category of error.
+        code: A specific error code.
+        message: A description of what caused the error.
+        attribute: The request parameter that caused the error, if applicable.
+        url: A link to documentation about this error.
     """
 
     type: str
@@ -2695,8 +3633,8 @@ class Types_StatusCodes_RestApiErrorItem(TypedDict, total=False):
 class Types_StatusCodes_StatusCode400(TypedDict, total=False):
     """The request is invalid.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error: Literal["Bad Request"]
@@ -2705,8 +3643,8 @@ class Types_StatusCodes_StatusCode400(TypedDict, total=False):
 class Types_StatusCodes_StatusCode401(TypedDict, total=False):
     """Access is unauthorized.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error: Literal["Unauthorized"]
@@ -2715,8 +3653,8 @@ class Types_StatusCodes_StatusCode401(TypedDict, total=False):
 class Types_StatusCodes_StatusCode404(TypedDict, total=False):
     """The server cannot find the requested resource.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error: Literal["Not Found"]
@@ -2725,8 +3663,8 @@ class Types_StatusCodes_StatusCode404(TypedDict, total=False):
 class Types_StatusCodes_StatusCode500(TypedDict, total=False):
     """An internal server error occurred.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error: Literal["Internal Server Error"]
@@ -2849,8 +3787,8 @@ class UserInputAction(TypedDict, total=False):
 class UserSWAIGFunction(TypedDict, total=False):
     """Without one of `data_map` / `web_hook_url`, one of `description` / `purpose` and `function`, the element has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     description: str
@@ -2879,8 +3817,8 @@ ValidConfirmMethods: TypeAlias = "Cond | Set | Unset | Hangup | Play | Prompt | 
 class Webhook(TypedDict, total=False):
     """Without one of `expressions` / `output` and `url`, a Webhook has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     error_keys: list[Any] | str
@@ -2891,7 +3829,7 @@ class Webhook(TypedDict, total=False):
     input_args_as_params: bool
     method: str
     output: Output
-    params: list[Any] | bool | None | float | dict[str, Any] | str
+    params: list[Any] | bool | float | dict[str, Any] | str | None
     require_args: list[Any] | str
     url: str
 
@@ -2958,8 +3896,24 @@ class SetCapabilities(TypedDict, total=False):
 class RingbackConfig(TypedDict, total=False):
     """Declared as a named $defs entry so every generator emits a TYPED shape via $ref rather than collapsing an inline object to an untyped map.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        url: URL to play. Required if `urls` is not present. Allowed URLs are:
+            - http:// or https:// - audio file to GET
+            - ring:[duration:]`<country code>` - ring tone to play. For example: ring:us
+              to play single ring or ring:20.0:us to play ring for 20 seconds.
+            - say:`<text to speak>` - Sentence to say
+            - silence: `<duration>` - seconds of silence to play
+        urls: Array of URLs to play. Required if `url` is not present. Allowed URLs are:
+            - http:// or https:// - audio file to GET
+            - ring:[duration:]`<country code>` - ring tone to play. For example: ring:us
+              to play single ring or ring:20.0:us to play ring for 20 seconds.
+            - say:`<text to speak>` - Sentence to say
+            - silence: `<duration>` - seconds of silence to play
+        volume: Volume level for the audio file. Default is `0`. Valid range is -40 to
+            40.
     """
 
     url: str
@@ -2976,8 +3930,8 @@ class Ring(TypedDict, total=False):
 class PromptPomSection(TypedDict, total=False):
     """Without one of `body` / `bullets` / `subsections`, the object has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     title: str
@@ -3039,18 +3993,27 @@ JsonSchema = TypedDict(
     },
     total=False,
 )
-JsonSchema.__doc__ = """A JSON Schema (draft 2020-12). The value is forwarded verbatim to the receiving model API, which owns this contract; the engine does not inspect it.
+JsonSchema.__doc__ = """A JSON Schema (draft 2020-12).
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+The value is forwarded verbatim to the receiving model API, which owns this
+contract; the engine does not inspect it.
+
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``not`` (``JsonSchema | bool``)
+- ``else`` (``JsonSchema | bool``)
+- ``if`` (``JsonSchema | bool``)
 """
 
 
 class Foreach(TypedDict, total=False):
     """Without `append`, `input_key` and `output_key`, a Foreach has no effect: it is accepted and ignored, not rejected.
 
-    Open shape: extra server keys are permitted and partial payloads are valid;
-    not validated at runtime (a TypedDict is a plain ``dict``).
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
     """
 
     append: str
@@ -3084,7 +4047,7 @@ class Context(TypedDict, total=False):
     pom: list[PromptPomSection]
     post_prompt: dict[str, Any]
     prompt: str
-    reset: list[Any] | bool | None | float | dict[str, Any] | str
+    reset: list[Any] | bool | float | dict[str, Any] | str | None
     steps: list[Step]
     system_prompt: str
     user_prompt: str
@@ -3122,15 +4085,23 @@ ConnectDevice = TypedDict(
     },
     total=False,
 )
-ConnectDevice.__doc__ = """Body shape enforced by CHECK_swml_connect_device, swml_schema.c.
+ConnectDevice.__doc__ = """The ``ConnectDevice`` payload.
 
-Open shape: extra server keys are permitted and partial payloads are valid;
-not validated at runtime (a TypedDict is a plain ``dict``).
+Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain ``dict``).
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``from`` (``str | SWMLVar``)
 """
 
 
 class ClearDigitBindings(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        clear_digit_bindings: Clear all digit bindings.
+    """
 
     clear_digit_bindings: dict[str, Any]
 
@@ -3149,7 +4120,11 @@ class CallDeviceStream(TypedDict, total=False):
 
 
 class BindDigit(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        bind_digit: Bind DTMF digit actions.
+    """
 
     bind_digit: dict[str, Any]
 
@@ -3276,7 +4251,12 @@ class RelayCallCollectDigitsInner(TypedDict, total=False):
 
 
 class RelayCallCollectSpeechInner(TypedDict, total=False):
-    """Open shape: extra server keys permitted; not validated at runtime."""
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        end_silence_timeout: Server default 0.5, a value the validator itself would
+            reject: it tests the integer part of the number.
+    """
 
     end_silence_timeout: float
     engine: Literal["Google", "Google.V2", "Deepgram"]
@@ -3356,9 +4336,12 @@ RelayCallReferDeviceSip = TypedDict(
     },
     total=False,
 )
-RelayCallReferDeviceSip.__doc__ = (
-    """Open shape: extra server keys permitted; not validated at runtime."""
-)
+RelayCallReferDeviceSip.__doc__ = """Open shape: extra server keys permitted; not validated at runtime.
+
+Wire-only keys (not valid Python identifiers, so they are listed here rather than as
+attributes; read them with item access):
+- ``from`` (``str``)
+"""
 
 CallCommandsRequest: TypeAlias = "CallRequest"
 CallCommandsResponse: TypeAlias = "CallResponse"
