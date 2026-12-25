@@ -4995,6 +4995,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#signalwire.relay.protocol_types_generated.CallingSetStatusCallbackParams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CallingSetStatusCallbackParams
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#signalwire.relay.protocol_types_generated.CallingStreamParams" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5670,6 +5681,17 @@
     <span class="md-ellipsis">
       
         CallingSendFaxStopResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#signalwire.relay.protocol_types_generated.CallingSetStatusCallbackResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CallingSetStatusCallbackResult
       
     </span>
   </a>
@@ -10324,6 +10346,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#signalwire.relay.protocol_types_generated.CallingSetStatusCallbackParams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CallingSetStatusCallbackParams
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#signalwire.relay.protocol_types_generated.CallingStreamParams" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10999,6 +11032,17 @@
     <span class="md-ellipsis">
       
         CallingSendFaxStopResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#signalwire.relay.protocol_types_generated.CallingSetStatusCallbackResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CallingSetStatusCallbackResult
       
     </span>
   </a>
@@ -12921,6 +12965,44 @@ validated at runtime (a TypedDict is a plain <code>dict</code>).</p>
 
 
 <p>All fields are optional.</p><table><thead><tr><th>Field</th><th>Type</th></tr></thead><tbody><tr><td><code>call_id</code></td><td><code>str</code></td></tr><tr><td><code>control_id</code></td><td><code>str</code></td></tr><tr><td><code>node_id</code></td><td><code>str</code></td></tr></tbody></table>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="signalwire.relay.protocol_types_generated.CallingSetStatusCallbackParams" class="doc doc-heading">
+            <code>CallingSetStatusCallbackParams</code>
+
+
+<a href="#signalwire.relay.protocol_types_generated.CallingSetStatusCallbackParams" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.TypedDict">TypedDict</span></code></p>
+
+
+
+        <p>Wire schema for the JSON payload of <code>calling.set_status_callback</code> (params).</p>
+<p>It sends the call's states to a URL for the rest of the call, also across a
+transfer; setting it again replaces the URL and the states.</p>
+<p>Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain <code>dict</code>).</p>
+
+
+
+
+
+
+
+
+
+<p>All fields are optional.</p><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>call_id</code></td><td><code>str</code></td><td></td></tr><tr><td><code>node_id</code></td><td><code>str</code></td><td></td></tr><tr><td><code>status_events</code></td><td><code>list[str]</code></td><td><p>The states to post, from created, ringing, answered, ending and
+ended, in any case. Left out, ended only; an empty list, none.</p></td></tr><tr><td><code>status_url</code></td><td><code>str</code></td><td><p>Where the call's states are posted: an http or https URL of
+printable ASCII, at most 8192 bytes, with a space or other character
+percent-encoded.</p></td></tr></tbody></table>    </div>
 
 </div>
 
@@ -14979,6 +15061,41 @@ validated at runtime (a TypedDict is a plain <code>dict</code>).</p>
 
 
 <p>All fields are optional.</p><table><thead><tr><th>Field</th><th>Type</th></tr></thead><tbody><tr><td><code>call_id</code></td><td><code>str</code></td></tr><tr><td><code>code</code></td><td><code>str</code></td></tr><tr><td><code>control_id</code></td><td><code>str</code></td></tr><tr><td><code>data</code></td><td><code>Any</code></td></tr><tr><td><code>message</code></td><td><code>str</code></td></tr></tbody></table>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="signalwire.relay.protocol_types_generated.CallingSetStatusCallbackResult" class="doc doc-heading">
+            <code>CallingSetStatusCallbackResult</code>
+
+
+<a href="#signalwire.relay.protocol_types_generated.CallingSetStatusCallbackResult" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.TypedDict">TypedDict</span></code></p>
+
+
+
+        <p>Wire schema for the JSON payload of <code>calling.set_status_callback</code> (result).</p>
+<p>Code "200" with the message "Status callback set", or code "400" with the field it
+refused ("status_url error" or "status_events error").</p>
+<p>Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain <code>dict</code>).</p>
+
+
+
+
+
+
+
+
+
+<p>All fields are optional.</p><table><thead><tr><th>Field</th><th>Type</th></tr></thead><tbody><tr><td><code>call_id</code></td><td><code>str</code></td></tr><tr><td><code>code</code></td><td><code>str</code></td></tr><tr><td><code>message</code></td><td><code>str</code></td></tr></tbody></table>    </div>
 
 </div>
 

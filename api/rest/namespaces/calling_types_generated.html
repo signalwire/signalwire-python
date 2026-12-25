@@ -5774,6 +5774,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#signalwire.rest.namespaces.calling_types_generated.CallSetStatusCallbackRequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CallSetStatusCallbackRequest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#signalwire.rest.namespaces.calling_types_generated.CallTransferRequest" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11921,6 +11932,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#signalwire.rest.namespaces.calling_types_generated.CallSetStatusCallbackRequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CallSetStatusCallbackRequest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#signalwire.rest.namespaces.calling_types_generated.CallTransferRequest" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -13552,7 +13574,7 @@ differently-shaped server response is returned unchanged and never raises.</p>
 
 
 <h3 id="signalwire.rest.namespaces.calling_types_generated.CallRequest" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">CallRequest</span> <span class="o">=</span> <span class="s1">'CallCreateRequest | CallUpdateCurrentCallRequest | CallHangupRequest | CallHoldRequest | CallUnholdRequest | CallAIMessageRequest | CallLiveTranscribeRequest | CallLiveTranslateRequest | CallTransferRequest | CallUserEventRequest | CallDisconnectRequest | CallPlayRequest | CallPlayPauseRequest | CallPlayResumeRequest | CallPlayStopRequest | CallPlayVolumeRequest | CallRecordRequest | CallRecordPauseRequest | CallRecordResumeRequest | CallRecordStopRequest | CallCollectRequest | CallCollectStopRequest | CallCollectStartInputTimersRequest | CallDetectRequest | CallDetectStopRequest | CallTapRequest | CallTapStopRequest | CallStreamRequest | CallStreamStopRequest | CallDenoiseRequest | CallDenoiseStopRequest | CallTranscribeRequest | CallTranscribeStopRequest | CallAIStopRequest | CallSendFaxStopRequest | CallReceiveFaxStopRequest | CallReferRequest'</span></code>
+            <code class="highlight language-python"><span class="n">CallRequest</span> <span class="o">=</span> <span class="s1">'CallCreateRequest | CallUpdateCurrentCallRequest | CallHangupRequest | CallHoldRequest | CallUnholdRequest | CallAIMessageRequest | CallLiveTranscribeRequest | CallLiveTranslateRequest | CallTransferRequest | CallUserEventRequest | CallDisconnectRequest | CallPlayRequest | CallPlayPauseRequest | CallPlayResumeRequest | CallPlayStopRequest | CallPlayVolumeRequest | CallRecordRequest | CallRecordPauseRequest | CallRecordResumeRequest | CallRecordStopRequest | CallCollectRequest | CallCollectStopRequest | CallCollectStartInputTimersRequest | CallDetectRequest | CallDetectStopRequest | CallTapRequest | CallTapStopRequest | CallStreamRequest | CallStreamStopRequest | CallDenoiseRequest | CallDenoiseStopRequest | CallTranscribeRequest | CallTranscribeStopRequest | CallAIStopRequest | CallSendFaxStopRequest | CallReceiveFaxStopRequest | CallReferRequest | CallSetStatusCallbackRequest'</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
@@ -16258,6 +16280,39 @@ operation.</p></td></tr><tr><td><code>params</code></td><td><code>dict[str, Any]
 
 
 <p>All fields are optional.</p><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>id</code></td><td><code><a href="#signalwire.rest.namespaces.calling_types_generated.uuid">uuid</a></code></td><td><p>The unique identifying ID of an existing call.</p></td></tr><tr><td><code>command</code></td><td><code>Literal[&#39;calling.refer&#39;]</code></td><td><p>The <code>calling.refer</code> command transfers a SIP call via SIP REFER.</p></td></tr><tr><td><code>params</code></td><td><code>dict[str, Any]</code></td><td><p>An object of parameters that will be utilized by the active command.</p></td></tr></tbody></table>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="signalwire.rest.namespaces.calling_types_generated.CallSetStatusCallbackRequest" class="doc doc-heading">
+            <code>CallSetStatusCallbackRequest</code>
+
+
+<a href="#signalwire.rest.namespaces.calling_types_generated.CallSetStatusCallbackRequest" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.TypedDict">TypedDict</span></code></p>
+
+
+
+        <p>Open shape: extra server keys permitted; not validated at runtime.</p>
+
+
+
+
+
+
+
+
+
+<p>All fields are optional.</p><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>id</code></td><td><code><a href="#signalwire.rest.namespaces.calling_types_generated.uuid">uuid</a></code></td><td><p>The unique identifying ID of an existing call.</p></td></tr><tr><td><code>command</code></td><td><code>Literal[&#39;calling.set_status_callback&#39;]</code></td><td><p>The <code>calling.set_status_callback</code> command sends the call's states to a
+URL, from now until the call ends, also across a transfer. It doesn't answer
+the call. Setting it again replaces the URL and the states.</p></td></tr><tr><td><code>params</code></td><td><code>dict[str, Any]</code></td><td><p>An object of parameters that will be utilized by the active command.</p></td></tr></tbody></table>    </div>
 
 </div>
 

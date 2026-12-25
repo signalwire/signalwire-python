@@ -3464,6 +3464,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#signalwire.core.swml_verbs_generated.SetStatusCallback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SetStatusCallback
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#signalwire.core.swml_verbs_generated.AiSidecar" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3534,6 +3545,17 @@
     <span class="md-ellipsis">
       
         AiSidecarConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#signalwire.core.swml_verbs_generated.SetStatusCallbackConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SetStatusCallbackConfig
       
     </span>
   </a>
@@ -12304,6 +12326,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#signalwire.core.swml_verbs_generated.SetStatusCallback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SetStatusCallback
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#signalwire.core.swml_verbs_generated.AiSidecar" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12374,6 +12407,17 @@
     <span class="md-ellipsis">
       
         AiSidecarConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#signalwire.core.swml_verbs_generated.SetStatusCallbackConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SetStatusCallbackConfig
       
     </span>
   </a>
@@ -12643,7 +12687,7 @@ never validated.</p>
 
 
 <h3 id="signalwire.core.swml_verbs_generated.SWMLMethod" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">SWMLMethod</span> <span class="o">=</span> <span class="s1">'Answer | AI | AmazonBedrock | Cond | Connect | Denoise | EnterQueue | Execute | Goto | Label | LiveTranscribe | AiSidecar | LiveTranslate | Hangup | JoinRoom | JoinConference | Play | Prompt | ReceiveFax | Record | RecordCall | Request | Return | SendDigits | SendFax | SendSMS | Set | Sleep | SIPRefer | StopDenoise | StopRecordCall | StopTap | Switch | Tap | Transfer | Unset | Pay | DetectMachine | UserEvent'</span></code>
+            <code class="highlight language-python"><span class="n">SWMLMethod</span> <span class="o">=</span> <span class="s1">'Answer | AI | AmazonBedrock | Cond | Connect | Denoise | EnterQueue | Execute | Goto | Label | LiveTranscribe | AiSidecar | SetStatusCallback | LiveTranslate | Hangup | JoinRoom | JoinConference | Play | Prompt | ReceiveFax | Record | RecordCall | Request | Return | SendDigits | SendFax | SendSMS | Set | Sleep | SIPRefer | StopDenoise | StopRecordCall | StopTap | Switch | Tap | Transfer | Unset | Pay | DetectMachine | UserEvent'</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
@@ -18471,6 +18515,40 @@ themselves.</p></td></tr></tbody></table>    </div>
 
 
 
+<h3 id="signalwire.core.swml_verbs_generated.SetStatusCallback" class="doc doc-heading">
+            <code>SetStatusCallback</code>
+
+
+<a href="#signalwire.core.swml_verbs_generated.SetStatusCallback" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.TypedDict">TypedDict</span></code></p>
+
+
+
+        <p>Send the call's states to a URL, from now until the call ends, also across a transfer.</p>
+<p>It doesn't answer the call; to get ringing and answered, put it before answer.</p>
+<p>Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain <code>dict</code>).</p>
+
+
+
+
+
+
+
+
+
+<p>All fields are optional.</p><table><thead><tr><th>Field</th><th>Type</th></tr></thead><tbody><tr><td><code>set_status_callback</code></td><td><code>dict[str, Any]</code></td></tr></tbody></table>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
 <h3 id="signalwire.core.swml_verbs_generated.AiSidecar" class="doc doc-heading">
             <code>AiSidecar</code>
 
@@ -18752,6 +18830,43 @@ validated at runtime (a TypedDict is a plain <code>dict</code>).</p>
 <p>All fields are optional.</p><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>prompt</code></td><td><code>str | dict[str, Any]</code></td><td><p>Operator prompt — POM object, plain string, or {file: path}.</p></td></tr><tr><td><code>lang</code></td><td><code>str</code></td><td><p>BCP-47 conversation language. Required.</p></td></tr><tr><td><code>model</code></td><td><code>str</code></td><td><p>LLM model for sidecar tick + close-time summaries.</p></td></tr><tr><td><code>direction</code></td><td><code>list[Literal[&#39;remote-caller&#39;, &#39;local-caller&#39;]]</code></td><td><p>The legs the sidecar hears: either one alone, or both (the default).
 On one leg, every final transcript from it starts a turn.</p></td></tr><tr><td><code>customer_role</code></td><td><code>Literal[&#39;remote-caller&#39;, &#39;local-caller&#39;]</code></td><td><p>Which leg is the customer (turn-end trigger source).</p></td></tr><tr><td><code>url</code></td><td><code>str</code></td><td><p>Webhook URL for transcribe events AND sidecar events.</p></td></tr><tr><td><code>SWAIG</code></td><td><code><a href="#signalwire.core.swml_verbs_generated.SWAIG">SWAIG</a></code></td><td><p>SWAIG functions and MCP servers.</p></td></tr><tr><td><code>permissions</code></td><td><code>dict[str, Any]</code></td><td><p>SWAIG permission overrides — passed through to the AI engine.</p></td></tr><tr><td><code>global_data</code></td><td><code>dict[str, Any]</code></td><td><p>Initial sidecar global_data.</p></td></tr><tr><td><code>hints</code></td><td><code>list[str]</code></td><td><p>Speech-recognition hints biasing ASR toward specific terms.</p></td></tr><tr><td><code>params</code></td><td><code>dict[str, Any]</code></td><td><p>Tunable knobs (idle_timeout_ms, ai_summary, etc.) — passed through to
 the AI engine, which validates them strictly. New tunables only land here.</p></td></tr><tr><td><code>action</code></td><td><code>dict[str, Any]</code></td><td><p>Reserved for future runtime sub-actions.</p></td></tr></tbody></table>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="signalwire.core.swml_verbs_generated.SetStatusCallbackConfig" class="doc doc-heading">
+            <code>SetStatusCallbackConfig</code>
+
+
+<a href="#signalwire.core.swml_verbs_generated.SetStatusCallbackConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.TypedDict">TypedDict</span></code></p>
+
+
+
+        <p>Add the <code>set_status_callback</code> verb.</p>
+<p>Open shape: extra server keys are permitted and partial payloads are valid; not
+validated at runtime (a TypedDict is a plain <code>dict</code>).</p>
+
+
+
+
+
+
+
+
+
+<p>All fields are optional.</p><table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>status_url</code></td><td><code>str</code></td><td><p>Where the call's states are posted: an http or https URL of
+printable ASCII, at most 8192 bytes, with a space or other character
+percent-encoded.</p></td></tr><tr><td><code>status_events</code></td><td><code>list[str]</code></td><td><p>The states to post, from created, ringing, answered, ending and
+ended, in any case; an entry may be a variable that expands to one of them.
+Left out, ended only; an empty list, none.</p></td></tr></tbody></table>    </div>
 
 </div>
 
