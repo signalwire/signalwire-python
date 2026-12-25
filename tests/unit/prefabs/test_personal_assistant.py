@@ -12,7 +12,7 @@ the caller is offered when they don't take it.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from signalwire.operations import Messages
 from signalwire.prefabs import PersonalAssistantAgent
@@ -36,7 +36,7 @@ def assistant(available: bool = True, **kwargs: Any) -> PersonalAssistantAgent:
 
 
 def swml_of(actions: list[Any]) -> dict[str, Any]:
-    return next(a["SWML"] for a in actions if isinstance(a, dict) and "SWML" in a)
+    return cast("dict[str, Any]", next(a["SWML"] for a in actions if isinstance(a, dict) and "SWML" in a))
 
 
 def test_it_asks_who_and_why_before_putting_through() -> None:

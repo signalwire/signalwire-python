@@ -205,7 +205,7 @@ class AuthHandler:
             if self.auth_methods.get("api_key", {}).get("enabled"):
                 api_config = self.auth_methods["api_key"]
                 api_key = request.headers.get(api_config["header"])
-                if api_key and secrets.compare_digest(api_key, api_config["key"]):
+                if api_key and secrets.compare_digest(api_key, str(api_config["key"])):
                     return f(*args, **kwargs)
 
             # Fall back to Basic auth
@@ -213,8 +213,10 @@ class AuthHandler:
             if auth and self.auth_methods.get("basic", {}).get("enabled"):
                 basic_config = self.auth_methods["basic"]
                 if secrets.compare_digest(
-                    auth.username, basic_config["username"]
-                ) and secrets.compare_digest(auth.password, basic_config["password"]):
+                    auth.username or "", str(basic_config["username"])
+                ) and secrets.compare_digest(
+                    auth.password or "", str(basic_config["password"])
+                ):
                     return f(*args, **kwargs)
 
             # Authentication failed

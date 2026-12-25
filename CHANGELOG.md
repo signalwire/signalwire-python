@@ -17,6 +17,11 @@
   what it's given: the platform answers 200 and reports a refusal later as a
   `calling.error` event.
 
+### Fixed
+- `PromptObjectModel.from_json()` and `from_yaml()` raise `ValueError` for a
+  section that isn't an object; they raised a `TypeError` partway through.
+- The code type-checks under mypy 2.5, which CI now installs.
+
 ## [3.18.4] - 2026-12-13
 
 ### Fixed

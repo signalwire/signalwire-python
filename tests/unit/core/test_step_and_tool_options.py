@@ -9,7 +9,7 @@ as it reads them, and a native tool as it dispatches one: a web_hook_url of
 """
 
 import json
-from typing import Any
+from typing import Any, cast
 from unittest.mock import Mock
 
 import pytest
@@ -26,11 +26,11 @@ def _agent() -> AgentBase:
 
 def _ai(agent: AgentBase) -> dict[str, Any]:
     main = json.loads(agent._render_swml())["sections"]["main"]
-    return next(verb["ai"] for verb in main if "ai" in verb)
+    return cast("dict[str, Any]", next(verb["ai"] for verb in main if "ai" in verb))
 
 
 def _function(agent: AgentBase, name: str) -> dict[str, Any]:
-    return next(f for f in _ai(agent)["SWAIG"]["functions"] if f["function"] == name)
+    return cast("dict[str, Any]", next(f for f in _ai(agent)["SWAIG"]["functions"] if f["function"] == name))
 
 
 class TestExpectedAnswer:

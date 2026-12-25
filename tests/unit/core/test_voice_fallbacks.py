@@ -14,7 +14,7 @@ calling.error's voice fields, and gather questions the platform says itself.
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -35,7 +35,7 @@ def main_of(a: AgentBase, modifications: dict[str, Any] | None = None) -> list[A
 
 
 def ai_of(a: AgentBase) -> dict[str, Any]:
-    return next(v["ai"] for v in main_of(a) if isinstance(v, dict) and "ai" in v)
+    return cast("dict[str, Any]", next(v["ai"] for v in main_of(a) if isinstance(v, dict) and "ai" in v))
 
 
 def test_an_agent_with_no_voice_settings_renders_as_before() -> None:

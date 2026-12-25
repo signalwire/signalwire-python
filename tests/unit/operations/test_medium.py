@@ -13,7 +13,7 @@ call's first request, and the rules by key.
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -42,7 +42,7 @@ def rules_of(agent: AgentBase) -> list[str]:
 
 def ai_of(swml: str) -> dict[str, Any]:
     doc = json.loads(swml)
-    return next(v["ai"] for v in doc["sections"]["main"] if "ai" in v)
+    return cast("dict[str, Any]", next(v["ai"] for v in doc["sections"]["main"] if "ai" in v))
 
 
 def test_a_service_given_a_medium_says_it_in_its_rules() -> None:

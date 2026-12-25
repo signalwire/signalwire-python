@@ -382,6 +382,10 @@ class PromptObjectModel:
 
         # Validate that only the first section can have no title
         for i, sec in enumerate(data):
+            if not isinstance(sec, dict):
+                raise ValueError(
+                    f"Each section must be an object, got {type(sec).__name__}"
+                )
             if i > 0 and "title" not in sec:
                 sec["title"] = "Untitled Section"
             pom.sections.append(build_section(sec))
