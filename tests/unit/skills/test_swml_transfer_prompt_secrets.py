@@ -8,7 +8,7 @@ transfer itself still uses the full URL.
 """
 
 import json
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -17,7 +17,7 @@ from signalwire import AgentBase
 
 def _ai(agent: AgentBase) -> dict[str, Any]:
     main = json.loads(agent._render_swml())["sections"]["main"]
-    return next(verb["ai"] for verb in main if "ai" in verb)
+    return cast("dict[str, Any]", next(verb["ai"] for verb in main if "ai" in verb))
 
 
 def _agent(url: str) -> AgentBase:

@@ -1069,7 +1069,9 @@ class WebMixin(_HostTyped):  # type: ignore[misc]  # _HostTyped is object at run
         """
         swml: str
         if modifications and modifications.get("__use_ephemeral_agent"):
-            swml = await run_sync_handler(self._render_swml, call_id, modifications)
+            swml = str(
+                await run_sync_handler(self._render_swml, call_id, modifications)
+            )
         else:
             swml = self._render_swml(call_id, modifications)
         return swml

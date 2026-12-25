@@ -15,7 +15,7 @@ import io
 import json
 import sys
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, cast
 import pytest
 from unittest.mock import patch, Mock
 
@@ -739,7 +739,7 @@ class TestGreeting:
 def _ai_verb(sw: Any) -> dict[str, Any]:
     """The ai verb of the SWML document ``sw`` renders."""
     doc = json.loads(sw._render_swml())
-    return next(verb["ai"] for verb in doc["sections"]["main"] if "ai" in verb)
+    return cast("dict[str, Any]", next(verb["ai"] for verb in doc["sections"]["main"] if "ai" in verb))
 
 
 class _Served:

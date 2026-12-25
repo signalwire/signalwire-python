@@ -79,6 +79,9 @@
           "$ref": "#/$defs/AiSidecar"
         },
         {
+          "$ref": "#/$defs/SetStatusCallback"
+        },
+        {
           "$ref": "#/$defs/LiveTranslate"
         },
         {
@@ -12499,6 +12502,63 @@
         "not": {}
       },
       "title": "UserInputAction object"
+    },
+    "SetStatusCallback": {
+      "type": "object",
+      "properties": {
+        "set_status_callback": {
+          "type": "object",
+          "properties": {
+            "status_url": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8192,
+                  "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://[!-~]*$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "[%$]\\{[\\s\\S]*\\}"
+                }
+              ],
+              "description": "Where the call's states are posted: an http or https URL of printable ASCII, at most 8192 bytes, with a space or other character percent-encoded."
+            },
+            "status_events": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^([Cc][Rr][Ee][Aa][Tt][Ee][Dd]|[Rr][Ii][Nn][Gg][Ii][Nn][Gg]|[Aa][Nn][Ss][Ww][Ee][Rr][Ee][Dd]|[Ee][Nn][Dd][Ii][Nn][Gg]|[Ee][Nn][Dd][Ee][Dd])$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "[%$]\\{[\\s\\S]*\\}"
+                  }
+                ]
+              },
+              "default": [
+                "ended"
+              ],
+              "description": "The states to post, from created, ringing, answered, ending and ended, in any case; an entry may be a variable that expands to one of them. Left out, ended only; an empty list, none."
+            }
+          },
+          "required": [
+            "status_url"
+          ],
+          "unevaluatedProperties": {
+            "not": {}
+          }
+        }
+      },
+      "required": [
+        "set_status_callback"
+      ],
+      "unevaluatedProperties": {
+        "not": {}
+      },
+      "title": "SetStatusCallback object",
+      "description": "Send the call's states to a URL, from now until the call ends, also across a transfer. It doesn't answer the call; to get ringing and answered, put it before answer."
     },
     "AiSidecar": {
       "type": "object",

@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.19.0] - 2026-12-24
+
+### Added
+- `AgentBase.set_status_callback(status_url, status_events)` sends an inbound
+  call's states (`created`, `ringing`, `answered`, `ending`, `ended`) to a URL,
+  as `dial`'s status callback does for an outbound call: the agent's document
+  starts with the `set_status_callback` verb, before the answer, so it can
+  send `ringing` and `answered`. `add_pre_answer_verb()` takes the verb too.
+- RELAY's `Call.set_status_callback(status_url, status_events)` and REST's
+  `client.calling.set_status_callback(call_id, ...)` do the same for a call
+  you control.
+- The agent setter and the RELAY method check the URL (http or https,
+  printable ASCII, at most 8192 bytes) and the states (any case) as the
+  platform does, and raise `ValueError` for a mistake. The REST command sends
+  what it's given: the platform answers 200 and reports a refusal later as a
+  `calling.error` event.
+
+### Fixed
+- `PromptObjectModel.from_json()` and `from_yaml()` raise `ValueError` for a
+  section that isn't an object; they raised a `TypeError` partway through.
+- The code type-checks under mypy 2.5, which CI now installs.
+
 ## [3.18.4] - 2026-12-13
 
 ### Fixed

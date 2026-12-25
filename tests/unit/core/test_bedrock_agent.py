@@ -10,7 +10,7 @@ validate it against the SWML schema.
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from unittest.mock import Mock, patch
 
 import pytest
@@ -27,7 +27,7 @@ def _render(agent: BedrockAgent) -> dict[str, Any]:
 
 
 def _bedrock_verb(document: dict[str, Any]) -> dict[str, Any]:
-    return next(v["amazon_bedrock"] for v in document["sections"]["main"] if "amazon_bedrock" in v)
+    return cast("dict[str, Any]", next(v["amazon_bedrock"] for v in document["sections"]["main"] if "amazon_bedrock" in v))
 
 
 @pytest.fixture

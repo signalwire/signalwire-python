@@ -63,6 +63,15 @@ Disconnect bridged calls without hanging up either leg.
 client.calling.disconnect(call_id)
 ```
 
+### `set_status_callback(call_id, *, status_url, status_events=None)`
+
+Send the call's states to a URL, as a dial's `status_url` does: `status_events` takes `created`, `ringing`, `answered`, `ending` and `ended`, in any case; None sends `ended` only, and an empty list none, turning off a callback set earlier. It covers the states after the command, and calling it again replaces the URL and the states. The request isn't checked here or by the API: a URL or a state the call refuses still gets a 200 with the call, and the refusal arrives as a `calling.error` event.
+
+<!-- snippet: no-run sends a live REST command -->
+```python
+client.calling.set_status_callback(call_id, status_url="https://example.com/calls", status_events=["answered", "ended"])
+```
+
 ## Audio Playback
 
 ### `play(call_id, **params) -> dict`
@@ -265,6 +274,7 @@ client.calling.user_event(call_id, event={"type": "custom", "data": {"key": "val
 | `end(call_id, **params)` | `calling.end` | Yes |
 | `transfer(call_id, **params)` | `calling.transfer` | Yes |
 | `disconnect(call_id)` | `calling.disconnect` | Yes |
+| `set_status_callback(call_id, **params)` | `calling.set_status_callback` | Yes |
 | `play(call_id, **params)` | `calling.play` | Yes |
 | `play_pause(call_id, **params)` | `calling.play.pause` | Yes |
 | `play_resume(call_id, **params)` | `calling.play.resume` | Yes |

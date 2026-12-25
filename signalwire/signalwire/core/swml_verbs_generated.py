@@ -23,7 +23,7 @@ class Section(TypedDict, total=False):
     main: list[SWMLMethod]
 
 
-SWMLMethod: TypeAlias = "Answer | AI | AmazonBedrock | Cond | Connect | Denoise | EnterQueue | Execute | Goto | Label | LiveTranscribe | AiSidecar | LiveTranslate | Hangup | JoinRoom | JoinConference | Play | Prompt | ReceiveFax | Record | RecordCall | Request | Return | SendDigits | SendFax | SendSMS | Set | Sleep | SIPRefer | StopDenoise | StopRecordCall | StopTap | Switch | Tap | Transfer | Unset | Pay | DetectMachine | UserEvent"
+SWMLMethod: TypeAlias = "Answer | AI | AmazonBedrock | Cond | Connect | Denoise | EnterQueue | Execute | Goto | Label | LiveTranscribe | AiSidecar | SetStatusCallback | LiveTranslate | Hangup | JoinRoom | JoinConference | Play | Prompt | ReceiveFax | Record | RecordCall | Request | Return | SendDigits | SendFax | SendSMS | Set | Sleep | SIPRefer | StopDenoise | StopRecordCall | StopTap | Switch | Tap | Transfer | Unset | Pay | DetectMachine | UserEvent"
 
 
 class Answer(TypedDict, total=False):
@@ -3525,6 +3525,18 @@ class UserInputAction(TypedDict, total=False):
     user_input: str
 
 
+class SetStatusCallback(TypedDict, total=False):
+    """Send the call's states to a URL, from now until the call ends, also across a transfer.
+
+    It doesn't answer the call; to get ringing and answered, put it before answer.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+    """
+
+    set_status_callback: dict[str, Any]
+
+
 class AiSidecar(TypedDict, total=False):
     """Open shape: extra server keys permitted; not validated at runtime.
 
@@ -3755,6 +3767,25 @@ class AiSidecarConfig(TypedDict, total=False):
     hints: list[str]
     params: dict[str, Any]
     action: dict[str, Any]
+
+
+class SetStatusCallbackConfig(TypedDict, total=False):
+    """Add the ``set_status_callback`` verb.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        status_url: Where the call's states are posted: an http or https URL of
+            printable ASCII, at most 8192 bytes, with a space or other character
+            percent-encoded.
+        status_events: The states to post, from created, ringing, answered, ending and
+            ended, in any case; an entry may be a variable that expands to one of them.
+            Left out, ended only; an empty list, none.
+    """
+
+    status_url: str
+    status_events: list[str]
 
 
 class LiveTranslateConfig(TypedDict, total=False):
@@ -4437,6 +4468,23 @@ class _SwmlVerbs:
 
         Args:
             config: The ``ai_sidecar`` verb configuration.
+
+        Returns:
+            The builder, for chaining.
+
+        Raises:
+            NotImplementedError: Always: this is the static declaration; ``SwmlBuilder``
+                installs the runtime implementation.
+        """
+        raise NotImplementedError  # installed dynamically at runtime
+
+    def set_status_callback(
+        self: _Self, config: SetStatusCallbackConfig | None = None
+    ) -> _Self:
+        """Add the ``set_status_callback`` verb.
+
+        Args:
+            config: The ``set_status_callback`` verb configuration.
 
         Returns:
             The builder, for chaining.

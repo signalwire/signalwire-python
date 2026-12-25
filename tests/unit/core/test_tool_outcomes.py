@@ -9,7 +9,7 @@ the data, not "Function completed successfully".
 """
 
 import json
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -31,7 +31,7 @@ def _agent() -> AgentBase:
 def _rendered(agent: AgentBase, name: str) -> dict[str, Any]:
     main = json.loads(agent._render_swml())["sections"]["main"]
     ai = next(verb["ai"] for verb in main if "ai" in verb)
-    return next(f for f in ai["SWAIG"]["functions"] if f["function"] == name)
+    return cast("dict[str, Any]", next(f for f in ai["SWAIG"]["functions"] if f["function"] == name))
 
 
 def _dict(result: Any) -> dict[str, Any]:

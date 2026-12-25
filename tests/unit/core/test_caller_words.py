@@ -9,7 +9,7 @@ event_webhook_url as {"event_type", "timestamp", "params": {"text", "words",
 """
 
 import json
-from typing import Any
+from typing import Any, cast
 
 from fastapi.testclient import TestClient
 
@@ -35,7 +35,7 @@ def _agent() -> AgentBase:
 
 def _ai(agent: AgentBase) -> dict[str, Any]:
     main = json.loads(agent._render_swml())["sections"]["main"]
-    return next(verb["ai"] for verb in main if "ai" in verb)
+    return cast("dict[str, Any]", next(verb["ai"] for verb in main if "ai" in verb))
 
 
 def _event(text: str, words: list[dict[str, Any]], call_id: str = "call-1",

@@ -995,7 +995,7 @@ class CallLiveTranslateRequest(TypedDict, total=False):
     params: dict[str, Any]
 
 
-CallRequest: TypeAlias = "CallCreateRequest | CallUpdateCurrentCallRequest | CallHangupRequest | CallHoldRequest | CallUnholdRequest | CallAIMessageRequest | CallLiveTranscribeRequest | CallLiveTranslateRequest | CallTransferRequest | CallUserEventRequest | CallDisconnectRequest | CallPlayRequest | CallPlayPauseRequest | CallPlayResumeRequest | CallPlayStopRequest | CallPlayVolumeRequest | CallRecordRequest | CallRecordPauseRequest | CallRecordResumeRequest | CallRecordStopRequest | CallCollectRequest | CallCollectStopRequest | CallCollectStartInputTimersRequest | CallDetectRequest | CallDetectStopRequest | CallTapRequest | CallTapStopRequest | CallStreamRequest | CallStreamStopRequest | CallDenoiseRequest | CallDenoiseStopRequest | CallTranscribeRequest | CallTranscribeStopRequest | CallAIStopRequest | CallSendFaxStopRequest | CallReceiveFaxStopRequest | CallReferRequest"
+CallRequest: TypeAlias = "CallCreateRequest | CallUpdateCurrentCallRequest | CallHangupRequest | CallHoldRequest | CallUnholdRequest | CallAIMessageRequest | CallLiveTranscribeRequest | CallLiveTranslateRequest | CallTransferRequest | CallUserEventRequest | CallDisconnectRequest | CallPlayRequest | CallPlayPauseRequest | CallPlayResumeRequest | CallPlayStopRequest | CallPlayVolumeRequest | CallRecordRequest | CallRecordPauseRequest | CallRecordResumeRequest | CallRecordStopRequest | CallCollectRequest | CallCollectStopRequest | CallCollectStartInputTimersRequest | CallDetectRequest | CallDetectStopRequest | CallTapRequest | CallTapStopRequest | CallStreamRequest | CallStreamStopRequest | CallDenoiseRequest | CallDenoiseStopRequest | CallTranscribeRequest | CallTranscribeStopRequest | CallAIStopRequest | CallSendFaxStopRequest | CallReceiveFaxStopRequest | CallReferRequest | CallSetStatusCallbackRequest"
 
 
 class CallDisconnectRequest(TypedDict, total=False):
@@ -1390,6 +1390,23 @@ class CallReferRequest(TypedDict, total=False):
 CallResponse: TypeAlias = "CallLeg | FabricDeviceLeg"
 
 CallResponseStatus: TypeAlias = "Literal['queued', 'initiated', 'created', 'ringing', 'answered', 'ending', 'ended', 'failed', 'canceled', 'completed']"
+
+
+class CallSetStatusCallbackRequest(TypedDict, total=False):
+    """Open shape: extra server keys permitted; not validated at runtime.
+
+    Attributes:
+        id: The unique identifying ID of an existing call.
+        command: The `calling.set_status_callback` command sends the call's states to a
+            URL, from now until the call ends, also across a transfer. It doesn't answer
+            the call. Setting it again replaces the URL and the states.
+        params: An object of parameters that will be utilized by the active command.
+    """
+
+    id: uuid
+    command: Literal["calling.set_status_callback"]
+    params: dict[str, Any]
+
 
 CallStatus: TypeAlias = "Literal['created', 'ringing', 'answered', 'ended']"
 

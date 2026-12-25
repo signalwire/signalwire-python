@@ -117,6 +117,16 @@ Decline control, returning the call to routing.
 await call.pass_()
 ```
 
+### `set_status_callback(status_url, status_events=None) -> dict`
+
+Send the call's states to a URL, as a dial's status URL does. It covers the states after it runs, so set it before answering to get `ringing` and `answered`; `created` never arrives. `status_events` takes `created`, `ringing`, `answered`, `ending` and `ended`, in any case: None sends `ended` only, and an empty list none, turning off a callback set earlier. Calling it again replaces the URL and the states. Like every method but `pass_()`, it takes control of an inbound call that no client controls yet. A URL or a state the platform would refuse raises `ValueError` before anything is sent.
+
+<!-- snippet: no-compile await-fragment -->
+```python
+await call.set_status_callback("https://example.com/calls", ["ringing", "answered", "ended"])
+await call.answer()
+```
+
 ## Audio Playback
 
 ### `play(media, *, volume=None, direction=None, loop=None, control_id=None) -> PlayAction`

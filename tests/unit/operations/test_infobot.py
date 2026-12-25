@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import asyncio
 
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -26,7 +26,7 @@ from signalwire.operations.infobot import InfoBotKnowledge
 
 def _main_step(agent: AgentBase) -> dict[str, Any]:
     contexts = agent.define_contexts().to_dict()
-    return next(s for s in contexts["default"]["steps"] if s["name"] == "main")
+    return cast("dict[str, Any]", next(s for s in contexts["default"]["steps"] if s["name"] == "main"))
 
 
 def test_knowledge_installs_standalone() -> None:

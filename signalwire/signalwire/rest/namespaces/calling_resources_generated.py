@@ -1640,3 +1640,53 @@ class Calling(BaseResource):
                 self._base_path, body=body, request_options=request_options
             ),
         )
+
+    def set_status_callback(
+        self,
+        call_id: str,
+        *,
+        status_url: str,
+        status_events: list[str] | None = None,
+        extras: Mapping[str, Any] | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> CallResponse:
+        """Send the ``calling.set_status_callback`` command.
+
+        Args:
+            call_id: The unique identifying ID of an existing call.
+            status_url: Where the call's states are posted: an http or https URL of
+                printable ASCII, at most 8192 bytes, with a space or other character
+                percent-encoded.
+            status_events: The states to post, from created, ringing, answered, ending
+                and ended, in any case. Left out, ended only; an empty list, none. The
+                names aren't checked when the command is accepted: one the call refuses
+                comes back later as a calling.error event.
+            extras: Additional wire fields to merge into the request body (fields the
+                spec does not enumerate).
+            request_options: Per-call HTTP options (timeout, retries, headers); never
+                sent on the wire.
+
+        Returns:
+            The call state after the command.
+        """
+        params: dict[str, Any] = {
+            k: v
+            for k, v in {
+                "status_url": status_url,
+                "status_events": status_events,
+            }.items()
+            if v is not None
+        }
+        if extras:
+            params.update(extras)
+        body: dict[str, Any] = {
+            "command": "calling.set_status_callback",
+            "params": params,
+            "id": call_id,
+        }
+        return cast(
+            "CallResponse",
+            self._http.post(
+                self._base_path, body=body, request_options=request_options
+            ),
+        )
