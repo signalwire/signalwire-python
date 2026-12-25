@@ -759,6 +759,29 @@ class CallingSendFaxStopParams(TypedDict, total=False):
     node_id: str
 
 
+class CallingSetStatusCallbackParams(TypedDict, total=False):
+    """Wire schema for the JSON payload of `calling.set_status_callback` (params).
+
+    It sends the call's states to a URL for the rest of the call, also across a
+    transfer; setting it again replaces the URL and the states.
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+
+    Attributes:
+        status_events: The states to post, from created, ringing, answered, ending and
+            ended, in any case. Left out, ended only; an empty list, none.
+        status_url: Where the call's states are posted: an http or https URL of
+            printable ASCII, at most 8192 bytes, with a space or other character
+            percent-encoded.
+    """
+
+    call_id: str
+    node_id: str
+    status_events: list[str]
+    status_url: str
+
+
 class CallingStreamParams(TypedDict, total=False):
     """Wire schema for the JSON payload of `calling.stream` (params).
 
@@ -1618,6 +1641,21 @@ class CallingSendFaxStopResult(TypedDict, total=False):
     code: str
     control_id: str
     data: Any
+    message: str
+
+
+class CallingSetStatusCallbackResult(TypedDict, total=False):
+    """Wire schema for the JSON payload of `calling.set_status_callback` (result).
+
+    Code "200" with the message "Status callback set", or code "400" with the field it
+    refused ("status_url error" or "status_events error").
+
+    Open shape: extra server keys are permitted and partial payloads are valid; not
+    validated at runtime (a TypedDict is a plain ``dict``).
+    """
+
+    call_id: str
+    code: str
     message: str
 
 

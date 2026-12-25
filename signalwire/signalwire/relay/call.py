@@ -5,9 +5,10 @@ from __future__ import annotations
 import asyncio
 import uuid
 from typing import Any, TypeVar, TYPE_CHECKING
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine, Sequence
 
 from signalwire.core.logging_config import get_logger
+from signalwire.core._status_callback import status_callback_params
 
 from .constants import (
     CALL_STATE_CREATED,
@@ -550,6 +551,35 @@ class Call:
     async def pass_(self) -> dict[str, Any]:
         """Decline control of an inbound call, returning it to routing."""
         return await self._execute("pass")
+
+    async def set_status_callback(
+        self, status_url: str, status_events: Sequence[str] | None = None
+    ) -> dict[str, Any]:
+        """
+        Send the call's states to a URL, as a dial's status_url does.
+
+        It covers the states after it runs, so set it before answering to get
+        ringing and answered; created never arrives, and ringing only for a
+        call that rings before it's answered. It lasts until the call ends,
+        and calling it again replaces the URL and the states. Like every
+        method but ``pass_()``, it takes control of an inbound call that no
+        client controls yet.
+
+        Args:
+            status_url: An http or https URL of printable ASCII, at most 8192
+                bytes.
+            status_events: The states to send, from created, ringing,
+                answered, ending and ended, in any case. None sends ended
+                only, and an empty list none, turning off a callback set
+                earlier.
+
+        Raises:
+            ValueError: For a URL or a state the platform would refuse.
+            RelayError: When the platform refuses it.
+        """
+        return await self._execute(
+            "set_status_callback", status_callback_params(status_url, status_events)
+        )
 
     # ------------------------------------------------------------------
     # Audio playback

@@ -1230,7 +1230,7 @@ These methods allow you to customize the SWML call flow by inserting verbs at di
 ##### `add_pre_answer_verb(verb_name: str, config: dict) -> AgentBase`
 Add a verb to run before the call is answered (while still ringing).
 
-**Safe pre-answer verbs:** `transfer`, `execute`, `return`, `label`, `goto`, `request`, `switch`, `cond`, `if`, `eval`, `set`, `unset`, `hangup`, `send_sms`, `sleep`, `stop_record_call`, `stop_denoise`, `stop_tap`
+**Safe pre-answer verbs:** `set_status_callback`, `transfer`, `execute`, `return`, `label`, `goto`, `request`, `switch`, `cond`, `if`, `eval`, `set`, `unset`, `hangup`, `send_sms`, `sleep`, `stop_record_call`, `stop_denoise`, `stop_tap`
 
 **Parameters:**
 - `verb_name` (str): The SWML verb name
@@ -1247,6 +1247,20 @@ agent.add_pre_answer_verb("send_sms", {
 
 # Set variables before answer
 agent.add_pre_answer_verb("set", {"call_start": "${system.timestamp}"})
+```
+
+##### `set_status_callback(status_url: Optional[str], status_events: Optional[List[str]] = None) -> AgentBase`
+Send the call's states to a URL, as `dial`'s status callback does for an outbound call. The agent's document starts with the `set_status_callback` verb, before its pre-answer verbs and the answer, so it can send `ringing` and `answered`.
+
+**Parameters:**
+- `status_url` (Optional[str]): An http or https URL of printable ASCII, at most 8192 bytes, with a space or other character percent-encoded, or a SWML variable. The platform posts to it, so it must be reachable from the internet. None removes the callback.
+- `status_events` (Optional[List[str]]): The states to send, from `created`, `ringing`, `answered`, `ending` and `ended`, in any case; an entry may be a SWML variable that expands to one of them. None sends `ended` only, and an empty list none.
+
+It covers the states after it runs, so `created` never arrives, and `ringing` only for a call that rings before it's answered (a phone or SIP call, not an inbound WebRTC call answered at once). It lasts until the call ends, also across a SWML transfer, and adds to a dialed call's own callback. If the call is lost to a platform failure, `ended` may not arrive. A URL or a state the platform would refuse raises `ValueError`.
+
+**Usage:**
+```python
+agent.set_status_callback("https://example.com/calls", ["ringing", "answered", "ended"])
 ```
 
 ##### `add_answer_verb(config: dict = None) -> AgentBase`

@@ -29,7 +29,7 @@ from typing import (
     TYPE_CHECKING,
     cast,
 )
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 if TYPE_CHECKING:
     from signalwire.core.contexts import ContextBuilder
@@ -70,6 +70,7 @@ except ImportError:
 from signalwire.core.security.session_manager import SessionManager
 from signalwire.core.swml_service import SWMLService
 from signalwire.core.function_result import FunctionResult
+from signalwire.core._status_callback import status_callback_params
 from signalwire.pom.pom import PromptObjectModel
 from signalwire.core.ai_events import SpeechLog
 from signalwire.core.skill_manager import SkillManager
@@ -466,6 +467,8 @@ class AgentBase(  # type: ignore[misc]  # intentional diamond: WebMixin's serve/
             tuple[str, Any]
         ] = []  # Verbs to run before answer (e.g., ringback, screening)
         self._answer_config: dict[str, Any] = {}  # Configuration for the answer verb
+        # set_status_callback's params, emitted before every other verb
+        self._status_callback: dict[str, Any] | None = None
         self._post_answer_verbs: list[
             tuple[str, Any]
         ] = []  # Verbs to run after answer, before AI (e.g., announcements)
@@ -475,6 +478,7 @@ class AgentBase(  # type: ignore[misc]  # intentional diamond: WebMixin's serve/
 
     # Verb categories for pre-answer validation
     _PRE_ANSWER_SAFE_VERBS: ClassVar[set[str]] = {
+        "set_status_callback",
         "transfer",
         "execute",
         "return",
@@ -1142,6 +1146,44 @@ class AgentBase(  # type: ignore[misc]  # intentional diamond: WebMixin's serve/
         self._post_ai_verbs.append((verb_name, config))
         return self
 
+    def set_status_callback(
+        self,
+        status_url: str | None,
+        status_events: Sequence[str] | None = None,
+    ) -> "AgentBase":
+        """
+        Send the call's states to a URL, as dial's status_url does for an
+        outbound call. The agent's document starts with the
+        ``set_status_callback`` verb, before its pre-answer verbs and the
+        answer, so it can send ringing and answered.
+
+        It covers the states after it runs, so created never arrives, and
+        ringing only for a call that rings before it's answered (a phone or
+        SIP call; not an inbound WebRTC call answered at once). It lasts until
+        the call ends, also across a SWML transfer. If the call is lost to a
+        platform failure, ended may not arrive. It adds to a dialed call's own
+        callback, which it doesn't change.
+
+        Args:
+            status_url: An http or https URL of printable ASCII, at most 8192
+                bytes, or a SWML variable. None removes the callback.
+            status_events: The states to send, from created, ringing,
+                answered, ending and ended, in any case; an entry may be a
+                SWML variable. None sends ended only, and an empty list none.
+
+        Returns:
+            Self for method chaining
+
+        Raises:
+            ValueError: For a URL or a state the platform would refuse.
+        """
+        self._status_callback = (
+            None
+            if status_url is None
+            else status_callback_params(status_url, status_events, allow_variables=True)
+        )
+        return self
+
     def clear_pre_answer_verbs(self) -> "AgentBase":
         """
         Remove all pre-answer verbs.
@@ -1636,7 +1678,10 @@ class AgentBase(  # type: ignore[misc]  # intentional diamond: WebMixin's serve/
                 post_prompt_url = agent_to_use._post_prompt_url_override
 
         # ========== PHASE 1: PRE-ANSWER VERBS ==========
-        # These run while the call is still ringing
+        # These run while the call is still ringing; the status callback first,
+        # so it sends ringing and answered
+        if agent_to_use._status_callback is not None:
+            agent_to_use.add_verb("set_status_callback", agent_to_use._status_callback)
         for verb_name, verb_config in agent_to_use._pre_answer_verbs:
             agent_to_use.add_verb(verb_name, verb_config)
 
@@ -1873,7 +1918,11 @@ class AgentBase(  # type: ignore[misc]  # intentional diamond: WebMixin's serve/
             agent_to_use.reset_document()
 
             # Rebuild with 5-phase approach
-            # PHASE 1: Pre-answer verbs
+            # PHASE 1: Pre-answer verbs, the status callback first
+            if agent_to_use._status_callback is not None:
+                agent_to_use.add_verb(
+                    "set_status_callback", agent_to_use._status_callback
+                )
             for verb_name, verb_config in agent_to_use._pre_answer_verbs:
                 agent_to_use.add_verb(verb_name, verb_config)
 
@@ -2273,6 +2322,7 @@ class AgentBase(  # type: ignore[misc]  # intentional diamond: WebMixin's serve/
 
         # Deep copy verb insertion points for call flow customization
         ephemeral_agent._pre_answer_verbs = copy.deepcopy(self._pre_answer_verbs)
+        ephemeral_agent._status_callback = copy.deepcopy(self._status_callback)
         ephemeral_agent._answer_config = copy.deepcopy(self._answer_config)
         ephemeral_agent._post_answer_verbs = copy.deepcopy(self._post_answer_verbs)
         ephemeral_agent._post_ai_verbs = copy.deepcopy(self._post_ai_verbs)
