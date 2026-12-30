@@ -30,8 +30,11 @@ visitor data              ``SWMLVars.userVariables`` ``SWMLVars.userVariables``;
                                                      older, ``user_meta_data``
 summary arrives as        ``summarize_conversation`` a bare ``role: assistant``
                           tool call                  turn inside ``call_log``
-``post_prompt_data``      parsed object              ``{"raw", "parsed": [...],
-                                                     "substituted"}``; older, only
+``post_prompt_data``      parsed object              ``raw``, ``parsed`` (every
+                                                     JSON value found; ``[]`` for
+                                                     prose), and ``substituted``
+                                                     when an object follows other
+                                                     text; older, only
                                                      ``{"raw": "```json ...```"}``
 ========================  =========================  ==============================
 

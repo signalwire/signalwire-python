@@ -15,10 +15,9 @@
   `SWMLVars.userVariables` and `post_prompt_data.parsed`.
 
 ### Fixed
-- `parse_post_prompt_data()` returned `{"substituted": ...}` as the summary for
-  a prose answer carrying `substituted` and an empty `parsed`, as a chat
-  payload does when the model didn't answer in JSON. The prose is the summary,
-  as `{"summary": ...}`.
+- `parse_post_prompt_data()` returned `{"substituted": ...}` as the summary
+  when `post_prompt_data` held `substituted` and nothing parsed, as for a prose
+  answer. The prose is the summary, as `{"summary": ...}`.
 
 ## [3.19.0] - 2026-12-24
 
