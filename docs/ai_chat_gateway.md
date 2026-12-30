@@ -191,7 +191,9 @@ POST /chat/
                                          "url": "https://shop.example.com/pricing"}}}}
 ```
 
-It arrives at your agent's config endpoint under `params`:
+It arrives at your agent's config endpoint as `vars.userVariables`, where a
+voice call's user variables are, so `user_variables(body_params)` reads both;
+and, under chat's older name, as `params.user_meta_data`:
 
 ```json
 {
@@ -202,6 +204,9 @@ It arrives at your agent's config endpoint under `params`:
     "id": "chat-QGw3...",
     "config_url": "https://my-agent.example.com/swml",
     "user_meta_data": {"metadata": {"page": {"title": "Pricing", "…": "…"}}}
+  },
+  "vars": {
+    "userVariables": {"metadata": {"page": {"title": "Pricing", "…": "…"}}}
   }
 }
 ```

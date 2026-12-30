@@ -8,6 +8,17 @@
   Given both, their keys are merged and `userVariables` wins. The result has
   the same checks (an object, at most 8 KiB serialized) and is forwarded as
   `user_meta_data`.
+- A chat conversation's SWML request carries the visitor's data as
+  `vars.userVariables`, where a voice call's are, so `user_variables()` serves
+  both; the gateway docs show it. The post-prompt module's notes on how voice
+  and chat payloads differ cover chat's voice-named fields: `raw_call_log`,
+  `SWMLVars.userVariables` and `post_prompt_data.parsed`.
+
+### Fixed
+- `parse_post_prompt_data()` returned `{"substituted": ...}` as the summary for
+  a prose answer carrying `substituted` and an empty `parsed`, as a chat
+  payload does when the model didn't answer in JSON. The prose is the summary,
+  as `{"summary": ...}`.
 
 ## [3.19.0] - 2026-12-24
 

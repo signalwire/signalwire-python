@@ -68,6 +68,8 @@ def user_variables(body_params: Any) -> dict[str, Any]:
     They are nested two levels down (``vars.userVariables``), which is easy to
     get subtly wrong and easy to get wrong silently -- a missing level yields
     an empty dict and every downstream check quietly reports "not declared".
+    A chat conversation's SWML request carries them in the same place, so this
+    serves both.
 
     Args:
         body_params: The SWML request body.

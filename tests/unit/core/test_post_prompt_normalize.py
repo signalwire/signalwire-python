@@ -176,3 +176,40 @@ class TestNormalize:
     def test_raw_is_preserved(self) -> None:
         body = {"conversation_type": "voice", "extra": "kept"}
         assert normalize_post_prompt(body).raw is body
+
+
+class TestChatWithVoiceNames:
+    """Chat's payload with the voice product's names: post_prompt_data carries
+    raw, parsed (every JSON value found) and substituted (the rest)."""
+
+    def test_parsed_json_is_the_summary(self) -> None:
+        data = {"raw": '```json\n{"intent": "refund"}\n```', "parsed": [{"intent": "refund"}]}
+        assert parse_post_prompt_data(data) == {"intent": "refund"}
+
+    def test_prose_is_kept_as_the_summary_not_substituted(self) -> None:
+        prose = "The caller wanted a refund for order 42."
+        data = {"raw": prose, "parsed": [], "substituted": prose}
+        assert parse_post_prompt_data(data) == {"summary": prose}
+
+    def test_the_whole_payload(self) -> None:
+        body: dict[str, Any] = {
+            "conversation_type": "chat",
+            "conversation_id": "conv-1",
+            "app_name": "ai_chat",
+            "post_prompt_data": {"raw": '{"intent": "refund"}', "parsed": [{"intent": "refund"}], "intent": "refund"},
+            "raw_call_log": [
+                {"role": "system", "content": "You help."},
+                {"role": "user", "content": "I want a refund."},
+                {"role": "assistant", "content": "I can help with that."},
+            ],
+            "SWMLVars": {"userVariables": {"plan": "pro"}},
+            "raw_messages": [],
+            "user_meta_data": {"plan": "pro"},
+        }
+        leg = normalize_post_prompt(body)
+        assert leg.medium == "chat" and leg.conversation_id == "conv-1"
+        assert leg.summary == {"intent": "refund"}
+        assert leg.dialogue == [
+            {"role": "user", "content": "I want a refund."},
+            {"role": "assistant", "content": "I can help with that."},
+        ]
