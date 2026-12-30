@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.19.1] - 2026-12-30
+
+### Changed
+- The AI chat gateway takes the page context a widget sends as
+  `userVariables`, the name a voice call uses, as well as `user_meta_data`.
+  Given both, their keys are merged and `userVariables` wins. The result has
+  the same checks (an object, at most 8 KiB serialized) and is forwarded as
+  `user_meta_data`.
+
 ## [3.19.0] - 2026-12-24
 
 ### Added

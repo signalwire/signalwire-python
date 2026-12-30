@@ -180,13 +180,15 @@ in the log never reached the gateway.
 ## Telling the agent about the page
 
 `start` and `chat` accept one optional field the gateway forwards rather than
-overwrites: `user_meta_data`.
+overwrites: the page context, as `userVariables`, the name a voice call uses,
+or `user_meta_data`. Given both, their keys are merged and `userVariables`
+wins. The gateway forwards it as `user_meta_data`.
 
 ```http
 POST /chat/
 {"method": "start",
- "user_meta_data": {"metadata": {"page": {"title": "Pricing",
-                                          "url": "https://shop.example.com/pricing"}}}}
+ "userVariables": {"metadata": {"page": {"title": "Pricing",
+                                         "url": "https://shop.example.com/pricing"}}}}
 ```
 
 It arrives at your agent's config endpoint under `params`:
