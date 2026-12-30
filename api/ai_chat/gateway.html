@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/img/signalwire-favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../assets/css/navbar.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -9335,12 +9335,13 @@ it stops a key pasted into someone else's page, because a browser will send
 their origin and we refuse it. It does not stop anyone using curl. Treat it
 as leak containment, not access control.</p>
 <h4 id="signalwire.ai_chat.gateway--what-the-browser-may-volunteer">What the browser may volunteer<a class="headerlink" href="#signalwire.ai_chat.gateway--what-the-browser-may-volunteer" title="Permanent link">&para;</a></h4>
-<p>Exactly one field is forwarded rather than overwritten: <code>user_meta_data</code>,
-the page context a widget collects about itself (url, title, referrer,
-locale, viewport). It exists so a chat agent can tailor its greeting the way
-a voice agent already does from dial-time <code>userVariables</code> — same data, same
-shape, different transport — and it reaches the agent's config request as
-<code>params.user_meta_data</code>.</p>
+<p>Exactly one field is forwarded rather than overwritten: the page context a
+widget collects about itself (url, title, referrer, locale, viewport), sent
+as <code>userVariables</code>, the name a voice call uses, or <code>user_meta_data</code>;
+given both, their keys are merged and <code>userVariables</code> wins. It exists so
+a chat agent can tailor its greeting the way a voice agent already does from
+dial-time <code>userVariables</code>: same data, same shape, different transport. It
+reaches the agent's config request as <code>params.user_meta_data</code>.</p>
 <p>The service reads it when it <em>creates</em> a conversation, which is the <code>start</code>
 call or whichever <code>chat</code> auto-creates. An already-open conversation does not
 re-fetch its config, so metadata sent on later turns is accepted and goes
@@ -10703,8 +10704,11 @@ holds the handle, so it discloses nothing the content does not.</p>
 
         <p>Validate the page context a browser volunteered, or None.</p>
 <p>The only field the gateway forwards instead of overwriting, so it is
-the only one that needs a shape and a size. Absent, null and empty all
-collapse to None — an empty bag upstream is noise, not information.</p>
+the only one that needs a shape and a size. A browser may send it as
+<code>userVariables</code>, the name a voice call uses, or <code>user_meta_data</code>;
+given both, their keys are merged and <code>userVariables</code> wins. Absent,
+null and empty all collapse to None: an empty bag upstream is noise,
+not information.</p>
 
 
 <p><span class="doc-section-title">Raises:</span></p>
@@ -10722,8 +10726,9 @@ collapse to None — an empty bag upstream is noise, not information.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>400 if it is not a JSON object, 413 if it
-exceeds :data:<code>MAX_USER_METADATA_BYTES</code> serialized.</p>
+                <p>400 if either is not a JSON object, 413 if the
+merged result exceeds :data:<code>MAX_USER_METADATA_BYTES</code>
+serialized.</p>
               </div>
             </td>
           </tr>

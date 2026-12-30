@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/img/signalwire-favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../assets/css/navbar.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -8576,7 +8576,9 @@ offers to "put that on your screen" to someone on a phone has simply lied.</p>
         <p>Return the user variables from a SWML request body.</p>
 <p>They are nested two levels down (<code>vars.userVariables</code>), which is easy to
 get subtly wrong and easy to get wrong silently -- a missing level yields
-an empty dict and every downstream check quietly reports "not declared".</p>
+an empty dict and every downstream check quietly reports "not declared".
+A chat conversation's SWML request carries them in the same place, so this
+serves both.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>

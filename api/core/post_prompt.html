@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/img/signalwire-favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../assets/css/navbar.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -8739,21 +8739,31 @@
 See LICENSE file in the project root for full license information.</p>
 <p>Post-prompt normalization.</p>
 <p>One conversation can run over voice and over text chat, and both ends produce
-"the post-prompt" -- but they do not produce the same shape, and the
-differences are not documented anywhere a caller would find them. This module
-absorbs that divergence so an application sees one artifact regardless of which
-engine finished the conversation.</p>
-<p>Known divergences between the two engines:</p>
-<p>===================  =========================  ============================
-field                voice                      chat
-===================  =========================  ============================
-<code>app_name</code>         <code>"swml app"</code>             <code>"ai_chat"</code>
-<code>conversation_id</code>  absent                     present at top level
-full log             <code>raw_call_log</code>           <code>raw_messages</code>
-summary arrives as   <code>summarize_conversation</code> a bare <code>role: assistant</code>
-                     tool call                  turn inside <code>call_log</code>
-<code>post_prompt_data</code> parsed object              <code>{"raw": "```json ...```"}</code>
-===================  =========================  ============================</p>
+"the post-prompt". Chat sends the voice product's field names (<code>raw_call_log</code>,
+<code>SWMLVars.userVariables</code>, <code>post_prompt_data.parsed</code>), but the two still
+differ, and a chat payload may carry only chat's older fields. This module
+absorbs that so an application sees one artifact regardless of which engine
+finished the conversation.</p>
+<p>Where the two engines differ:</p>
+<p>========================  =========================  ==============================
+field                     voice                      chat
+========================  =========================  ==============================
+<code>app_name</code>              <code>"swml app"</code>             <code>"ai_chat"</code>, or the SWML's
+                                                     <code>ai.params.app_name</code>
+<code>conversation_id</code>       absent                     present at top level
+full log                  <code>raw_call_log</code>           <code>raw_call_log</code>; older,
+                                                     <code>raw_messages</code> (trimmed)
+visitor data              <code>SWMLVars.userVariables</code> <code>SWMLVars.userVariables</code>;
+                                                     older, <code>user_meta_data</code>
+summary arrives as        <code>summarize_conversation</code> a bare <code>role: assistant</code>
+                          tool call                  turn inside <code>call_log</code>
+<code>post_prompt_data</code>      parsed object              <code>raw</code>, <code>parsed</code> (every
+                                                     JSON value found; <code>[]</code> for
+                                                     prose), and <code>substituted</code>
+                                                     when an object follows other
+                                                     text; older, only
+                                                     <code>{"raw": "```json ...```"}</code>
+========================  =========================  ==============================</p>
 <p><code>conversation_type</code> is a reliable top-level discriminator on both.</p>
 <p>There is also a <em>third</em> <code>post_prompt_data</code> shape seen from the voice engine:
 <code>{"parsed": [ {...} ], "raw": "..."}</code> -- the object wrapped in a list under
