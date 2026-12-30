@@ -10,23 +10,33 @@ See LICENSE file in the project root for full license information.
 Post-prompt normalization.
 
 One conversation can run over voice and over text chat, and both ends produce
-"the post-prompt" -- but they do not produce the same shape, and the
-differences are not documented anywhere a caller would find them. This module
-absorbs that divergence so an application sees one artifact regardless of which
-engine finished the conversation.
+"the post-prompt". Chat sends the voice product's field names (``raw_call_log``,
+``SWMLVars.userVariables``, ``post_prompt_data.parsed``), but the two still
+differ, and a chat payload may carry only chat's older fields. This module
+absorbs that so an application sees one artifact regardless of which engine
+finished the conversation.
 
-Known divergences between the two engines:
+Where the two engines differ:
 
-===================  =========================  ============================
-field                voice                      chat
-===================  =========================  ============================
-``app_name``         ``"swml app"``             ``"ai_chat"``
-``conversation_id``  absent                     present at top level
-full log             ``raw_call_log``           ``raw_messages``
-summary arrives as   ``summarize_conversation`` a bare ``role: assistant``
-                     tool call                  turn inside ``call_log``
-``post_prompt_data`` parsed object              ``{"raw": "```json ...```"}``
-===================  =========================  ============================
+========================  =========================  ==============================
+field                     voice                      chat
+========================  =========================  ==============================
+``app_name``              ``"swml app"``             ``"ai_chat"``, or the SWML's
+                                                     ``ai.params.app_name``
+``conversation_id``       absent                     present at top level
+full log                  ``raw_call_log``           ``raw_call_log``; older,
+                                                     ``raw_messages`` (trimmed)
+visitor data              ``SWMLVars.userVariables`` ``SWMLVars.userVariables``;
+                                                     older, ``user_meta_data``
+summary arrives as        ``summarize_conversation`` a bare ``role: assistant``
+                          tool call                  turn inside ``call_log``
+``post_prompt_data``      parsed object              ``raw``, ``parsed`` (every
+                                                     JSON value found; ``[]`` for
+                                                     prose), and ``substituted``
+                                                     when an object follows other
+                                                     text; older, only
+                                                     ``{"raw": "```json ...```"}``
+========================  =========================  ==============================
 
 ``conversation_type`` is a reliable top-level discriminator on both.
 
@@ -148,8 +158,10 @@ def parse_post_prompt_data(data: Any) -> dict[str, Any]:
     if unwrapped:
         return unwrapped
 
-    # Flat shape: real keys already present (anything but raw/parsed).
-    flat = {k: v for k, v in data.items() if k not in ("raw", "parsed")}
+    # Flat shape: real keys already present. raw, parsed and substituted are
+    # the engine's own: substituted is the text with its JSON taken out, so a
+    # prose answer with nothing parsed falls through to raw below.
+    flat = {k: v for k, v in data.items() if k not in ("raw", "parsed", "substituted")}
     if flat:
         return flat
 

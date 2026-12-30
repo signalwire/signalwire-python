@@ -1031,3 +1031,37 @@ async def test_a_failure_is_logged_with_the_conversation_and_time(
         (message,), _ = warning.call_args
         assert gateway.read_handle(handle) in message and "s; the browser gets 502" in message
         assert handle not in message  # the handle is a credential
+
+
+# ── The page context under the voice name ─────────────────────────────
+
+
+def test_the_page_context_may_come_as_user_variables(gateway: ChatGateway) -> None:
+    """A widget may send it under userVariables, the name a voice call uses;
+    the gateway forwards it as user_meta_data"""
+    _, params, _ = prep(gateway, {"method": "start", "userVariables": PAGE})
+    assert params["user_meta_data"] == PAGE
+
+
+def test_both_names_merge_and_user_variables_wins(gateway: ChatGateway) -> None:
+    _, params, _ = prep(
+        gateway,
+        {
+            "method": "start",
+            "user_meta_data": {"locale": "en-US", "page": "old"},
+            "userVariables": {"page": "new", "plan": "pro"},
+        },
+    )
+    assert params["user_meta_data"] == {"locale": "en-US", "page": "new", "plan": "pro"}
+
+
+def test_user_variables_gets_the_same_checks(gateway: ChatGateway) -> None:
+    with pytest.raises(GatewayRejection, match="userVariables must be an object"):
+        prep(gateway, {"method": "start", "userVariables": ["nope"]})
+    # The 8 KiB bound applies to what's forwarded: both, merged
+    half = {"a": "x" * (MAX_USER_METADATA_BYTES // 2)}
+    other = {"b": "y" * (MAX_USER_METADATA_BYTES // 2)}
+    with pytest.raises(GatewayRejection, match="too large"):
+        prep(gateway, {"method": "start", "user_meta_data": half, "userVariables": other})
+    _, params, _ = prep(gateway, {"method": "start", "userVariables": {}})
+    assert "user_meta_data" not in params

@@ -180,16 +180,20 @@ in the log never reached the gateway.
 ## Telling the agent about the page
 
 `start` and `chat` accept one optional field the gateway forwards rather than
-overwrites: `user_meta_data`.
+overwrites: the page context, as `userVariables`, the name a voice call uses,
+or `user_meta_data`. Given both, their keys are merged and `userVariables`
+wins. The gateway forwards it as `user_meta_data`.
 
 ```http
 POST /chat/
 {"method": "start",
- "user_meta_data": {"metadata": {"page": {"title": "Pricing",
-                                          "url": "https://shop.example.com/pricing"}}}}
+ "userVariables": {"metadata": {"page": {"title": "Pricing",
+                                         "url": "https://shop.example.com/pricing"}}}}
 ```
 
-It arrives at your agent's config endpoint under `params`:
+It arrives at your agent's config endpoint as `vars.userVariables`, where a
+voice call's user variables are, so `user_variables(body_params)` reads both;
+and, under chat's older name, as `params.user_meta_data`:
 
 ```json
 {
@@ -200,6 +204,9 @@ It arrives at your agent's config endpoint under `params`:
     "id": "chat-QGw3...",
     "config_url": "https://my-agent.example.com/swml",
     "user_meta_data": {"metadata": {"page": {"title": "Pricing", "…": "…"}}}
+  },
+  "vars": {
+    "userVariables": {"metadata": {"page": {"title": "Pricing", "…": "…"}}}
   }
 }
 ```

@@ -51,12 +51,13 @@ as leak containment, not access control.
 
 ## What the browser may volunteer
 
-Exactly one field is forwarded rather than overwritten: ``user_meta_data``,
-the page context a widget collects about itself (url, title, referrer,
-locale, viewport). It exists so a chat agent can tailor its greeting the way
-a voice agent already does from dial-time ``userVariables`` — same data, same
-shape, different transport — and it reaches the agent's config request as
-``params.user_meta_data``.
+Exactly one field is forwarded rather than overwritten: the page context a
+widget collects about itself (url, title, referrer, locale, viewport), sent
+as ``userVariables``, the name a voice call uses, or ``user_meta_data``;
+given both, their keys are merged and ``userVariables`` wins. It exists so
+a chat agent can tailor its greeting the way a voice agent already does from
+dial-time ``userVariables``: same data, same shape, different transport. It
+reaches the agent's config request as ``params.user_meta_data``.
 
 The service reads it when it *creates* a conversation, which is the ``start``
 call or whichever ``chat`` auto-creates. An already-open conversation does not
@@ -478,22 +479,29 @@ class ChatGateway:
         """Validate the page context a browser volunteered, or None.
 
         The only field the gateway forwards instead of overwriting, so it is
-        the only one that needs a shape and a size. Absent, null and empty all
-        collapse to None — an empty bag upstream is noise, not information.
+        the only one that needs a shape and a size. A browser may send it as
+        ``userVariables``, the name a voice call uses, or ``user_meta_data``;
+        given both, their keys are merged and ``userVariables`` wins. Absent,
+        null and empty all collapse to None: an empty bag upstream is noise,
+        not information.
 
         Raises:
-            GatewayRejection: 400 if it is not a JSON object, 413 if it
-                exceeds :data:`MAX_USER_METADATA_BYTES` serialized.
+            GatewayRejection: 400 if either is not a JSON object, 413 if the
+                merged result exceeds :data:`MAX_USER_METADATA_BYTES`
+                serialized.
         """
-        raw = body.get("user_meta_data")
-        if raw is None:
-            return None
-        if not isinstance(raw, dict):
-            raise GatewayRejection(400, "user_meta_data must be an object")
-        if not raw:
+        merged: dict[str, Any] = {}
+        for name in ("user_meta_data", "userVariables"):
+            raw = body.get(name)
+            if raw is None:
+                continue
+            if not isinstance(raw, dict):
+                raise GatewayRejection(400, f"{name} must be an object")
+            merged.update(raw)
+        if not merged:
             return None
         try:
-            encoded = json.dumps(raw, separators=(",", ":")).encode()
+            encoded = json.dumps(merged, separators=(",", ":")).encode()
         except (TypeError, ValueError):
             # prepare() is public, so this can be reached with a dict that
             # never went through request.json() and holds something unsendable.
@@ -502,7 +510,7 @@ class ChatGateway:
             ) from None
         if len(encoded) > MAX_USER_METADATA_BYTES:
             raise GatewayRejection(413, "user_meta_data too large")
-        return raw
+        return merged
 
     def prepare(
         self, body: dict[str, Any], *, origin: str | None, key: str | None

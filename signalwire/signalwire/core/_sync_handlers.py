@@ -68,8 +68,9 @@ async def run_sync_handler(
     ``func`` sees the caller's context variables, such as the per-request
     proxy URL and structlog's bound context. The ones it sets, even if it
     then raises, are set in the caller's context once it finishes, as they
-    would have been had it run inline. If the caller is cancelled first, they
-    aren't.
+    would have been had it run inline. A cancelled caller resumes at once
+    before AnyIO 4.17, without them, and from 4.17 only once the function
+    has finished, with them.
     """
     if sync_handlers_inline():
         return func(*args, **kwargs)

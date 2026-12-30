@@ -19,7 +19,7 @@ import contextvars
 import json
 import threading
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlparse
 
 import anyio
@@ -67,7 +67,9 @@ async def _thread_pool_full() -> AsyncIterator[None]:
         entered.set()
         release.wait(60)  # longer than any request below may take
 
-    occupied = asyncio.create_task(anyio.to_thread.run_sync(block))
+    # cast: AnyIO 4.17's signature for run_sync trips mypy on a function
+    # that takes no arguments
+    occupied = asyncio.create_task(anyio.to_thread.run_sync(cast(Any, block)))
     try:
         assert await asyncio.to_thread(entered.wait, WAIT)
         yield
@@ -200,7 +202,7 @@ class TestToolHandlers:
                     await client.post("/agent/swaig", json=_swaig_body("slow"))
 
             async with anyio.create_task_group() as group:
-                group.start_soon(call)
+                group.start_soon(cast(Any, call))  # as above, for start_soon
                 await asyncio.wait_for(started.wait(), timeout=WAIT)
                 scope.cancel()
         assert scope.cancelled_caught
@@ -488,31 +490,38 @@ async def test_what_the_worker_thread_sets_reaches_the_caller() -> None:
     assert unchanged.get() == "kept"
 
 
-async def test_a_cancelled_caller_doesnt_get_the_unfinished_workers_changes() -> None:
+async def test_a_cancelled_caller_gets_the_workers_changes_only_once_it_finished() -> None:
+    # A cancelled caller resumes before the worker finishes (AnyIO before 4.17)
+    # or after it (AnyIO 4.17 on waits for the thread). Either way it gets the
+    # function's changes only if the function had finished
     region: contextvars.ContextVar[str] = contextvars.ContextVar("region", default="unset")
     gate = Gate()
-    seen: list[str] = []
+    finished = threading.Event()
+    seen: list[tuple[str, bool]] = []
 
     def configure() -> None:
         region.set("us-east")
         gate.block()
+        finished.set()
 
     async def caller() -> None:
         try:
             await run_sync_handler(configure)
         except asyncio.CancelledError:
-            seen.append(region.get())
+            seen.append((region.get(), finished.is_set()))
             raise
 
     task = asyncio.create_task(caller())
     try:
         await gate.wait_entered()
         task.cancel()
+        await asyncio.sleep(0.05)  # the caller may resume now, before the worker ends
+        gate.release.set()
         with pytest.raises(asyncio.CancelledError):
             await task
     finally:
         gate.release.set()
-    assert seen == ["unset"]
+    assert seen in ([("unset", False)], [("us-east", True)])
 
 
 async def test_the_thread_pools_own_settings_stay_in_the_thread(
