@@ -13,6 +13,12 @@
   both; the gateway docs show it. The post-prompt module's notes on how voice
   and chat payloads differ cover chat's voice-named fields: `raw_call_log`,
   `SWMLVars.userVariables` and `post_prompt_data.parsed`.
+- With AnyIO 4.17, a request cancelled while a synchronous tool handler or
+  callback runs in its worker thread waits for it to finish, and the
+  handler's context-variable changes then apply to the request, as they would
+  had it run inline. Before 4.17 the request stops waiting at once, and they
+  don't. The tests check that rule under either version, and pass AnyIO 4.17's
+  types to mypy.
 
 ### Fixed
 - `parse_post_prompt_data()` returned `{"substituted": ...}` as the summary
