@@ -191,6 +191,10 @@ class TestChatWithVoiceNames:
         data = {"raw": prose, "parsed": [], "substituted": prose}
         assert parse_post_prompt_data(data) == {"summary": prose}
 
+    def test_a_list_alone_is_not_an_object_summary(self) -> None:
+        data = {"raw": "[1]", "parsed": [[1]], "substituted": "[1]"}
+        assert parse_post_prompt_data(data) == {"summary": "[1]"}
+
     def test_the_whole_payload(self) -> None:
         body: dict[str, Any] = {
             "conversation_type": "chat",
