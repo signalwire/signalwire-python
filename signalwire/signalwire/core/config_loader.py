@@ -16,6 +16,11 @@ from signalwire.core.logging_config import get_logger
 
 logger = get_logger("config_loader")
 
+# Settings that hold a credential: "12345678" is text here, not a number
+_CREDENTIAL_KEYS = frozenset(
+    {"user", "password", "token", "auth_user", "auth_password", "auth_token"}
+)
+
 
 class ConfigLoader:
     """
@@ -83,6 +88,9 @@ class ConfigLoader:
         - VAR is the environment variable name
         - default is the fallback value if VAR is not set
 
+        A result that reads as a boolean or a number is converted to one,
+        except under a credential's key, such as ``password`` or ``token``.
+
         Args:
             value: The value to process (can be string, dict, list, etc.)
             max_depth: Maximum recursion depth to prevent infinite loops
@@ -94,16 +102,8 @@ class ConfigLoader:
             raise ValueError("Maximum variable substitution depth exceeded")
 
         if isinstance(value, str):
-            # Pattern to match ${VAR} or ${VAR|default}
-            pattern = r"\$\{([^}|]+)(?:\|([^}]*))?\}"
-
-            def replacer(match: "re.Match[str]") -> str:
-                var_name = match.group(1)
-                default = match.group(2) if match.group(2) is not None else ""
-                return os.environ.get(var_name, default)
-
             # Substitute all variables
-            result = re.sub(pattern, replacer, value)
+            result = self._substitute_text(value)
 
             # Try to parse as JSON to get proper types
             if result.lower() in ("true", "false"):
@@ -116,7 +116,12 @@ class ConfigLoader:
 
         if isinstance(value, dict):
             # Recursively process dictionary
-            return {k: self.substitute_vars(v, max_depth - 1) for k, v in value.items()}
+            return {
+                k: self._substitute_text(v)
+                if k in _CREDENTIAL_KEYS and isinstance(v, str)
+                else self.substitute_vars(v, max_depth - 1)
+                for k, v in value.items()
+            }
 
         if isinstance(value, list):
             # Recursively process list
@@ -124,6 +129,19 @@ class ConfigLoader:
 
         # Return other types as-is
         return value
+
+    @staticmethod
+    def _substitute_text(value: str) -> str:
+        """Substitute the variables in a string, keeping the result as text."""
+        # Pattern to match ${VAR} or ${VAR|default}
+        pattern = r"\$\{([^}|]+)(?:\|([^}]*))?\}"
+
+        def replacer(match: "re.Match[str]") -> str:
+            var_name = match.group(1)
+            default = match.group(2) if match.group(2) is not None else ""
+            return os.environ.get(var_name, default)
+
+        return re.sub(pattern, replacer, value)
 
     def get(self, key_path: str, default: Any = None) -> Any:
         """
@@ -150,6 +168,8 @@ class ConfigLoader:
                 return default
 
         # Substitute variables before returning
+        if keys[-1] in _CREDENTIAL_KEYS and isinstance(value, str):
+            return self._substitute_text(value)
         return self.substitute_vars(value)
 
     def get_section(self, section: str) -> dict[str, Any]:
