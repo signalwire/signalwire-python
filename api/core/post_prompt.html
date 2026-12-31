@@ -8914,7 +8914,10 @@ treating this as authoritative.</p>
 application's post-prompt asked for. <code>{}</code> when there was none or
 it could not be parsed at all. A model that answered in prose
 instead of JSON yields <code>{"summary": "&lt;the prose&gt;"}</code> -- a usable
-paragraph is better than a discarded one.</p>
+paragraph is better than a discarded one. JSON that is not an
+object yields <code>{"summary": ...}</code> too: a string's value, or the
+text as written for a list, number or boolean; <code>null</code> yields
+<code>{}</code>.</p>
               </div>
             </td>
           </tr>
