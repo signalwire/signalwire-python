@@ -93,7 +93,10 @@ class NormalizedPostPrompt:
             application's post-prompt asked for. ``{}`` when there was none or
             it could not be parsed at all. A model that answered in prose
             instead of JSON yields ``{"summary": "<the prose>"}`` -- a usable
-            paragraph is better than a discarded one.
+            paragraph is better than a discarded one. JSON that is not an
+            object yields ``{"summary": ...}`` too: a string's value, or the
+            text as written for a list, number or boolean; ``null`` yields
+            ``{}``.
         dialogue: ``user``/``assistant`` turns only, with tool calls and the
             chat engine's summary echo removed.
         call_id: The platform call id, when present.
@@ -174,7 +177,14 @@ def parse_post_prompt_data(data: Any) -> dict[str, Any]:
     except (ValueError, TypeError):
         # Prose instead of JSON. Still a summary.
         return {"summary": unfenced}
-    return loaded if isinstance(loaded, dict) else {"summary": str(loaded)}
+    if isinstance(loaded, dict):
+        return loaded
+    if loaded is None:
+        return {}
+    if isinstance(loaded, str):
+        return {"summary": loaded}
+    # A list, number or boolean: the text the model wrote, not a re-rendering.
+    return {"summary": unfenced}
 
 
 def dialogue_turns(
