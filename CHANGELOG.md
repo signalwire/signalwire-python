@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.19.2] - 2026-12-31
+
+### Fixed
+- `parse_post_prompt_data()` turned a summary that was JSON but not an object
+  into Python's rendering of the value: `["a"]` became `"['a']"`, `true`
+  became `"True"` and `null` became `"None"`. A list, number or boolean is now
+  kept as the text the model wrote, without its code fence, and `null` gives
+  `{}`, as for no summary. A JSON string is still its value.
+
 ## [3.19.1] - 2026-12-30
 
 ### Changed

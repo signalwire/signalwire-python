@@ -195,6 +195,17 @@ class TestChatWithVoiceNames:
         data = {"raw": "[1]", "parsed": [[1]], "substituted": "[1]"}
         assert parse_post_prompt_data(data) == {"summary": "[1]"}
 
+    def test_json_that_is_not_an_object_keeps_its_text(self) -> None:
+        for raw in ('["a", "b"]', "true", "1.0", '```json\n["a"]\n```'):
+            expected = raw.removeprefix("```json\n").removesuffix("\n```")
+            assert parse_post_prompt_data({"raw": raw}) == {"summary": expected}
+
+    def test_a_json_string_is_its_value(self) -> None:
+        assert parse_post_prompt_data({"raw": '"a refund"'}) == {"summary": "a refund"}
+
+    def test_json_null_is_no_summary(self) -> None:
+        assert parse_post_prompt_data({"raw": "null"}) == {}
+
     def test_the_whole_payload(self) -> None:
         body: dict[str, Any] = {
             "conversation_type": "chat",
