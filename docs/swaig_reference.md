@@ -519,7 +519,7 @@ result.wait_for_user(answer_first=True)       # Wait after the caller's next tur
 result.wait_for_user(False)                   # Cancel a wait an earlier result set
 ```
 
-`timeout` is deprecated: it isn't seconds but a count of caller turns, and the agent waits only once it counts down to 1, so `timeout=30` waits after the caller's 29th turn from there. How long the agent waits is the `attention_timeout` AI param.
+`timeout` is deprecated: it isn't seconds but a count of turns. Each caller turn lowers it by one, as does a silence that runs out `attention_timeout`, and the agent waits only once it counts down to 1, so `timeout=30` waits 29 turns later. How long the agent waits is the `attention_timeout` AI param.
 
 #### `stop()`
 Stop agent execution completely.

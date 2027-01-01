@@ -2094,7 +2094,7 @@ Have the agent wait for the caller to speak before it takes its turn. Set after 
 
 **Parameters:**
 - `enabled` (Optional[bool]): `True` waits for the caller. `False` cancels a wait an earlier result set (the action sends `0`).
-- `timeout` (Optional[int]): Deprecated, and not seconds: a count of caller turns. Each caller turn lowers it by one and the agent waits only while it is 1, so `timeout=30` waits after the caller's 29th turn from there. `1` is the same as `enabled=True` and `2` as `answer_first=True`. Still sent as given, with a `DeprecationWarning`.
+- `timeout` (Optional[int]): Deprecated, and not seconds: a count of turns. Each caller turn lowers it by one, as does a silence that runs out `attention_timeout`, and the agent waits only while it is 1, so `timeout=30` waits 29 turns later. `1` is the same as `enabled=True` and `2` as `answer_first=True`. Still sent as given, with a `DeprecationWarning`.
 - `answer_first` (bool): Start the wait after the caller's next turn: the agent doesn't answer that turn, and waits for the caller to go on (default: False).
 
 **Usage:**

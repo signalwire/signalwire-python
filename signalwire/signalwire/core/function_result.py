@@ -732,12 +732,13 @@ class FunctionResult:
         Args:
             enabled: ``True`` waits for the caller. ``False`` cancels a wait an
                 earlier result set (the action sends ``0``).
-            timeout: Deprecated, and not seconds: a count of caller turns.
-                Each caller turn lowers it by one, and the agent waits only
-                while it is 1, so ``timeout=30`` doesn't wait now but after the
-                caller's 29th turn from here. ``1`` is the same as
-                ``enabled=True`` and ``2`` as ``answer_first=True``. Still sent
-                as given; use ``enabled`` or ``answer_first``.
+            timeout: Deprecated, and not seconds: a count of turns. Each
+                caller turn lowers it by one, as does a silence that runs out
+                ``attention_timeout``, and the agent waits only while it is 1,
+                so ``timeout=30`` doesn't wait now but 29 turns later. ``1`` is
+                the same as ``enabled=True`` and ``2`` as
+                ``answer_first=True``. Still sent as given; use ``enabled`` or
+                ``answer_first``.
             answer_first: Start the wait after the caller's next turn: the
                 agent doesn't answer that turn, and waits for the caller to go
                 on.
@@ -750,7 +751,7 @@ class FunctionResult:
             wait_value = "answer_first"
         elif timeout is not None:
             warnings.warn(
-                "wait_for_user(timeout=) is deprecated: it counts caller turns, not seconds, "
+                "wait_for_user(timeout=) is deprecated: it counts turns, not seconds, "
                 "and the agent waits only once it counts down to 1. Use enabled=True or "
                 "answer_first=True; how long the agent waits is the attention_timeout AI param.",
                 DeprecationWarning,

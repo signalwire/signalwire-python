@@ -659,8 +659,8 @@ class TestWaitForUser:
         assert result.action[0]["wait_for_user"] is not False
 
     def test_wait_for_user_timeout_is_deprecated_and_still_sent(self) -> None:
-        """timeout counts caller turns: deprecated, still sent as given"""
-        with pytest.warns(DeprecationWarning, match="counts caller turns, not seconds"):
+        """timeout counts turns: deprecated, still sent as given"""
+        with pytest.warns(DeprecationWarning, match="counts turns, not seconds"):
             result = FunctionResult().wait_for_user(timeout=60)
         assert result.action[0] == {"wait_for_user": 60}
 

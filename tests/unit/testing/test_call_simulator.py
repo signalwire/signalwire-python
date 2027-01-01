@@ -193,6 +193,26 @@ class TestWaitForUser:
         sim.call("cancel")
         assert not sim.waiting_for_user
 
+    def test_values_read_as_the_platform_reads_them(self) -> None:
+        assert self._sim("yes").waiting_for_user
+        assert self._sim(1.0).waiting_for_user
+        assert not self._sim(0.0).waiting_for_user
+        assert not self._sim("no").waiting_for_user
+
+    @pytest.mark.parametrize("params, waiting", [
+        ({}, False),
+        ({"wait_for_user": True}, True),
+        ({"direction": "outbound"}, True),
+        ({"direction": "outbound", "wait_for_user": False}, False),
+        ({"wait_for_user": False, "speak_when_spoken_to": True}, True),
+    ])
+    def test_a_call_starts_waiting_when_its_params_say_so(
+        self, params: dict[str, Any], waiting: bool
+    ) -> None:
+        agent = AgentBase(name="t", route="/", basic_auth=("u", "p"), suppress_logs=True)
+        agent.set_params(params)
+        assert CallSimulator(agent).waiting_for_user is waiting
+
 
 class TestRequests:
     def test_the_handler_gets_a_request_like_the_platforms(self) -> None:
