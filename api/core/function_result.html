@@ -12068,7 +12068,14 @@ the platform's behaviour (resume in place) when omitted.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Control how agent waits for user input.</p>
+        <p>Have the agent wait for the caller to speak before it takes its turn.</p>
+<p>Set after the caller has spoken, the agent waits up to the
+<code>attention_timeout</code> AI param and, when that runs out, takes its turn
+as after any silence. Set before the caller's first words, it waits up
+to <code>outbound_attention_timeout</code> and the call ends when that runs out.
+How long the agent waits is set by those params, not here.</p>
+<p>The arguments are read in order: <code>answer_first</code>, then <code>timeout</code>,
+then <code>enabled</code>. With none, the agent waits.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -12091,7 +12098,8 @@ the platform's behaviour (resume in place) when omitted.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Boolean to enable/disable waiting</p>
+                <p><code>True</code> waits for the caller. <code>False</code> cancels a wait an
+earlier result set (the action sends <code>0</code>).</p>
               </div>
             </td>
             <td>
@@ -12107,7 +12115,13 @@ the platform's behaviour (resume in place) when omitted.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of seconds to wait</p>
+                <p>Deprecated, and not seconds: a count of turns. Each
+caller turn lowers it by one, as does a silence that runs out
+<code>attention_timeout</code>, and the agent waits only while it is 1,
+so <code>timeout=30</code> doesn't wait now but 29 turns later. <code>1</code> is
+the same as <code>enabled=True</code> and <code>2</code> as
+<code>answer_first=True</code>. Still sent as given; use <code>enabled</code> or
+<code>answer_first</code>.</p>
               </div>
             </td>
             <td>
@@ -12123,7 +12137,9 @@ the platform's behaviour (resume in place) when omitted.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Special "answer_first" mode</p>
+                <p>Start the wait after the caller's next turn: the
+agent doesn't answer that turn, and waits for the caller to go
+on.</p>
               </div>
             </td>
             <td>
