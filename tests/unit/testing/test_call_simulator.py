@@ -147,6 +147,73 @@ class TestActions:
         assert sim.global_data == {"b": 2}
 
 
+class TestWaitForUser:
+    """The platform counts caller turns down and waits while the count is 1."""
+
+    @staticmethod
+    def _sim(action: Any) -> CallSimulator:
+        agent = AgentBase(name="t", route="/", basic_auth=("u", "p"), suppress_logs=True)
+        agent.define_tool("wait", "Wait", {}, lambda a, r: FunctionResult("ok").add_action(
+            "wait_for_user", action))
+        agent.define_tool("cancel", "Cancel", {}, lambda a, r: FunctionResult("ok").add_action(
+            "wait_for_user", 0))
+        agent.define_tool("ignored", "Ignored", {}, lambda a, r: FunctionResult("ok").add_action(
+            "wait_for_user", False))
+        sim = CallSimulator(agent)
+        sim.caller("Hello.")
+        sim.call("wait")
+        return sim
+
+    def test_true_waits_for_the_next_turn(self) -> None:
+        sim = self._sim(True)
+        assert sim.waiting_for_user
+        sim.caller("Yes.")
+        assert not sim.waiting_for_user
+
+    def test_answer_first_waits_after_the_next_turn(self) -> None:
+        sim = self._sim("answer_first")
+        assert not sim.waiting_for_user
+        sim.caller("One thing.")
+        assert sim.waiting_for_user
+        sim.caller("And another.")
+        assert not sim.waiting_for_user
+
+    def test_a_number_is_a_count_of_caller_turns(self) -> None:
+        sim = self._sim(3)
+        assert not sim.waiting_for_user
+        sim.caller("One.")
+        assert not sim.waiting_for_user
+        sim.caller("Two.")
+        assert sim.waiting_for_user
+
+    def test_zero_cancels_and_false_does_not(self) -> None:
+        sim = self._sim(True)
+        sim.call("ignored")
+        assert sim.waiting_for_user
+        sim.call("cancel")
+        assert not sim.waiting_for_user
+
+    def test_values_read_as_the_platform_reads_them(self) -> None:
+        assert self._sim("yes").waiting_for_user
+        assert self._sim(1.0).waiting_for_user
+        assert not self._sim(0.0).waiting_for_user
+        assert not self._sim("no").waiting_for_user
+
+    @pytest.mark.parametrize("params, waiting", [
+        ({}, False),
+        ({"wait_for_user": True}, True),
+        ({"direction": "outbound"}, True),
+        ({"direction": "outbound", "wait_for_user": False}, False),
+        ({"wait_for_user": False, "speak_when_spoken_to": True}, True),
+    ])
+    def test_a_call_starts_waiting_when_its_params_say_so(
+        self, params: dict[str, Any], waiting: bool
+    ) -> None:
+        agent = AgentBase(name="t", route="/", basic_auth=("u", "p"), suppress_logs=True)
+        agent.set_params(params)
+        assert CallSimulator(agent).waiting_for_user is waiting
+
+
 class TestRequests:
     def test_the_handler_gets_a_request_like_the_platforms(self) -> None:
         seen: list[dict[str, Any]] = []

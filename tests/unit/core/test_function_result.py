@@ -154,7 +154,8 @@ class TestFunctionResultSWMLMethods:
     def test_wait_for_user_method(self) -> None:
         """Test the wait_for_user method"""
         result = FunctionResult()
-        result.wait_for_user(enabled=True, timeout=30)
+        with pytest.warns(DeprecationWarning):
+            result.wait_for_user(enabled=True, timeout=30)
         
         assert len(result.action) == 1
         action = result.action[0]
@@ -651,15 +652,25 @@ class TestWaitForUser:
         result = FunctionResult().wait_for_user(enabled=True)
         assert result.action[0] == {"wait_for_user": True}
 
-    def test_wait_for_user_enabled_false(self) -> None:
-        """Test wait_for_user with enabled=False"""
+    def test_wait_for_user_enabled_false_sends_zero(self) -> None:
+        """enabled=False sends 0, which cancels a wait; the platform ignores false"""
         result = FunctionResult().wait_for_user(enabled=False)
-        assert result.action[0] == {"wait_for_user": False}
+        assert result.action[0] == {"wait_for_user": 0}
+        assert result.action[0]["wait_for_user"] is not False
 
-    def test_wait_for_user_timeout_only(self) -> None:
-        """Test wait_for_user with timeout only"""
-        result = FunctionResult().wait_for_user(timeout=60)
+    def test_wait_for_user_timeout_is_deprecated_and_still_sent(self) -> None:
+        """timeout counts turns: deprecated, still sent as given"""
+        with pytest.warns(DeprecationWarning, match="counts turns, not seconds"):
+            result = FunctionResult().wait_for_user(timeout=60)
         assert result.action[0] == {"wait_for_user": 60}
+
+    def test_wait_for_user_without_timeout_does_not_warn(self) -> None:
+        import warnings
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            result = FunctionResult().wait_for_user(enabled=True)
+        assert result.action[0] == {"wait_for_user": True}
 
     def test_wait_for_user_no_args(self) -> None:
         """Test wait_for_user with no arguments defaults to True"""
@@ -673,7 +684,8 @@ class TestWaitForUser:
 
     def test_wait_for_user_timeout_takes_priority_over_enabled(self) -> None:
         """Test that timeout takes priority over enabled when both set"""
-        result = FunctionResult().wait_for_user(enabled=True, timeout=45)
+        with pytest.warns(DeprecationWarning):
+            result = FunctionResult().wait_for_user(enabled=True, timeout=45)
         assert result.action[0] == {"wait_for_user": 45}
 
     def test_wait_for_user_chaining(self) -> None:

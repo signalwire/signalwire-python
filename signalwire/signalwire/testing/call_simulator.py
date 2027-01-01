@@ -33,6 +33,7 @@ from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from signalwire.cli.execution.datamap_exec import _is_true, _switch_true
 from signalwire.core.contexts import named_tools
 from signalwire.core.function_result import FunctionResult
 from signalwire.core.semantic_gate import RESERVED_FUNCTION_NAMES
@@ -177,8 +178,12 @@ class CallSimulator:
         self.ended = False
         #: The back_to_back_functions setting, as the last result left it
         self.chaining: bool | str = "forever"
-        #: Whether a result asked the model to wait for the caller
-        self.waiting_for_user = False
+        # The platform's count: each caller turn lowers it (as does a silence
+        # that runs out attention_timeout, which isn't simulated), and the
+        # agent waits while it is 1
+        self._wait_turns = _initial_wait(self.params)
+        #: Whether the agent waits for the caller before its next turn
+        self.waiting_for_user = self._wait_turns == 1
         #: Every tool call so far
         self.calls: list[SimulatedCall] = []
         #: The semantic gate marks set, by name: the length of the call log
@@ -246,7 +251,9 @@ class CallSimulator:
         # Stored before the next request, which is when a pending step is
         # injected
         self._log({"role": "user", "content": text}, "spoken")
-        self.waiting_for_user = False
+        if self._wait_turns > 0:
+            self._wait_turns -= 1
+        self.waiting_for_user = self._wait_turns == 1
         return self
 
     def agent_says(self, text: str) -> CallSimulator:
@@ -570,7 +577,16 @@ class CallSimulator:
             while len(self.marks) > _MAX_MARKS:
                 del self.marks[next(iter(self.marks))]
         elif key == "wait_for_user":
-            self.waiting_for_user = bool(value)
+            # As the platform reads it: true (or a true string) is 1, a number
+            # is the count (0 cancels), "answer_first" is 2, and false changes
+            # nothing
+            if _is_true(value):
+                self._wait_turns = 1
+            elif isinstance(value, (int, float)) and not isinstance(value, bool):
+                self._wait_turns = int(value)
+            elif value == "answer_first":
+                self._wait_turns = 2
+            self.waiting_for_user = self._wait_turns == 1
         elif key in ("hangup", "stop"):
             self.ended = True
 
@@ -942,6 +958,22 @@ class RequestRecorder:
         """The requests a recorder wrote to ``path``."""
         lines = Path(path).read_text(encoding="utf-8").splitlines()
         return [json.loads(line) for line in lines if line.strip()]
+
+
+def _initial_wait(params: Mapping[str, Any]) -> int:
+    """The wait a call starts with, as the platform sets it: an outbound call
+    (the ``direction`` param) waits for the callee, the ``wait_for_user`` param
+    decides over that, and ``speak_when_spoken_to`` always waits."""
+    turns = 0
+    direction = params.get("direction")
+    if isinstance(direction, str) and direction.lower() == "outbound":
+        turns = 1
+    if params.get("wait_for_user") is not None:
+        value = params["wait_for_user"]
+        turns = 1 if _switch_true(str(value)) else 0
+    if _is_true(params.get("speak_when_spoken_to")):
+        turns = 1
+    return turns
 
 
 def _ai_verb(swml: dict[str, Any]) -> dict[str, Any]:

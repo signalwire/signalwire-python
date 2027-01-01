@@ -2090,19 +2090,19 @@ result.set_speech_event_timeout(5000)
 ```
 
 ##### `wait_for_user(enabled: Optional[bool] = None, timeout: Optional[int] = None, answer_first: bool = False) -> FunctionResult`
-Control whether to wait for user input.
+Have the agent wait for the caller to speak before it takes its turn. Set after the caller has spoken, the agent waits up to the `attention_timeout` AI param and then takes its turn, as after any silence. Set before the caller's first words, it waits up to `outbound_attention_timeout` and the call ends when that runs out. The arguments are read in order: `answer_first`, then `timeout`, then `enabled`; with none, the agent waits.
 
 **Parameters:**
-- `enabled` (Optional[bool]): Enable/disable waiting for user
-- `timeout` (Optional[int]): Timeout in seconds
-- `answer_first` (bool): Answer call before waiting (default: False)
+- `enabled` (Optional[bool]): `True` waits for the caller. `False` cancels a wait an earlier result set (the action sends `0`).
+- `timeout` (Optional[int]): Deprecated, and not seconds: a count of turns. Each caller turn lowers it by one, as does a silence that runs out `attention_timeout`, and the agent waits only while it is 1, so `timeout=30` waits 29 turns later. `1` is the same as `enabled=True` and `2` as `answer_first=True`. Still sent as given, with a `DeprecationWarning`.
+- `answer_first` (bool): Start the wait after the caller's next turn: the agent doesn't answer that turn, and waits for the caller to go on (default: False).
 
 **Usage:**
 ```python
-# Wait for user input with 10 second timeout
-result.wait_for_user(enabled=True, timeout=10)
+# Read something back and wait for the caller's answer
+result.say("That's a large tea. Is that right?").wait_for_user()
 
-# Don't wait for user (immediate response)
+# Cancel a wait an earlier result set
 result.wait_for_user(enabled=False)
 ```
 
