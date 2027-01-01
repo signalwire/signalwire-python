@@ -85,14 +85,14 @@ class SwaigRequest(TypedDict, total=False):
         tool_call_id: only if the model gave the call an id. The `id` of the model's
             tool call: an OpenAI-style `call_...`, Anthropic's `tool_use` id, the
             Responses API's `call_id`, Bedrock's `toolUseId`, and for Gemini, which
-            gives none, the one its adapter makes (`call_` + 8 hex digits). A retry of
-            the request after a curl error or a 5xx sends the same body, so the same id;
-            each call the model makes has its own, so a webhook can tell a resend from
-            the model calling again with the same arguments. Absent for a request the
-            module makes on its own (`startup_hook`, `hangup_hook`, `check_for_input`),
-            for a function an in-band `~FN:` directive runs, and when the provider gave
-            no id. On the data_map path it is always the call's own id, never a
-            `global_data` key of that name.
+            gives none, the one the platform makes (`call_` + 8 hex digits). A retry of
+            the request after a failed connection or a 5xx sends the same body, so the
+            same id; each call the model makes has its own, so a webhook can tell a
+            resend from the model calling again with the same arguments. Absent for a
+            request the platform makes on its own (`startup_hook`, `hangup_hook`,
+            `check_for_input`), for a function an in-band `~FN:` directive runs, and
+            when the provider gave no id. On the data_map path it is always the call's
+            own id, never a `global_data` key of that name.
         version: Always present.
     """
 
