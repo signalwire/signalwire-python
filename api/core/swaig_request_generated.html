@@ -8543,14 +8543,14 @@ when <code>redact_prompt</code> is enabled; <code>raw_call_log</code> is the ful
 vars are set.</p></td></tr><tr><td><code>tool_call_id</code></td><td><code>str</code></td><td><p>only if the model gave the call an id. The <code>id</code> of the model's
 tool call: an OpenAI-style <code>call_...</code>, Anthropic's <code>tool_use</code> id, the
 Responses API's <code>call_id</code>, Bedrock's <code>toolUseId</code>, and for Gemini, which
-gives none, the one its adapter makes (<code>call_</code> + 8 hex digits). A retry of
-the request after a curl error or a 5xx sends the same body, so the same id;
-each call the model makes has its own, so a webhook can tell a resend from
-the model calling again with the same arguments. Absent for a request the
-module makes on its own (<code>startup_hook</code>, <code>hangup_hook</code>, <code>check_for_input</code>),
-for a function an in-band <code>~FN:</code> directive runs, and when the provider gave
-no id. On the data_map path it is always the call's own id, never a
-<code>global_data</code> key of that name.</p></td></tr><tr><td><code>version</code></td><td><code>Literal[&#39;2.0&#39;]</code></td><td><p>Always present.</p></td></tr></tbody></table>    </div>
+gives none, the one the platform makes (<code>call_</code> + 8 hex digits). A retry of
+the request after a failed connection or a 5xx sends the same body, so the
+same id; each call the model makes has its own, so a webhook can tell a
+resend from the model calling again with the same arguments. Absent for a
+request the platform makes on its own (<code>startup_hook</code>, <code>hangup_hook</code>,
+<code>check_for_input</code>), for a function an in-band <code>~FN:</code> directive runs, and
+when the provider gave no id. On the data_map path it is always the call's
+own id, never a <code>global_data</code> key of that name.</p></td></tr><tr><td><code>version</code></td><td><code>Literal[&#39;2.0&#39;]</code></td><td><p>Always present.</p></td></tr></tbody></table>    </div>
 
 </div>
 
