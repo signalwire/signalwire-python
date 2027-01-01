@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.20.1] - 2027-01-01
+
+### Fixed
+- The `SwaigRequest.tool_call_id` description named parts of the platform's
+  build. It now describes what a webhook sees: the id the platform makes for
+  Gemini, and the same id on a retry after a failed connection or a 5xx.
+
 ## [3.20.0] - 2027-01-01
 
 ### Deprecated
