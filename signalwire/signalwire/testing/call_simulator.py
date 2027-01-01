@@ -177,8 +177,11 @@ class CallSimulator:
         self.ended = False
         #: The back_to_back_functions setting, as the last result left it
         self.chaining: bool | str = "forever"
-        #: Whether a result asked the model to wait for the caller
+        #: Whether the agent waits for the caller before its next turn
         self.waiting_for_user = False
+        # The platform's count: each caller turn lowers it, and the agent
+        # waits while it is 1
+        self._wait_turns = 0
         #: Every tool call so far
         self.calls: list[SimulatedCall] = []
         #: The semantic gate marks set, by name: the length of the call log
@@ -246,7 +249,9 @@ class CallSimulator:
         # Stored before the next request, which is when a pending step is
         # injected
         self._log({"role": "user", "content": text}, "spoken")
-        self.waiting_for_user = False
+        if self._wait_turns > 0:
+            self._wait_turns -= 1
+        self.waiting_for_user = self._wait_turns == 1
         return self
 
     def agent_says(self, text: str) -> CallSimulator:
@@ -570,7 +575,15 @@ class CallSimulator:
             while len(self.marks) > _MAX_MARKS:
                 del self.marks[next(iter(self.marks))]
         elif key == "wait_for_user":
-            self.waiting_for_user = bool(value)
+            # true or a number sets the count, "answer_first" is 2, and false
+            # is ignored; only 0 cancels
+            if value is True:
+                self._wait_turns = 1
+            elif isinstance(value, int) and not isinstance(value, bool):
+                self._wait_turns = value
+            elif value == "answer_first":
+                self._wait_turns = 2
+            self.waiting_for_user = self._wait_turns == 1
         elif key in ("hangup", "stop"):
             self.ended = True
 

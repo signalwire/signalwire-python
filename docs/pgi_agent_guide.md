@@ -1234,7 +1234,7 @@ This directory covers the public `FunctionResult` helpers in the reviewed snapsh
 | Helper | What to use it for |
 |---|---|
 | `hold()` | Pause conversation detection with a bounded wait and optional resume/timeout steps. |
-| `wait_for_user()` | Control waiting for input; timeout and answer-first modes are distinct. |
+| `wait_for_user()` | Wait for the caller before the agent's next turn; `answer_first` waits after the caller's next turn instead, and `False` cancels a wait. |
 | `stop()` | Stop agent execution; not a substitute for explicit call hangup. |
 | `say()` | Emit a dedicated speaking action; distinct from model-facing response content. |
 | `set_end_of_speech_timeout()` | Adjust an end-of-speech timing setting. |

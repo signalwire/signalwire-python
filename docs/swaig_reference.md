@@ -511,14 +511,15 @@ result.hold(
 - `timeout_step` (str, optional): Step to enter when the hold times out.
 
 #### `wait_for_user(enabled=None, timeout=None, answer_first=False)`
-Control how agent waits for user input with flexible parameters.
+Have the agent wait for the caller to speak before it takes its turn. Set after the caller has spoken, the agent waits up to the `attention_timeout` AI param and then takes its turn, as after any silence. Set before the caller's first words, it waits up to `outbound_attention_timeout` and the call ends when that runs out.
 
 ```python
-result.wait_for_user(True)                    # Wait indefinitely
-result.wait_for_user(timeout=30)              # Wait 30 seconds
-result.wait_for_user(answer_first=True)       # Special answer_first mode
-result.wait_for_user(False)                   # Disable waiting
+result.wait_for_user()                        # Wait for the caller (same as True)
+result.wait_for_user(answer_first=True)       # Wait after the caller's next turn instead
+result.wait_for_user(False)                   # Cancel a wait an earlier result set
 ```
+
+`timeout` is deprecated: it isn't seconds but a count of caller turns, and the agent waits only once it counts down to 1, so `timeout=30` waits after the caller's 29th turn from there. How long the agent waits is the `attention_timeout` AI param.
 
 #### `stop()`
 Stop agent execution completely.

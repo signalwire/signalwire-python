@@ -13,6 +13,7 @@ The SDK's installed documentation covers this module: run ``sw-pydocs tools``, o
 
 import json
 import re
+import warnings
 from collections.abc import Sequence
 from typing import Any, Literal
 
@@ -717,12 +718,29 @@ class FunctionResult:
         answer_first: bool = False,
     ) -> "FunctionResult":
         """
-        Control how agent waits for user input.
+        Have the agent wait for the caller to speak before it takes its turn.
+
+        Set after the caller has spoken, the agent waits up to the
+        ``attention_timeout`` AI param and, when that runs out, takes its turn
+        as after any silence. Set before the caller's first words, it waits up
+        to ``outbound_attention_timeout`` and the call ends when that runs out.
+        How long the agent waits is set by those params, not here.
+
+        The arguments are read in order: ``answer_first``, then ``timeout``,
+        then ``enabled``. With none, the agent waits.
 
         Args:
-            enabled: Boolean to enable/disable waiting
-            timeout: Number of seconds to wait
-            answer_first: Special "answer_first" mode
+            enabled: ``True`` waits for the caller. ``False`` cancels a wait an
+                earlier result set (the action sends ``0``).
+            timeout: Deprecated, and not seconds: a count of caller turns.
+                Each caller turn lowers it by one, and the agent waits only
+                while it is 1, so ``timeout=30`` doesn't wait now but after the
+                caller's 29th turn from here. ``1`` is the same as
+                ``enabled=True`` and ``2`` as ``answer_first=True``. Still sent
+                as given; use ``enabled`` or ``answer_first``.
+            answer_first: Start the wait after the caller's next turn: the
+                agent doesn't answer that turn, and waits for the caller to go
+                on.
 
         Returns:
             self for method chaining
@@ -731,9 +749,17 @@ class FunctionResult:
         if answer_first:
             wait_value = "answer_first"
         elif timeout is not None:
+            warnings.warn(
+                "wait_for_user(timeout=) is deprecated: it counts caller turns, not seconds, "
+                "and the agent waits only once it counts down to 1. Use enabled=True or "
+                "answer_first=True; how long the agent waits is the attention_timeout AI param.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
             wait_value = timeout
-        elif enabled is not None:
-            wait_value = enabled
+        elif enabled is False:
+            # The platform ignores false; 0 is what cancels a wait
+            wait_value = 0
         else:
             wait_value = True
 

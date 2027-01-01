@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.20.0] - 2027-01-01
+
+### Deprecated
+- `FunctionResult.wait_for_user(timeout=)`. The number was documented as
+  seconds but is a count of caller turns: each caller turn lowers it by one,
+  and the agent waits only while it is 1, so `timeout=30` didn't wait at the
+  time but after the caller's 29th turn from there. It is still sent as given,
+  with a `DeprecationWarning`. Use `enabled=True` (the same as `1`) or
+  `answer_first=True` (the same as `2`); how long the agent waits is the
+  `attention_timeout` AI param.
+
+### Fixed
+- `wait_for_user(enabled=False)` sent `false`, which the platform ignores, so
+  it didn't cancel a wait an earlier result set. It sends `0`, which does.
+- `wait_for_user()`'s documentation: the agent waits for the caller up to
+  `attention_timeout` and then takes its turn (before the caller's first words,
+  up to `outbound_attention_timeout`, and the call ends); `answer_first` starts
+  the wait after the caller's next turn, not before the greeting.
+- `CallSimulator.waiting_for_user` counts caller turns as the platform does:
+  `"answer_first"` and numbers wait once the count reaches 1, and `false` no
+  longer cancels a wait.
+
 ## [3.19.2] - 2026-12-31
 
 ### Fixed
