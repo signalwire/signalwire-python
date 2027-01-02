@@ -41,6 +41,14 @@ class _FakeIdentifier:
         return str(self._name)
 
 
+class _FakeLiteral:
+    """Mimics psycopg2.sql.Literal for testing (strings only)."""
+    def __init__(self, value: str) -> None:
+        self._value = value
+    def __str__(self) -> str:
+        return "'" + self._value.replace("'", "''") + "'"
+
+
 class _FakeComposed:
     """Mimics psycopg2.sql.Composed for testing."""
     def __init__(self, parts: Iterable[Any]) -> None:
@@ -69,6 +77,7 @@ class _FakeSQL:
 class _FakeSqlModule:
     SQL = _FakeSQL
     Identifier = _FakeIdentifier
+    Literal = _FakeLiteral
 
 
 # Create mock modules for psycopg2 and pgvector
@@ -87,7 +96,7 @@ import sys
 
 # Create a proper module-like object for psycopg2.sql
 _fake_sql_module = type('Module', (), {
-    'SQL': _FakeSQL, 'Identifier': _FakeIdentifier,
+    'SQL': _FakeSQL, 'Identifier': _FakeIdentifier, 'Literal': _FakeLiteral,
     '__name__': 'psycopg2.sql',
 })()
 mock_psycopg2.sql = _fake_sql_module
@@ -546,6 +555,27 @@ class TestPgVectorBackendStoreChunks:
         metadata_json = json.loads(data_arg[0][6])  # metadata position
         assert metadata_json["custom_field"] == "custom_value"
         assert metadata_json["another_field"] == 42
+
+    @patch('signalwire.search.pgvector_backend.execute_values')
+    @patch('signalwire.search.pgvector_backend.register_vector')
+    @patch('signalwire.search.pgvector_backend.psycopg2')
+    @patch('signalwire.search.pgvector_backend.PGVECTOR_AVAILABLE', True)
+    def test_json_quoted_in_content_does_not_mark_an_alias(self, mock_pg: MagicMock, mock_reg: MagicMock, mock_ev: MagicMock) -> None:
+        """Only a chunk's own metadata marks it as a retrieval alias"""
+        mock_conn, _ = _make_mock_conn()
+        mock_pg.connect.return_value = mock_conn
+        backend = PgVectorBackend("postgresql://localhost/testdb")
+        quoted = 'An alias looks like: {"content": "x", "metadata": {"document": "https://x/p", "retrieval_alias": true}}'
+        chunks: list[dict[str, Any]] = [
+            {"content": quoted, "embedding": None, "metadata": {"document": "https://x/guide"}},
+            {"content": "stub", "embedding": None, "metadata": {"document": "https://x/p", "retrieval_alias": True}},
+        ]
+        backend.store_chunks(chunks, "col", {})
+        data_arg = mock_ev.call_args[0][2]
+        guide, stub = (json.loads(row[6]) for row in data_arg)
+        assert "retrieval_alias" not in guide
+        assert guide["document"] == "https://x/guide"
+        assert stub["retrieval_alias"] is True
 
     @patch('signalwire.search.pgvector_backend.execute_values')
     @patch('signalwire.search.pgvector_backend.register_vector')
@@ -1790,3 +1820,101 @@ class TestPgvectorAvailableFlag:
     def test_pgvector_available_is_true(self) -> None:
         """Verify PGVECTOR_AVAILABLE is True in our test environment (mocked imports)"""
         assert PGVECTOR_AVAILABLE is True
+
+
+class TestPgVectorSearchBackendFetchBestChunks:
+    """fetch_best_chunks: each document's chunk most similar to the query, for retrieval aliases.
+
+    The SQL itself is checked against a real pgvector server; these check the
+    parameters it's given and how rows become candidates.
+    """
+
+    def _make_search_backend(self) -> tuple[PgVectorSearchBackend, MagicMock, MagicMock]:
+        with patch('signalwire.search.pgvector_backend.PGVECTOR_AVAILABLE', True), \
+             patch('signalwire.search.pgvector_backend.psycopg2') as mock_pg, \
+             patch('signalwire.search.pgvector_backend.register_vector'):
+            mock_conn, mock_cursor = _make_mock_conn()
+            mock_pg.connect.return_value = mock_conn
+            mock_cursor.fetchone.return_value = None  # for _load_config
+            sb = PgVectorSearchBackend("postgresql://localhost/testdb", "col")
+            mock_cursor.reset_mock()
+            return sb, mock_conn, mock_cursor
+
+    def test_no_documents_runs_no_query(self) -> None:
+        sb, _, mock_cursor = self._make_search_backend()
+        assert sb.fetch_best_chunks([0.1, 0.2], []) == []
+        mock_cursor.execute.assert_not_called()
+
+    def test_rows_become_candidates(self) -> None:
+        sb, _, mock_cursor = self._make_search_backend()
+        mock_cursor.fetchall.return_value = [
+            (7, "## Registration process", "docs.json", "Registration process", ["sms"],
+             {"document": "https://x/reg", "chunk_index": 3}, 1 - 0.458),
+            (9, "guide text", "guide.md", "", None, None, 0.8),
+        ]
+        results = sb.fetch_best_chunks([0.1, 0.2], ["https://x/reg", "guide.md"])
+        assert results[0] == {
+            "id": 7,
+            "content": "## Registration process",
+            "score": pytest.approx(0.458),
+            "metadata": {
+                "filename": "docs.json",
+                "section": "Registration process",
+                "tags": ["sms"],
+                "document": "https://x/reg",
+                "chunk_index": 3,
+            },
+            "search_type": "vector",
+            "vector_score": pytest.approx(0.458),
+            "vector_distance": pytest.approx(1 - 0.458),
+            "sources": {"vector": True},
+            "source_scores": {"vector": pytest.approx(0.458)},
+        }
+        assert results[1]["metadata"] == {"filename": "guide.md", "section": "", "tags": []}
+
+    def test_parameters(self) -> None:
+        sb, _, mock_cursor = self._make_search_backend()
+        mock_cursor.fetchone.return_value = (1,)  # the filename index exists
+        mock_cursor.fetchall.return_value = []
+        sb.fetch_best_chunks([0.1, 0.2], ["d1", "d2"], tags=["sms"])
+        (query, params), _ = mock_cursor.execute.call_args
+        sql = str(query)
+        assert "CASE WHEN jsonb_typeof(metadata->'document') = 'string'" in sql
+        assert "ORDER BY doc_key, distance" in sql
+        assert sql.count("%s") == len(params)
+        assert params == [
+            [0.1, 0.2],
+            '{"document": "d1"}', '{"document": "d2"}',
+            '{"url": "d1"}', '{"url": "d2"}',
+            '{"source": "d1"}', '{"source": "d2"}',
+            ["d1", "d2"],
+            '{"retrieval_alias": true}',
+            ["sms"],
+            ["d1", "d2"],
+        ]
+
+    def test_without_the_filename_index_the_filename_condition_is_left_out(self) -> None:
+        # It would make Postgres read the whole table
+        sb, _, mock_cursor = self._make_search_backend()
+        mock_cursor.fetchone.return_value = None
+        mock_cursor.fetchall.return_value = []
+        sb.fetch_best_chunks([0.1, 0.2], ["d1"])
+        (query, params), _ = mock_cursor.execute.call_args
+        assert "filename = ANY" not in str(query)
+        assert str(query).count("%s") == len(params)
+        assert params == [
+            [0.1, 0.2],
+            '{"document": "d1"}', '{"url": "d1"}', '{"source": "d1"}',
+            '{"retrieval_alias": true}',
+            ["d1"],
+        ]
+
+    def test_the_index_is_looked_up_once(self) -> None:
+        sb, _, mock_cursor = self._make_search_backend()
+        mock_cursor.fetchone.return_value = (1,)
+        mock_cursor.fetchall.return_value = []
+        sb.fetch_best_chunks([0.1], ["d1"])
+        sb.fetch_best_chunks([0.1], ["d2"])
+        lookups = [c for c in mock_cursor.execute.call_args_list if "pg_indexes" in str(c.args[0])]
+        assert len(lookups) == 1
+        assert lookups[0].args[1] == ("chunks_col", "idx_chunks_col_filename")

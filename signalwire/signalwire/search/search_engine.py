@@ -9,6 +9,7 @@ See LICENSE file in the project root for full license information.
 
 import sqlite3
 import json
+import math
 import warnings
 from typing import Any, Protocol, TYPE_CHECKING, runtime_checkable
 
@@ -49,6 +50,33 @@ MIN_CANDIDATE_POOL = 30
 DIVERSITY_WINDOW = 10
 
 
+def _chunk_metadata(metadata: dict[str, Any] | None) -> dict[str, Any]:
+    """A result's metadata with the chunk's own keys visible at the top.
+
+    The sqlite backend returns a chunk's metadata under ``metadata["metadata"]``,
+    beside the filename, section and tags it keeps in columns; pgvector returns
+    it flat. The rules that read chunk metadata (which document a chunk belongs
+    to, its rank weight, whether it is a retrieval alias) read this view, so they
+    mean the same on every backend. Where a key is in both, the outer one wins.
+    """
+    if not metadata:
+        return {}
+    inner = metadata.get("metadata")
+    if isinstance(inner, dict):
+        return {**inner, **metadata}
+    return metadata
+
+
+def _result_document(result: dict[str, Any]) -> str | None:
+    """document_key() of a result's chunk, on any backend."""
+    return document_key(_chunk_metadata(result.get("metadata")))
+
+
+def _is_retrieval_alias(metadata: dict[str, Any] | None) -> bool:
+    """Whether a chunk is marked ``retrieval_alias: true`` (the JSON boolean)."""
+    return _chunk_metadata(metadata).get("retrieval_alias") is True
+
+
 @runtime_checkable
 class SearchBackend(Protocol):
     """Your own storage, ranked by SearchEngine's pipeline.
@@ -74,6 +102,19 @@ class SearchBackend(Protocol):
     strictly, on all of them for example, but not more loosely.
 
     ``get_stats()`` returns whatever statistics your storage reports.
+
+    Rules that read a chunk's own metadata (``document``, ``url`` and
+    ``source``, ``rank_weight``, ``retrieval_alias``) also look in a dict under
+    ``metadata["metadata"]``, where the sqlite backend keeps it; a key at the
+    top wins.
+
+    A backend may also have ``fetch_best_chunks(query_vector, documents,
+    tags=None)``, which lets a retrieval alias resolve to a chunk that isn't
+    among the candidates. For each document key in ``documents`` it returns
+    that document's chunk most similar to ``query_vector``, leaving out chunks
+    marked ``retrieval_alias`` and applying ``tags`` as ``fetch_candidates``
+    does, each as a candidate with ``vector_score``. Without it, an alias
+    resolves only to a chunk of its document among the candidates.
     """
 
     config: dict[str, Any]
@@ -299,6 +340,7 @@ class SearchEngine:
             similarity_threshold=similarity_threshold,
             tags=tags,
             original_query=original_query,
+            query_vector=query_vector,
         )
 
     def _fetch_candidates(
@@ -398,6 +440,7 @@ class SearchEngine:
         similarity_threshold: float = 0.0,
         tags: list[str] | None = None,
         original_query: str | None = None,
+        query_vector: list[float] | None = None,
     ) -> list[dict[str, Any]]:
         """Backend-agnostic post-processing pipeline.
 
@@ -407,6 +450,8 @@ class SearchEngine:
           3. threshold filter on final score (redundant but safe)
           4. exact-match boost (when original_query provided)
           4b. rank weight — the chunk's own `rank_weight` metadata, if any
+          4c. retrieval aliases — a chunk marked `retrieval_alias` gives its
+              place to its document's best chunk
           5. content dedup — collapse near-identical chunks, keep highest scorer
           6. document diversity — decay 2nd/3rd/4th+ chunks of one document
           7. match-type diversity — 40/40/20 hybrid/vector-only/keyword-only
@@ -475,15 +520,16 @@ class SearchEngine:
         # 4b. rank weight -- see _rank_weight
         weighted = False
         for r in final_results:
-            w = self._rank_weight(r.get("metadata"))
-            if w != 1.0:
-                # Moves the score down either way: a negative score (a vector
-                # match below 0, with no threshold) shrinking toward 0 would rise
-                score = r["final_score"]
-                r["final_score"] = score * w if score >= 0 else score / w
-                weighted = True
+            score = r["final_score"]
+            r["final_score"] = self._apply_rank_weight(score, r.get("metadata"))
+            weighted = weighted or r["final_score"] != score
         if weighted:
             final_results.sort(key=lambda x: x["final_score"], reverse=True)
+
+        # 4c. retrieval aliases -- see _resolve_retrieval_aliases
+        final_results = self._resolve_retrieval_aliases(
+            final_results, query_vector, tags, similarity_threshold, vector_ceiling
+        )
 
         # 5. content dedup (sorted best-first, so the kept copy is the winner)
         final_results = self._dedupe_by_content(final_results)
@@ -1705,10 +1751,229 @@ class SearchEngine:
         signals may reorder results but not choose them. Values outside
         (0, 1], booleans and non-numbers are ignored rather than trusted.
         """
-        w = (metadata or {}).get("rank_weight")
+        w = _chunk_metadata(metadata).get("rank_weight")
         if isinstance(w, bool) or not isinstance(w, (int, float)):
             return 1.0
         return float(w) if 0.0 < w <= 1.0 else 1.0
+
+    @classmethod
+    def _apply_rank_weight(cls, score: float, metadata: dict[str, Any] | None) -> float:
+        """A score with the chunk's rank weight applied.
+
+        Moves the score down either way: a negative score (a vector match
+        below 0, with no threshold) multiplied toward 0 would rise, so it's
+        divided instead.
+        """
+        w = cls._rank_weight(metadata)
+        if w == 1.0:
+            return score
+        return score * w if score >= 0 else score / w
+
+    def _resolve_retrieval_aliases(
+        self,
+        results: list[dict[str, Any]],
+        query_vector: list[float] | None,
+        tags: list[str] | None,
+        similarity_threshold: float,
+        vector_ceiling: float | None,
+    ) -> list[dict[str, Any]]:
+        """Give each retrieval alias's place to its document's best chunk.
+
+        A chunk marked ``retrieval_alias: true`` is written to be matched, not
+        read: the words people use for a page its own text never uses, say
+        "register my business for 10DLC texting" for a page titled
+        "Registration". As short chunks they match those queries far better
+        than the page does, but their text answers nothing. So where one
+        matches, the result is its document's best chunk for the query: the
+        best-scoring candidate of that document that isn't an alias, else the
+        chunk the backend finds most similar to the query. That chunk comes
+        back as it is stored, content and metadata unchanged, with the alias's
+        text added as ``metadata["matched_via"]``. Its score is the higher of
+        its own and the alias's, with its own rank weight applied to both; the
+        alias stands for the page, so the chunk needn't meet
+        ``similarity_threshold`` itself. A chunk is returned once however many
+        aliases resolve to it. An alias stays as it is when no other chunk of
+        its document can be found that the query may return.
+
+        ``results`` must be sorted best-first; the result is too.
+        """
+        if not any(_is_retrieval_alias(r.get("metadata")) for r in results):
+            return results
+
+        best: dict[str, dict[str, Any]] = {}
+        wanted: set[str] = set()
+        for r in results:
+            key = _result_document(r)
+            if key is None:
+                continue
+            if _is_retrieval_alias(r.get("metadata")):
+                wanted.add(key)
+            elif key not in best:
+                best[key] = r
+
+        missing = sorted(wanted - best.keys())
+        if missing and query_vector is not None:
+            for key, chunk in self._fetch_best_chunks(
+                query_vector, missing, tags
+            ).items():
+                score = self._calculate_combined_score(
+                    chunk, similarity_threshold, vector_ceiling
+                )
+                chunk["final_score"] = self._apply_rank_weight(
+                    score, chunk.get("metadata")
+                )
+                best[key] = chunk
+
+        resolved: list[dict[str, Any]] = []
+        by_id: dict[Any, dict[str, Any]] = {}
+        for r in results:
+            target: dict[str, Any] | None = r
+            if _is_retrieval_alias(r.get("metadata")):
+                key = _result_document(r)
+                target = best.get(key) if key is not None else None
+            if target is None:
+                resolved.append(r)
+                continue
+            chunk_id = target.get("id")
+            if chunk_id is not None and chunk_id in by_id:
+                # Sorted best-first, so the copy already placed scores at least this
+                continue
+            chunk = dict(target)
+            if target is not r:
+                chunk["metadata"] = dict(target.get("metadata") or {})
+                chunk["metadata"]["matched_via"] = r.get("content")
+                # The chunk's own rank weight applies to the score it inherits
+                inherited = self._apply_rank_weight(
+                    r["final_score"], target.get("metadata")
+                )
+                chunk["final_score"] = max(inherited, target["final_score"])
+            if chunk_id is not None:
+                by_id[chunk_id] = chunk
+            resolved.append(chunk)
+
+        resolved.sort(key=lambda x: x["final_score"], reverse=True)
+        return resolved
+
+    def _fetch_best_chunks(
+        self, query_vector: list[float], documents: list[str], tags: list[str] | None
+    ) -> dict[str, dict[str, Any]]:
+        """Each document's chunk most similar to the query, skipping aliases.
+
+        Asks the backend (fetch_best_chunks, or the sqlite index), then keeps
+        only what the rules allow: a chunk of one of ``documents``, not an
+        alias, carrying one of ``tags`` if any are given, the most similar per
+        document. A backend that can't answer, or fails, leaves the aliases as
+        they are rather than failing the search.
+        """
+        try:
+            if self._backend is not None:
+                fetch = getattr(self._backend, "fetch_best_chunks", None)
+                if not callable(fetch):
+                    return {}
+                chunks = fetch(
+                    query_vector=query_vector, documents=documents, tags=tags
+                )
+            elif self.backend == "sqlite":
+                chunks = self._sqlite_best_chunks(query_vector, documents, tags)
+            else:
+                return {}
+        except Exception as e:
+            logger.warning(f"Retrieval aliases left unresolved: {e}")
+            return {}
+
+        wanted = set(documents)
+        best: dict[str, dict[str, Any]] = {}
+        for chunk in chunks or []:
+            key = _result_document(chunk)
+            if key not in wanted or _is_retrieval_alias(chunk.get("metadata")):
+                continue
+            score = chunk.get("vector_score")
+            if not isinstance(score, (int, float)) or math.isnan(score):
+                continue
+            if tags and not any(
+                tag in (chunk.get("metadata") or {}).get("tags", []) for tag in tags
+            ):
+                continue
+            if key not in best or chunk["vector_score"] > best[key]["vector_score"]:
+                best[key] = chunk
+        return best
+
+    def _sqlite_best_chunks(
+        self, query_vector: list[float], documents: list[str], tags: list[str] | None
+    ) -> list[dict[str, Any]]:
+        """fetch_best_chunks for the sqlite index: every chunk of ``documents``
+        is compared with the query, and the most similar of each is returned."""
+        if not np or not documents:
+            return []
+        q = np.asarray(query_vector, dtype=np.float32).reshape(-1)
+        q_norm = float(np.linalg.norm(q))
+        if q_norm == 0.0:
+            return []
+        q = q / q_norm
+
+        conn = sqlite3.connect(self.index_path)
+        try:
+            # Narrowed in SQL on every key document_key() reads, then checked
+            # against document_key() itself by the caller.
+            cursor = conn.execute(
+                """
+                SELECT id, content, filename, section, tags, metadata, embedding
+                FROM chunks
+                WHERE embedding IS NOT NULL AND embedding != ''
+                  AND (filename IN (SELECT value FROM json_each(?1))
+                       OR (json_valid(metadata) AND (
+                           json_extract(metadata, '$.document') IN (SELECT value FROM json_each(?1))
+                           OR json_extract(metadata, '$.url') IN (SELECT value FROM json_each(?1))
+                           OR json_extract(metadata, '$.source') IN (SELECT value FROM json_each(?1)))))
+                """,
+                (json.dumps(documents),),
+            )
+            best: dict[str, dict[str, Any]] = {}
+            for (
+                chunk_id,
+                content,
+                filename,
+                section,
+                tags_json,
+                metadata_json,
+                blob,
+            ) in cursor:
+                if len(blob) != q.shape[0] * 4:
+                    continue
+                candidate = {
+                    "id": chunk_id,
+                    "content": content,
+                    "metadata": {
+                        "filename": filename,
+                        "section": section,
+                        "tags": json.loads(tags_json) if tags_json else [],
+                        "metadata": json.loads(metadata_json) if metadata_json else {},
+                    },
+                    "search_type": "vector",
+                }
+                key = _result_document(candidate)
+                if key is None or _is_retrieval_alias(candidate["metadata"]):
+                    continue
+                if tags and not any(
+                    tag in candidate["metadata"]["tags"] for tag in tags
+                ):
+                    continue
+                embedding = np.frombuffer(blob, dtype=np.float32)
+                norm = float(np.linalg.norm(embedding)) or 1.0
+                score = float(embedding @ q) / norm
+                if key in best and best[key]["vector_score"] >= score:
+                    continue
+                candidate.update(
+                    score=score,
+                    vector_score=score,
+                    vector_distance=1 - score,
+                    sources={"vector": True},
+                    source_scores={"vector": score},
+                )
+                best[key] = candidate
+            return list(best.values())
+        finally:
+            conn.close()
 
     def _apply_diversity_penalties(
         self, results: list[dict[str, Any]], target_count: int
@@ -1739,7 +2004,7 @@ class SearchEngine:
         }
 
         for result in results:
-            filename = document_key(result.get("metadata"))
+            filename = _result_document(result)
             if filename is None:
                 # No filename signal - skip penalty logic for this result
                 penalized_result = result.copy()
@@ -1774,35 +2039,36 @@ class SearchEngine:
         # Ensure minimum diversity if we have enough results
         if len(penalized_results) > target_count:
             unique_files = len(
-                {
-                    document_key(r.get("metadata"))
-                    for r in penalized_results[:target_count]
-                }
+                {_result_document(r) for r in penalized_results[:target_count]}
             )
 
             # If top results are too homogeneous (e.g., all from 1-2 files)
             if unique_files < min(3, target_count):
                 # Try to inject some diversity
                 selected = penalized_results[:target_count]
-                seen_files = {document_key(r.get("metadata")) for r in selected}
+                rest = penalized_results[target_count:]
+                seen_files = {_result_document(r) for r in selected}
 
                 # Look for high-quality results from other files
-                for result in penalized_results[target_count:]:
+                for j, result in enumerate(rest):
                     # Only inject a result from a new file that's reasonably good
                     # (within 50% of top score)
                     if (
-                        document_key(result.get("metadata")) not in seen_files
+                        _result_document(result) not in seen_files
                         and result["final_score"] > 0.5 * selected[0]["final_score"]
                     ):
                         # Replace the lowest scoring result from an over-represented file
                         for i in range(len(selected) - 1, -1, -1):
-                            key = document_key(selected[i].get("metadata"))
+                            key = _result_document(selected[i])
                             if key is not None and file_counts.get(key, 0) > 2:
+                                # Swapped, so the one it displaces isn't lost
+                                # and the injected one isn't returned twice
+                                rest[j] = selected[i]
                                 selected[i] = result
-                                seen_files.add(document_key(result.get("metadata")))
+                                seen_files.add(_result_document(result))
                                 break
 
-                penalized_results[:target_count] = selected
+                penalized_results = selected + rest
 
         return penalized_results
 

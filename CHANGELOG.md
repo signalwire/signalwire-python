@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.21.0] - 2027-01-01
+
+### Added
+- Retrieval aliases. A chunk with `"retrieval_alias": true` in its metadata is
+  matched but not returned: search returns its document's best chunk for the
+  query in its place, unchanged, with the alias's text as `matched_via` in
+  its metadata and the higher of the two scores (with the chunk's
+  `rank_weight` applied). Aliases are short chunks in the words people use
+  for a page that the page doesn't use. Several aliases for one page bring it
+  back once. An alias is returned as it is when no other chunk of its
+  document can be found that the query may return. A backend object can
+  resolve aliases to chunks outside the candidates with an optional
+  `fetch_best_chunks` method. JSON quoted in a chunk's text doesn't mark it
+  as an alias.
+- pgvector collections get an index on `filename` when they're built, which
+  the alias lookup uses for a page identified only by its file. In a
+  collection built earlier, such a page resolves only among the candidates
+  until the collection is rebuilt.
+
+### Fixed
+- On `.swsearch` (sqlite) indexes, search ignored a chunk's own metadata when
+  ranking: `rank_weight` had no effect, and every chunk of a JSON file counted
+  as one document whatever its `document`, `url` or `source`, so the file's
+  documents pushed each other down the results. Both work as documented now,
+  as they did on pgvector.
+- Search could return one result twice and drop another. When the top
+  results came from fewer than three documents, a result from another
+  document replaced one of them but also stayed further down, and the one it
+  replaced was lost. They now swap places.
+
 ## [3.20.1] - 2027-01-01
 
 ### Fixed
