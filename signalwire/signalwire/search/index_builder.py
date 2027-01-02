@@ -743,6 +743,9 @@ class IndexBuilder:
                     self._extract_metadata_from_json_content(chunk["content"])
                 )
                 chunk_metadata = chunk.get("metadata", {})
+                # Only the chunk's own metadata marks it as a retrieval alias,
+                # not JSON quoted in its text, such as documentation showing one
+                json_metadata.pop("retrieval_alias", None)
 
                 # Merge metadata: chunk metadata takes precedence
                 merged_metadata = {**json_metadata, **chunk_metadata}

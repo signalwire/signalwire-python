@@ -545,10 +545,29 @@ Common edits during review:
 - Add URLs to source documentation. In a JSON file that holds several documents, the URL (or a `document` value in the chunk's metadata) also tells search which chunks belong to the same document. Without one, every chunk in the file counts as one document and they push each other down the results. Make the value identify one document: a `source` shared by the whole collection (for example `"source": "docs-site"` on every chunk) makes every file that uses it count as a single document.
 - If every document is about the same product, build with `--query-stopwords "<product name>"`. A name that every document is about carries no information in a query, and only favours the chunks that happen to spell it out. In one product corpus, "<product> call pricing" ranked the phone-number price cards (which mention porting numbers "into <product>") above the per-minute call rates.
 - Set `rank_weight` (greater than 0, at most 1) on secondary chunks, such as commentary next to reference material, so the reference ranks first when both match
+- Add retrieval aliases for the words people use that a page doesn't (see below)
 - Add priority levels (`high`, `normal`, `low`)
 - Link related chunks via `related_chunks`
 - Remove low-value chunks (e.g., header-only content)
 - Merge chunks that are always relevant together
+
+#### Retrieval aliases
+
+People rarely ask in the words the documentation uses. A caller asks how to "register my business for 10DLC texting", and the page that answers is titled "Registration". A retrieval alias is a short chunk written in the caller's words, marked `"retrieval_alias": true`, with the same `document` (or `url`, `source` or file) as the page it stands for:
+
+```json
+{
+  "content": "Registration: register my business for 10DLC texting",
+  "metadata": {
+    "document": "https://example.com/docs/messaging/10dlc/registration",
+    "retrieval_alias": true
+  }
+}
+```
+
+As a short chunk it matches the queries it was written for far better than the page does, whose text is about much else. Its own text answers nothing, though, so search doesn't return it: it returns the page's chunk that best matches the query in its place, exactly as stored, with the alias's text as that result's `matched_via` metadata. The result scores the higher of the alias's score and the chunk's own, with the chunk's `rank_weight` applied to both. The alias stands for the page, so the chunk needn't reach `similarity_threshold` itself. Several aliases for one page bring the page back once.
+
+Only the JSON value `true` in the chunk's own metadata marks an alias; JSON quoted in a chunk's text, like the example above, doesn't. The search finds the page's best chunk among the candidates it already has, and otherwise asks the index for the chunk of that page most similar to the query. Both backends can. A backend object of your own can too, with an optional `fetch_best_chunks` method (see `SearchBackend`); without one, an alias resolves only to a chunk already among the candidates. An alias comes back as it is when no other chunk of its page can be found that the query may return: the page has none, or none carries the tags the query asks for. Without NumPy and scikit-learn, search is keyword-only and returns aliases as they are. On pgvector, the lookup uses the collection's metadata index, and for a page identified only by its file, an index on the filename that building a collection creates. In a collection built with an earlier release, such a page is found only among the candidates until the collection is rebuilt.
 
 **Combining automatic and manual chunks:**
 
@@ -642,6 +661,18 @@ A file the `json` strategy can't read as this format raises `ChunkFormatError` (
               "updated_at": { "type": "string", "format": "date-time", "description": "Last update timestamp" },
               "author": { "type": "string", "description": "Content author" },
               "source": { "type": "string", "description": "Content source" },
+              "document": { "type": "string", "description": "The document the chunk belongs to" },
+              "url": { "type": "string", "description": "The document's URL" },
+              "rank_weight": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1,
+                "description": "Multiplies the chunk's score, to rank secondary sources lower"
+              },
+              "retrieval_alias": {
+                "type": "boolean",
+                "description": "Return the document's best chunk in place of this one"
+              },
               "verified": { "type": "boolean", "description": "Whether content is verified" },
               "chunk_id": { "type": "string", "description": "Unique chunk identifier" },
               "related_chunks": {
@@ -666,7 +697,7 @@ A file the `json` strategy can't read as this format raises `ChunkFormatError` (
 - `chunks` (array): Top-level array containing all chunk objects.
 - `content` (string, per chunk): The actual text content. Minimum length: 1 character. Can include markdown formatting.
 
-**All metadata fields are optional.** Custom metadata fields are allowed (`additionalProperties: true`) and are stored and preserved. They are not used by search unless custom logic is implemented.
+**All metadata fields are optional.** Custom metadata fields are allowed (`additionalProperties: true`), and are stored and returned with each result. Search reads `document`, then `url`, then `source` to tell which chunks belong to one document, and `rank_weight` and `retrieval_alias` as described above.
 
 **Minimal valid JSON:**
 

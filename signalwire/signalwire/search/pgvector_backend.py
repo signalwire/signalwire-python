@@ -143,6 +143,7 @@ class PgVectorBackend:
             idx_metadata_text = psycopg2_sql.Identifier(
                 f"idx_{table_name}_metadata_text"
             )
+            idx_filename = psycopg2_sql.Identifier(f"idx_{table_name}_filename")
 
             cursor.execute(
                 psycopg2_sql.SQL("""
@@ -230,6 +231,15 @@ class PgVectorBackend:
                 CREATE INDEX IF NOT EXISTS {idx}
                 ON {tbl} USING gin (metadata_text gin_trgm_ops)
             """).format(idx=idx_metadata_text, tbl=tbl)
+            )
+
+            # Lets fetch_best_chunks find a document's chunks by file, beside
+            # the metadata GIN index for its document, url and source keys.
+            cursor.execute(
+                psycopg2_sql.SQL("""
+                CREATE INDEX IF NOT EXISTS {idx}
+                ON {tbl} (filename)
+            """).format(idx=idx_filename, tbl=tbl)
             )
 
             # Create config table
@@ -335,6 +345,10 @@ class PgVectorBackend:
                     if key not in ["filename", "section", "tags"]
                 }
             )
+
+            # Only the chunk's own metadata marks it as a retrieval alias, not
+            # JSON quoted in its text, such as documentation showing one
+            json_metadata.pop("retrieval_alias", None)
 
             # Merge metadata: chunk metadata takes precedence over JSON metadata
             merged_metadata = {**json_metadata, **chunk_metadata}
@@ -531,6 +545,8 @@ class PgVectorSearchBackend:
         self.table_name = f"chunks_{self.collection_name}"
         # psycopg2 connection, established in _connect(); psycopg2 ships no stubs.
         self.conn: Any = None
+        # Whether the table has the filename index; see fetch_best_chunks
+        self._filename_indexed: bool | None = None
         self._connect()
         self.config = self._load_config()
 
@@ -1121,6 +1137,140 @@ class PgVectorSearchBackend:
                     candidates[cid]["source_scores"][source_type] = r["score"]
 
         return list(candidates.values())
+
+    def _has_filename_index(self) -> bool:
+        """Whether the collection has the filename index create_schema makes.
+
+        Checked once per backend: collections built before the index existed
+        don't have it until they're rebuilt.
+        """
+        if self._filename_indexed is None:
+            with self.conn.cursor() as cursor:
+                cursor.execute(
+                    "SELECT 1 FROM pg_indexes WHERE schemaname = current_schema() "
+                    "AND tablename = %s AND indexname = %s",
+                    (self.table_name, f"idx_{self.table_name}_filename"),
+                )
+                self._filename_indexed = cursor.fetchone() is not None
+        return self._filename_indexed
+
+    def fetch_best_chunks(
+        self,
+        query_vector: list[float],
+        documents: list[str],
+        tags: list[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Each document's chunk most similar to the query, for retrieval aliases.
+
+        For each document key in ``documents`` (document_key(): the
+        ``document``, ``url`` or ``source`` metadata, else the filename), the
+        chunk closest to ``query_vector`` that isn't marked
+        ``retrieval_alias``, as a candidate with ``vector_score``.
+
+        An exact comparison, not the HNSW index: HNSW finds the nearest rows of
+        the whole table and filters them afterwards, which misses most of one
+        document's chunks. The rows are found through the metadata GIN index
+        and the filename index (where the collection has it), and only they
+        are compared with the query.
+        Ordered by distance, so a row whose distance is NaN (a zero
+        embedding) sorts last.
+        """
+        if not documents:
+            return []
+        self._ensure_connection()
+        tbl = psycopg2_sql.Identifier(self.table_name)
+
+        arms = []
+        arm_params: list[Any] = []
+        for field in ("document", "url", "source"):
+            for doc in documents:
+                arms.append(psycopg2_sql.SQL("metadata @> %s::jsonb"))
+                arm_params.append(json.dumps({field: doc}))
+        # Without the filename index, this condition makes Postgres read the
+        # whole table: half a second on a 25k-row collection with large
+        # metadata, where the GIN arms alone take milliseconds. A collection
+        # built before the index existed finds a document named only by its
+        # file among the candidates, until it's rebuilt.
+        if self._has_filename_index():
+            arms.append(psycopg2_sql.SQL("filename = ANY(%s)"))
+            arm_params.append(list(documents))
+
+        tag_filter = psycopg2_sql.SQL("")
+        tag_params: list[Any] = []
+        if tags:
+            tag_filter = psycopg2_sql.SQL(" AND tags ?| %s")
+            tag_params.append(tags)
+
+        query = psycopg2_sql.SQL("""
+            SELECT DISTINCT ON (doc_key)
+                   id, content, filename, section, tags, metadata, distance
+            FROM (
+                SELECT id, content, filename, section, tags, metadata,
+                       embedding <=> %s::vector AS distance,
+                       COALESCE({document}, {url}, {source},
+                                NULLIF(filename, '')) AS doc_key
+                FROM {tbl}
+                WHERE embedding IS NOT NULL
+                  AND ({arms})
+                  AND NOT COALESCE(metadata @> %s::jsonb, false){tag_filter}
+            ) AS chunk
+            WHERE doc_key = ANY(%s)
+            ORDER BY doc_key, distance
+        """).format(
+            tbl=tbl,
+            # document_key() skips a value that's empty or isn't a string
+            **{
+                field: psycopg2_sql.SQL(
+                    "CASE WHEN jsonb_typeof(metadata->{f}) = 'string' "
+                    "THEN NULLIF(metadata->>{f}, '') END"
+                ).format(f=psycopg2_sql.Literal(field))
+                for field in ("document", "url", "source")
+            },
+            arms=psycopg2_sql.SQL(" OR ").join(arms),
+            tag_filter=tag_filter,
+        )
+        params: list[Any] = [
+            query_vector,
+            *arm_params,
+            json.dumps({"retrieval_alias": True}),
+            *tag_params,
+            list(documents),
+        ]
+
+        with self.conn.cursor() as cursor:
+            cursor.execute(query, params)
+            rows = cursor.fetchall()
+
+        results = []
+        for (
+            chunk_id,
+            content,
+            filename,
+            section,
+            tags_json,
+            metadata_json,
+            distance,
+        ) in rows:
+            score = 1 - float(distance)
+            results.append(
+                {
+                    "id": chunk_id,
+                    "content": content,
+                    "score": score,
+                    "metadata": {
+                        "filename": filename,
+                        "section": section,
+                        "tags": tags_json if isinstance(tags_json, list) else [],
+                        **(metadata_json or {}),
+                    },
+                    "search_type": "vector",
+                    "vector_score": score,
+                    "vector_distance": 1 - score,
+                    "sources": {"vector": True},
+                    "source_scores": {"vector": score},
+                }
+            )
+        return results
 
     # Non-semantic signals may reorder results; they may not choose them.
     #
