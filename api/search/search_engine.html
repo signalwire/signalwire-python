@@ -8995,6 +8995,17 @@ sources. SearchEngine then keeps only the candidates whose metadata
 <code>tags</code> include at least one of <code>tags</code>, so a backend may filter more
 strictly, on all of them for example, but not more loosely.</p>
 <p><code>get_stats()</code> returns whatever statistics your storage reports.</p>
+<p>Rules that read a chunk's own metadata (<code>document</code>, <code>url</code> and
+<code>source</code>, <code>rank_weight</code>, <code>retrieval_alias</code>) also look in a dict under
+<code>metadata["metadata"]</code>, where the sqlite backend keeps it; a key at the
+top wins.</p>
+<p>A backend may also have <code>fetch_best_chunks(query_vector, documents,
+tags=None)</code>, which lets a retrieval alias resolve to a chunk that isn't
+among the candidates. For each document key in <code>documents</code> it returns
+that document's chunk most similar to <code>query_vector</code>, leaving out chunks
+marked <code>retrieval_alias</code> and applying <code>tags</code> as <code>fetch_candidates</code>
+does, each as a candidate with <code>vector_score</code>. Without it, an alias
+resolves only to a chunk of its document among the candidates.</p>
 
 
 

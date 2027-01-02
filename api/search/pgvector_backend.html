@@ -5987,6 +5987,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#signalwire.search.pgvector_backend.PgVectorSearchBackend.fetch_best_chunks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fetch_best_chunks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#signalwire.search.pgvector_backend.PgVectorSearchBackend.get_stats" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8924,6 +8935,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#signalwire.search.pgvector_backend.PgVectorSearchBackend.fetch_best_chunks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fetch_best_chunks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#signalwire.search.pgvector_backend.PgVectorSearchBackend.get_stats" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9854,6 +9876,35 @@ those run uniformly in SearchEngine for every backend.</p>
         'sources': {source_type: True, ...},
         'source_scores': {source_type: raw_score, ...},
     }</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="signalwire.search.pgvector_backend.PgVectorSearchBackend.fetch_best_chunks" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">fetch_best_chunks</span><span class="p">(</span><span class="n">query_vector</span><span class="p">,</span> <span class="n">documents</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#signalwire.search.pgvector_backend.PgVectorSearchBackend.fetch_best_chunks" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Each document's chunk most similar to the query, for retrieval aliases.</p>
+<p>For each document key in <code>documents</code> (document_key(): the
+<code>document</code>, <code>url</code> or <code>source</code> metadata, else the filename), the
+chunk closest to <code>query_vector</code> that isn't marked
+<code>retrieval_alias</code>, as a candidate with <code>vector_score</code>.</p>
+<p>An exact comparison, not the HNSW index: HNSW finds the nearest rows of
+the whole table and filters them afterwards, which misses most of one
+document's chunks. The rows are found through the metadata GIN index
+and the filename index (where the collection has it), and only they
+are compared with the query.
+Ordered by distance, so a row whose distance is NaN (a zero
+embedding) sorts last.</p>
 
 
     </div>
